@@ -122,7 +122,7 @@ const LibraryPage = () => {
                 role='group'
                 aria-label='Genre'
               >
-                {facets.data!.genres.map((g) => (
+                {facets.data?.genres.map((g) => (
                   <Chip
                     key={g}
                     capitalize
@@ -140,7 +140,7 @@ const LibraryPage = () => {
                 role='group'
                 aria-label='Decade'
               >
-                {facets.data!.decades.map((d) => (
+                {facets.data?.decades.map((d) => (
                   <Chip
                     key={d}
                     active={decade === d}
