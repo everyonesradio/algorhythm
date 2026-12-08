@@ -1,5 +1,7 @@
 export const l2Normalize = (vec: ArrayLike<number>): number[] => {
   let sum = 0;
+  // ArrayLike (typed arrays from the model) isn't guaranteed iterable.
+  // eslint-disable-next-line @typescript-eslint/prefer-for-of
   for (let i = 0; i < vec.length; i++) sum += vec[i] * vec[i];
   const norm = Math.sqrt(sum) || 1;
   const out = new Array<number>(vec.length);

@@ -1,5 +1,6 @@
 // ** React/Next.js Imports
-import React, { useEffect, useRef, useSyncExternalStore } from "react";
+import type React from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 // ** Third-Party Imports

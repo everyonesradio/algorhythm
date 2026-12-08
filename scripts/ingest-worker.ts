@@ -10,12 +10,10 @@
  */
 import "./lib/load-env";
 
+import { PrismaClient } from "@prisma/client";
 import { parseArgs } from "node:util";
 
-import { PrismaClient } from "@prisma/client";
-
 import { serverRunnerDeps } from "@/server/services/catalog/background";
-import { dropOldScanVectors } from "@/server/services/vinyl/scan-log";
 import {
   claimJob,
   isDue,
@@ -23,6 +21,7 @@ import {
   requestArtistCatalog,
   runArtistJob,
 } from "@/server/services/catalog/queue";
+import { dropOldScanVectors } from "@/server/services/vinyl/scan-log";
 
 const { values } = parseArgs({
   options: {

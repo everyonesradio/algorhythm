@@ -180,6 +180,8 @@ export const resolveCover = async (
     const image = await src.download(url).catch(() => null);
     if (image) return { url, image, from };
   }
+  // Rethrow the original Cover Art Archive failure unchanged.
+  // eslint-disable-next-line @typescript-eslint/only-throw-error
   if (caaError) throw caaError;
   return null;
 };

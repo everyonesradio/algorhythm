@@ -407,7 +407,7 @@ export const releaseIdForUrl = async (url: string): Promise<string | null> => {
       inc: "release-rels",
     }
   ).catch((err: Error) => {
-    if (/MusicBrainz 404/.test(err.message)) return null;
+    if (err.message.includes("MusicBrainz 404")) return null;
     throw err;
   });
   return res?.relations?.find((r) => r.release)?.release?.id ?? null;

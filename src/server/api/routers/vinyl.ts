@@ -12,7 +12,6 @@ import { l2Normalize } from "@/lib/embeddings/vector";
 import { albumSelect } from "@/server/api/album-select";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { startScanIngest } from "@/server/services/catalog/background";
-import { findSpotifyAlbum } from "@/server/services/catalog/spotify";
 import {
   coverArtUrl,
   coverExists,
@@ -21,26 +20,27 @@ import {
   searchArtists,
   toCatalogAlbum,
 } from "@/server/services/catalog/musicbrainz";
+import { findSpotifyAlbum } from "@/server/services/catalog/spotify";
+import { albumLinkDeps, indexAlbumLinks } from "@/server/services/links/server";
 import {
   ARTIST_SUGGEST,
   suggestArtists,
 } from "@/server/services/vinyl/artist-guess";
-import { findNearestCovers } from "@/server/services/vinyl/index-search";
-import {
-  maybeSweepScanLog,
-  scanIsActionable,
-} from "@/server/services/vinyl/scan-log";
 import {
   confirmScan,
   MAX_USER_SCANS_PER_ALBUM,
 } from "@/server/services/vinyl/confirm-scan";
+import { findNearestCovers } from "@/server/services/vinyl/index-search";
 import { getAlbumLinks } from "@/server/services/vinyl/links";
-import { albumLinkDeps, indexAlbumLinks } from "@/server/services/links/server";
 import {
   groupHitsByAlbum,
   pickBestView,
   rankHits,
 } from "@/server/services/vinyl/ranking";
+import {
+  maybeSweepScanLog,
+  scanIsActionable,
+} from "@/server/services/vinyl/scan-log";
 
 const spotifyWithin = (artist: string, title: string, ms: number) =>
   Promise.race([
@@ -215,7 +215,7 @@ export const vinylRouter = createTRPCRouter({
         cached && Date.now() - cached.at < DISCOGRAPHY_TTL_MS
           ? cached.groups
           : await discographyForArtist(input.artistMbid);
-      if (!cached || cached.groups !== groups) {
+      if (cached?.groups !== groups) {
         discographyCache.set(input.artistMbid, { at: Date.now(), groups });
       }
       const known = await ctx.prisma.album.findMany({

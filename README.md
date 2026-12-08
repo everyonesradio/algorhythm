@@ -29,17 +29,17 @@ npm run vinyl:seed -- --file seeds/albums.example.json --augment
 npm run dev                     # open /scan-vinyl
 ```
 
-| Script | What it does |
-|---|---|
-| `npm run vinyl:seed -- --artist "X" --tag "Y" --file list.json` | Seed albums and cover vectors |
-| `npm run vinyl:status [-- --prune [--yes]]` | Record which albums were pressed on vinyl; prune the rest (dry run without `--yes`) |
-| `npm run vinyl:remove -- --mbid <id> [--yes]` | Remove one album and its vectors |
-| `npm run vinyl:links [-- --refresh]` | Resolve + store streaming links for catalog albums ahead of time |
-| `npm run waitlist:dedupe [-- --yes]` | Merge duplicate waitlist emails before `prisma db push` builds the unique index |
-| `npm run vinyl:index` | Create/update the Atlas vector index |
-| `npm run vinyl:eval -- --dir ./photos` | Measure accuracy on real photos and calibrate thresholds |
-| `npm run vinyl:synth -- --out ./eval-synthetic` | Generate phone-style test photos of seeded covers (+ negatives) |
-| `npm run lint` / `npm test` | ESLint 9 (flat config) / Vitest, offline; `RUN_LIVE_TESTS=1 npm test` also hits real services |
+| Script                                                          | What it does                                                                                  |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run vinyl:seed -- --artist "X" --tag "Y" --file list.json` | Seed albums and cover vectors                                                                 |
+| `npm run vinyl:status [-- --prune [--yes]]`                     | Record which albums were pressed on vinyl; prune the rest (dry run without `--yes`)           |
+| `npm run vinyl:remove -- --mbid <id> [--yes]`                   | Remove one album and its vectors                                                              |
+| `npm run vinyl:links [-- --refresh]`                            | Resolve + store streaming links for catalog albums ahead of time                              |
+| `npm run waitlist:dedupe [-- --yes]`                            | Merge duplicate waitlist emails before `prisma db push` builds the unique index               |
+| `npm run vinyl:index`                                           | Create/update the Atlas vector index                                                          |
+| `npm run vinyl:eval -- --dir ./photos`                          | Measure accuracy on real photos and calibrate thresholds                                      |
+| `npm run vinyl:synth -- --out ./eval-synthetic`                 | Generate phone-style test photos of seeded covers (+ negatives)                               |
+| `npm run lint` / `npm test`                                     | ESLint 9 (flat config) / Vitest, offline; `RUN_LIVE_TESTS=1 npm test` also hits real services |
 
 Spotify credentials are server-only: `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET`
 (the old `NEXT_PUBLIC_SPOTIFY_*` names were removed because they exposed the

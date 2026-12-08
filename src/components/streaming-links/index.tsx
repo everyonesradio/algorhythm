@@ -1,5 +1,5 @@
 // ** React/Next.js Imports
-import React from "react";
+import type React from "react";
 
 // ** Third-Party Imports
 import { Loader2 } from "lucide-react";

@@ -72,11 +72,11 @@ person in the SendGrid dashboard, DNS or Vercel.
 8. **Deploy the schema.** **Owner:** run `npm run waitlist:dedupe` (dry
    run), then `npm run waitlist:dedupe -- --yes`, then `npx prisma db push`
    to build the unique index and add the new fields.
-8a. **Fill in the postal address.** **Owner:** replace `POSTAL_ADDRESS` in
+   8a. **Fill in the postal address.** **Owner:** replace `POSTAL_ADDRESS` in
    `emails/waitlist-welcome.html` and `.txt`. The contact inbox
    (everyonesradio@gmail.com) is set in `src/config/legal.ts` and shown on
    `/privacy`.
-8b. **Per-IP rate limit.** **Owner:** add a Vercel Firewall rate-limit rule
+   8b. **Per-IP rate limit.** **Owner:** add a Vercel Firewall rate-limit rule
    matched to the `waitlist` tRPC path (section 3). (Best practice.)
 
 ### Before the first send
@@ -95,7 +95,7 @@ person in the SendGrid dashboard, DNS or Vercel.
     Skip link branding while click tracking is off. (Provider: Google,
     Yahoo, SendGrid.)
 11. **Restricted API key.** **Owner, SendGrid:** create a key with only
-    *Mail Send* access, store it as `SENDGRID_API_KEY` in Vercel. IP Access
+    _Mail Send_ access, store it as `SENDGRID_API_KEY` in Vercel. IP Access
     Management doesn't suit Vercel's changing egress IPs; skip it.
     (Best practice.)
 12. **Unsubscribe group.** **Owner, SendGrid:** create one (for example
@@ -203,7 +203,7 @@ person in the SendGrid dashboard, DNS or Vercel.
   typed the address; see section 3.
 - **Data protection fee.** Most controllers that process personal data
   electronically pay the ICO a fee. Tier 1 (turnover up to £632,000 or up to
-  10 staff) is £52. There is an exemption for processing *purely* to market
+  10 staff) is £52. There is an exemption for processing _purely_ to market
   your own goods and services
   ([ICO: data protection fee](https://ico.org.uk/for-organisations/data-protection-fee/),
   [guide](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee/)).
@@ -226,7 +226,7 @@ person in the SendGrid dashboard, DNS or Vercel.
   pop-ups, EU marketing or EU-language pages would tip it.
 - **EU representative (Art. 27).** If Art. 3(2) applies, a representative in
   the EU is required unless the processing is occasional, involves no
-  large-scale special-category data, *and* is unlikely to result in a risk to
+  large-scale special-category data, _and_ is unlikely to result in a risk to
   people's rights. All three conditions must hold
   ([EUR-Lex Art. 27](https://eur-lex.europa.eu/eli/reg/2016/679/art_27/oj);
   [EDPB 3/2018](https://www.edpb.europa.eu/sites/default/files/consultation/edpb_guidelines_3_2018_territorial_scope_en.pdf)).
@@ -294,14 +294,14 @@ person in the SendGrid dashboard, DNS or Vercel.
 ### Children: COPPA, the UK Children's Code, GDPR Art. 8
 
 - **COPPA** covers sites directed at children under 13, and general-audience
-  sites with *actual knowledge* that they collect from under-13s. It doesn't
+  sites with _actual knowledge_ that they collect from under-13s. It doesn't
   require asking visitors' age. Asking for a date of birth creates actual
   knowledge if someone answers under 13
   ([FTC: COPPA FAQ](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions)).
   A vinyl app isn't child-directed. **Don't add an age question** to the
   waitlist; it would create knowledge without reducing risk.
-- **UK Children's Code (AADC)** applies to online services *likely to be
-  accessed* by under-18s, meaning more probable than not, not just services
+- **UK Children's Code (AADC)** applies to online services _likely to be
+  accessed_ by under-18s, meaning more probable than not, not just services
   aimed at them. Streaming services and games are among its examples
   ([ICO: services covered by the code](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/services-covered-by-this-code/)).
   The waitlist alone barely touches this. Assess the full app (scans,
@@ -318,7 +318,7 @@ person in the SendGrid dashboard, DNS or Vercel.
 ### "No spam, ever." and recommended microcopy
 
 - No regulator bans the phrase. The problem is what it leaves out: it doesn't
-  say *what* we will send or *who* "we" are, and there is no privacy link.
+  say _what_ we will send or _who_ "we" are, and there is no privacy link.
   That information is what makes consent informed under PECR and GDPR and
   valid under CASL (sources above). It's also a promise we'd be judged
   against if a later email looks like marketing. "Spam" means different
@@ -331,6 +331,7 @@ person in the SendGrid dashboard, DNS or Vercel.
   Keep "Free while we're in early access." as a separate selling line if
   wanted. Store the exact string as `consentVersion` (for example,
   `waitlist-v1`).
+
 - **Sender name for CASL.** The line names algoRhythm, not Everyone's
   Radio. The privacy policy it links to must name Everyone's Radio as the
   sender with its mailing address; whether a linked page satisfies CASL is
@@ -515,10 +516,10 @@ pending until they click a link.
 
 ### Authentication: SPF, DKIM, DMARC
 
-- **Google (from 1 February 2024):** every sender needs SPF *or* DKIM.
+- **Google (from 1 February 2024):** every sender needs SPF _or_ DKIM.
   Bulk senders (about 5,000 or more messages a day to personal Gmail
   accounts, counted across the primary domain; once you're classified as a
-  bulk sender, it's permanent) need SPF *and* DKIM, plus DMARC (`p=none` is
+  bulk sender, it's permanent) need SPF _and_ DKIM, plus DMARC (`p=none` is
   allowed), with the From domain aligned to SPF or DKIM. DKIM keys must be at
   least 1024 bits. Since November 2025, Google has stepped up enforcement,
   including temporary and permanent rejections
@@ -579,7 +580,7 @@ for CAN-SPAM and CASL
 ([SendGrid: Senders API](https://www.twilio.com/docs/sendgrid/api-reference/senders)).
 (Provider; Law.)
 
-**API key.** Create a Restricted Access key with only *Mail Send* (the
+**API key.** Create a Restricted Access key with only _Mail Send_ (the
 `mail.send` scope)
 ([SendGrid: API key permissions](https://www.twilio.com/docs/sendgrid/api-reference/api-key-permissions)).
 IP Access Management is account-wide and blocks the UI, API and SMTP from
@@ -627,7 +628,7 @@ message's links. (Best practice.)
 
 **Unsubscribes and one-click.**
 
-- **What SendGrid adds automatically:** with *Subscription Tracking* on,
+- **What SendGrid adds automatically:** with _Subscription Tracking_ on,
   SendGrid inserts an unsubscribe link and both `List-Unsubscribe` and
   `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. A click puts the
   address on the **Global** unsubscribe list, which blocks all mail to it.
@@ -667,13 +668,13 @@ message's links. (Best practice.)
   group, a visible unsubscribe link and the postal address. (Law: CAN-SPAM,
   CASL, PECR. Provider: Google, Yahoo.)
 
-| SendGrid handles | We do |
-| --- | --- |
-| SPF and DKIM via automated-security CNAMEs, DKIM key rotation | Add the CNAMEs and a DMARC TXT in DNS; move DMARC to quarantine, then reject |
+| SendGrid handles                                                                                                                                                                            | We do                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SPF and DKIM via automated-security CNAMEs, DKIM key rotation                                                                                                                               | Add the CNAMEs and a DMARC TXT in DNS; move DMARC to quarantine, then reject                                                                                                  |
 | Suppresses bounces, spam reports and unsubscribes (global and per group) automatically ([SendGrid: suppressions](https://www.twilio.com/docs/sendgrid/ui/sending-email/index-suppressions)) | Mirror unsubscribes into `unsubscribedAt` via the signed Event Webhook ([Event Webhook reference](https://www.twilio.com/docs/sendgrid/for-developers/tracking-events/event)) |
-| Group unsubscribe link via `{{{unsubscribe}}}` when `asm.group_id` is set; one-click headers only documented with subscription tracking | Set the group on every send; check headers on a test send; add them (option a or b) if missing |
-| Rendering the dynamic template | Keep the Handlebars HTML in the repo; paste it in; keep the template ID in env |
-| — | One welcome email per address, honeypot, Vercel rate limit, Postmaster Tools, postal address in every footer |
+| Group unsubscribe link via `{{{unsubscribe}}}` when `asm.group_id` is set; one-click headers only documented with subscription tracking                                                     | Set the group on every send; check headers on a test send; add them (option a or b) if missing                                                                                |
+| Rendering the dynamic template                                                                                                                                                              | Keep the Handlebars HTML in the repo; paste it in; keep the template ID in env                                                                                                |
+| —                                                                                                                                                                                           | One welcome email per address, honeypot, Vercel rate limit, Postmaster Tools, postal address in every footer                                                                  |
 
 ## 5. How others word it (non-authoritative)
 
@@ -689,6 +690,7 @@ ico.org.uk, legislation.gov.uk, eur-lex.europa.eu, ftc.gov, www.twilio.com
 and support.sendgrid.com failed (blocked by the network settings).
 
 UK (ICO)
+
 - https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/electronic-and-telephone-marketing/electronic-mail-marketing/
 - https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-direct-marketing-using-electronic-mail/how-do-we-comply-with-the-pecr-electronic-mail-marketing-rules/
 - https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/direct-marketing-guidance/identify-direct-marketing/
@@ -704,11 +706,13 @@ UK (ICO)
 - https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/personal-information-what-is-it/what-is-personal-data/what-are-identifiers-and-related-factors/
 
 EU
+
 - https://eur-lex.europa.eu/eli/reg/2016/679/art_27/oj
 - https://edpb.europa.eu/sites/default/files/files/file1/edpb_guidelines_3_2018_territorial_scope_after_public_consultation_en_1.pdf
 - https://www.edpb.europa.eu/sites/default/files/consultation/edpb_guidelines_3_2018_territorial_scope_en.pdf
 
 US
+
 - https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business
 - https://www.ftc.gov/sites/default/files/documents/federal_register_notices/definitions-and-implementation-under-can-spam-act-16-cfr-part-316/050512canspamact.pdf
 - https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions
@@ -717,12 +721,14 @@ US
 - https://oag.ca.gov/privacy/ccpa
 
 Canada
+
 - https://crtc.gc.ca/eng/com500/faq500.htm
 - https://crtc.gc.ca/eng/internet/wifi.htm
 - https://crtc.gc.ca/eng/archive/2012/2012-548.htm
 - https://ised-isde.canada.ca/site/canada-anti-spam-legislation/en/getting-consent-send-email
 
 Mailbox providers & standards
+
 - https://support.google.com/mail/answer/81126?hl=en
 - https://support.google.com/a/answer/14229414?hl=en
 - https://support.google.com/mail/answer/7436150?hl=en
@@ -732,6 +738,7 @@ Mailbox providers & standards
 - https://www.rfc-editor.org/rfc/rfc8058.html
 
 Security & platform
+
 - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
 - https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
 - https://cheatsheetseries.owasp.org/cheatsheets/Email_Validation_and_Verification_Cheat_Sheet.html
@@ -743,6 +750,7 @@ Security & platform
 - https://vercel.com/legal/privacy-notice
 
 Twilio SendGrid
+
 - https://www.twilio.com/docs/sendgrid/ui/account-and-settings/how-to-set-up-domain-authentication
 - https://www.twilio.com/docs/sendgrid/api-reference/domain-authentication/authenticate-a-domain
 - https://www.twilio.com/docs/sendgrid/ui/sending-email/dmarc
@@ -775,6 +783,7 @@ Twilio SendGrid
 - https://www.twilio.com/en-us/blog/products/data-residency-for-email-eu
 
 Twilio legal
+
 - https://www.twilio.com/en-us/legal/data-protection-addendum
 - https://support.twilio.com/hc/en-us/articles/4405290603803-Revised-Data-Protection-Addendum-for-New-EU-Standard-Contractual-Clauses
 - https://www.twilio.com/en-us/legal/privacy

@@ -18,11 +18,10 @@
  */
 import "./lib/load-env";
 
+import { PrismaClient } from "@prisma/client";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-
-import { PrismaClient } from "@prisma/client";
 import sharp from "sharp";
 
 import {
@@ -53,7 +52,11 @@ const prisma = new PrismaClient();
 
 const background = async (size: number) => {
   // Wood-ish / table-ish noise backdrop with random tone.
-  const tone = { r: between(60, 170), g: between(50, 140), b: between(40, 120) };
+  const tone = {
+    r: between(60, 170),
+    g: between(50, 140),
+    b: between(40, 120),
+  };
   const noise = Buffer.alloc(size * size * 3);
   for (let i = 0; i < noise.length; i += 3) {
     const n = between(-25, 25);
@@ -107,7 +110,11 @@ const phoneShot = async (cover: Buffer) => {
       brightness: between(0.75, 1.2),
       saturation: between(0.75, 1.1),
     })
-    .tint({ r: 255, g: Math.round(between(220, 255)), b: Math.round(between(190, 245)) })
+    .tint({
+      r: 255,
+      g: Math.round(between(220, 255)),
+      b: Math.round(between(190, 245)),
+    })
     .blur(between(0.4, 1.4))
     .jpeg({ quality: Math.round(between(45, 70)) })
     .toBuffer();
@@ -129,7 +136,10 @@ const main = async () => {
     const cover = await fetchImage(coverArtUrl(album.mbid!, 1200));
     if (!cover) continue;
     for (let i = 0; i < perAlbum; i++) {
-      writeFileSync(join(out, `${album.mbid}-synth${i + 1}.jpg`), await phoneShot(cover));
+      writeFileSync(
+        join(out, `${album.mbid}-synth${i + 1}.jpg`),
+        await phoneShot(cover)
+      );
       positives++;
     }
   }
@@ -150,7 +160,9 @@ const main = async () => {
     );
   }
 
-  console.log(`[synth] wrote ${positives} positives and ${negatives} negatives to ${out}`);
+  console.log(
+    `[synth] wrote ${positives} positives and ${negatives} negatives to ${out}`
+  );
 };
 
 main()

@@ -25,9 +25,7 @@ export const parseMusicLink = (raw: string): ParsedLink | null => {
   let m: RegExpMatchArray | null;
 
   if (host === "open.spotify.com") {
-    m = path.match(
-      /^\/(?:intl-[a-z]{2}\/)?(album|track)\/([A-Za-z0-9]{10,30})/
-    );
+    m = /^\/(?:intl-[a-z]{2}\/)?(album|track)\/([A-Za-z0-9]{10,30})/.exec(path);
     if (m) {
       const kind = m[1] as LinkKind;
       return {
@@ -40,7 +38,7 @@ export const parseMusicLink = (raw: string): ParsedLink | null => {
   }
   if (host === "music.apple.com" || host === "itunes.apple.com") {
     // /album/name/123?i=456 is a song on album 123: ?i is ignored on purpose.
-    m = path.match(/\/(album|song)\/(?:[^/]+\/)?(?:id)?(\d+)$/);
+    m = /\/(album|song)\/(?:[^/]+\/)?(?:id)?(\d+)$/.exec(path);
     if (m) {
       const kind = m[1] === "song" ? "track" : "album";
       return {
@@ -52,7 +50,7 @@ export const parseMusicLink = (raw: string): ParsedLink | null => {
     }
   }
   if (host === "deezer.com") {
-    m = path.match(/\/(album|track)\/(\d+)/);
+    m = /\/(album|track)\/(\d+)/.exec(path);
     if (m) {
       const kind = m[1] as LinkKind;
       return {
@@ -64,7 +62,7 @@ export const parseMusicLink = (raw: string): ParsedLink | null => {
     }
   }
   if (host === "tidal.com" || host === "listen.tidal.com") {
-    m = path.match(/\/(album|track)\/(\d+)/);
+    m = /\/(album|track)\/(\d+)/.exec(path);
     if (m) {
       const kind = m[1] as LinkKind;
       return {
@@ -85,7 +83,7 @@ export const parseMusicLink = (raw: string): ParsedLink | null => {
         url: `https://music.youtube.com/playlist?list=${list}`,
       };
     }
-    m = path.match(/^\/browse\/(MPREb_[\w-]+)/);
+    m = /^\/browse\/(MPREb_[\w-]+)/.exec(path);
     if (m) {
       return {
         platform: Adapter.YouTube,
@@ -96,7 +94,7 @@ export const parseMusicLink = (raw: string): ParsedLink | null => {
     }
   }
   if (host === "soundcloud.com") {
-    m = path.match(/^\/([\w-]+)\/sets\/([\w-]+)/);
+    m = /^\/([\w-]+)\/sets\/([\w-]+)/.exec(path);
     if (m) {
       return {
         platform: Adapter.SoundCloud,

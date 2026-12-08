@@ -146,7 +146,7 @@ describe("resolveMusicLink", () => {
       expect.arrayContaining([APPLE, SPOTIFY])
     );
 
-    const again = deps({ store: d.store as any });
+    const again = deps({ store: d.store });
     const res = await resolveMusicLink(
       APPLE.replace("/album/", "/gb/album/showbiz/"),
       again

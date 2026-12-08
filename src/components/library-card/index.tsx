@@ -1,5 +1,5 @@
 // ** React/Next.js Imports
-import React from "react";
+import type React from "react";
 
 export const scannedTimes = (count: number) =>
   count === 1 ? "Scanned once" : `Scanned ${count} times`;
