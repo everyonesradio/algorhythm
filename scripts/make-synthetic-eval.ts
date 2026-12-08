@@ -18,11 +18,10 @@
  */
 import "./lib/load-env";
 
+import { PrismaClient } from "@prisma/client";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-
-import { PrismaClient } from "@prisma/client";
 import sharp from "sharp";
 
 import {

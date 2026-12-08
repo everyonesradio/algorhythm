@@ -46,7 +46,7 @@ describe("welcomeMessage", () => {
 describe("sendWaitlistWelcome", () => {
   it("posts to SendGrid with the key", async () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 202 }));
-    await sendWaitlistWelcome("digger@example.com", fetchImpl as any);
+    await sendWaitlistWelcome("digger@example.com", fetchImpl);
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [
       string,
       RequestInit,

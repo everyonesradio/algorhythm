@@ -1,7 +1,7 @@
 // ** React/Next.js Imports
 import Head from "next/head";
 import Link from "next/link";
-import React from "react";
+import type React from "react";
 
 // ** Custom Components, Hooks, Utils, etc.
 import { LEGAL } from "@/config/legal";

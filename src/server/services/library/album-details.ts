@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
 
 import type { MbTrackRelease } from "@/server/services/catalog/musicbrainz";
 import { normalizeName } from "@/server/services/catalog/musicbrainz";
@@ -239,7 +239,7 @@ export const getAlbumDetails = async (
   await prisma.album.update({
     where: { id: albumId },
     data: {
-      extra: { ...extra, details } as unknown as Prisma.InputJsonValue,
+      extra: { ...extra, details },
     },
   });
   return details;

@@ -1,6 +1,5 @@
-import { createHash } from "node:crypto";
-
 import type { Prisma, PrismaClient, ScanEvent } from "@prisma/client";
+import { createHash } from "node:crypto";
 
 import { scanIsActionable } from "@/server/services/vinyl/scan-log";
 
@@ -69,7 +68,7 @@ export const addFind = async (
   const fromScan = await prisma.libraryEntry.findUnique({
     where: { scanId: scan.id },
   });
-  if (fromScan && fromScan.albumId === input.albumId) {
+  if (fromScan?.albumId === input.albumId) {
     return {
       entryId: fromScan.id,
       count: await visibleCount(prisma, input.albumId),
@@ -161,7 +160,7 @@ export const removeFind = async (
     where: { id: input.entryId },
     select: { albumId: true, deviceKeyHash: true },
   });
-  if (!entry || entry.deviceKeyHash !== hashDeviceKey(input.deviceKey)) {
+  if (entry?.deviceKeyHash !== hashDeviceKey(input.deviceKey)) {
     throw new LibraryError(
       "not-yours",
       "Only the phone that added this find can remove it."

@@ -1,7 +1,8 @@
 // ** React/Next.js Imports
 import Head from "next/head";
 import Link from "next/link";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 
 // ** Third-Party Imports
 import { Loader2 } from "lucide-react";

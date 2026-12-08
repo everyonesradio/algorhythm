@@ -26,10 +26,9 @@
  */
 import "./lib/load-env";
 
+import { PrismaClient } from "@prisma/client";
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-
-import { PrismaClient } from "@prisma/client";
 
 import {
   ACTIVE_EMBEDDING_MODEL,
@@ -37,7 +36,6 @@ import {
   type EmbeddingModelKey,
 } from "@/lib/embeddings/config";
 import { loadEmbedder } from "@/lib/embeddings/embedder";
-
 import {
   discogsEnabled,
   discogsOfficialVinyl,
@@ -57,13 +55,13 @@ import {
   searchArtists,
 } from "@/server/services/catalog/musicbrainz";
 import { DISCOGRAPHY_LIMIT } from "@/server/services/catalog/queue";
+import { spotifyEnabled } from "@/server/services/catalog/spotify";
 import {
   decideVinyl,
   vinylFields,
   vinylReleasesByGroup,
   type VinylStatus,
 } from "@/server/services/catalog/vinyl-status";
-import { spotifyEnabled } from "@/server/services/catalog/spotify";
 
 type SeedEntry = { artist: string; album: string } | { mbid: string };
 

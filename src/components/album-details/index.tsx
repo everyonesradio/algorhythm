@@ -1,5 +1,6 @@
 // ** React/Next.js Imports
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 
 // ** Custom Components, Hooks, Utils, etc.
 import { api } from "@/utils/trpc";

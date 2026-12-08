@@ -1,6 +1,6 @@
 // ** React/Next.js Imports
 import Link from "next/link";
-import React from "react";
+import type React from "react";
 
 // ** Third-Party Imports
 import { OrbitControls } from "@react-three/drei";
@@ -10,8 +10,8 @@ import { AnimatePresence, motion } from "motion/react";
 // ** Custom Components, Hooks, Utils, etc.
 import AlbumDetails from "@/components/album-details";
 import LibraryCta from "@/components/library-cta";
-import StreamingLinks from "@/components/streaming-links";
 import Sheet from "@/components/sheet";
+import StreamingLinks from "@/components/streaming-links";
 import Vinyl3D from "@/components/vinyl-cover";
 import type { VinylAlbum } from "@/types/api";
 

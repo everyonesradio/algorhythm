@@ -18,22 +18,20 @@
  */
 import "./lib/load-env";
 
+import { PrismaClient } from "@prisma/client";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { PrismaClient } from "@prisma/client";
-
 import { ACTIVE_EMBEDDING_MODEL } from "@/lib/embeddings/config";
 import { loadEmbedder } from "@/lib/embeddings/embedder";
+import { centerSquare, toRawImage } from "@/server/services/catalog/images";
 import { findNearestCovers } from "@/server/services/vinyl/index-search";
 import {
   DEFAULT_THRESHOLDS,
   pickBestView,
   rankHits,
 } from "@/server/services/vinyl/ranking";
-
-import { centerSquare, toRawImage } from "@/server/services/catalog/images";
 
 const { values } = parseArgs({
   options: {
@@ -79,7 +77,7 @@ const main = async () => {
   for (const file of files) {
     const expected = MBID.exec(file)?.[0]?.toLowerCase() ?? null;
     const photo = readFileSync(join(values.dir!, file));
-    const fractions = (values.crops ?? values.crop!).split(",").map(Number);
+    const fractions = (values.crops ?? values.crop).split(",").map(Number);
     const views = [];
     for (const fraction of fractions) {
       const img = await centerSquare(photo, fraction);

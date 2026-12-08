@@ -20,24 +20,24 @@ export const platformOf = (
   }
   const host = u.hostname.replace(/^www\./, "");
   const path = u.pathname;
-  if (host === "open.spotify.com" && /^\/album\//.test(path)) {
+  if (host === "open.spotify.com" && path.startsWith("/album/")) {
     return { type: Adapter.Spotify, url: `https://open.spotify.com${path}` };
   }
   if (host === "music.apple.com" || host === "itunes.apple.com") {
     // Drop the storefront ("/gb/") so Apple opens the listener's own store.
-    const id = path.match(/\/album\/(?:[^/]+\/)?(?:id)?(\d+)$/)?.[1];
+    const id = /\/album\/(?:[^/]+\/)?(?:id)?(\d+)$/.exec(path)?.[1];
     return id
       ? { type: Adapter.AppleMusic, url: `https://music.apple.com/album/${id}` }
       : null;
   }
   if (host === "deezer.com") {
-    const id = path.match(/\/album\/(\d+)/)?.[1];
+    const id = /\/album\/(\d+)/.exec(path)?.[1];
     return id
       ? { type: Adapter.Deezer, url: `https://www.deezer.com/album/${id}` }
       : null;
   }
   if (host === "tidal.com" || host === "listen.tidal.com") {
-    const id = path.match(/\/album\/(\d+)/)?.[1];
+    const id = /\/album\/(\d+)/.exec(path)?.[1];
     return id
       ? { type: Adapter.Tidal, url: `https://tidal.com/album/${id}` }
       : null;
@@ -45,7 +45,7 @@ export const platformOf = (
   if (host === "music.youtube.com" && /^\/(playlist|browse)/.test(path)) {
     return { type: Adapter.YouTube, url: u.toString() };
   }
-  if (host === "soundcloud.com" && /\/sets\//.test(path)) {
+  if (host === "soundcloud.com" && path.includes("/sets/")) {
     return { type: Adapter.SoundCloud, url: `https://soundcloud.com${path}` };
   }
   return null;
