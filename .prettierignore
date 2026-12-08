@@ -6,3 +6,6 @@ coverage
 .agents
 .claude
 .cursor
+
+# SendGrid template source, pasted as-is
+emails

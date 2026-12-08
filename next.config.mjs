@@ -1,4 +1,3 @@
-
 /**
  * transformers.js ships Node-only backends (sharp, onnxruntime-node). The
  * browser bundle uses onnxruntime-web, so stub the Node ones out client-side.
@@ -57,7 +56,11 @@ const nextConfig = {
   },
   // Load these from node_modules at runtime on the server instead of bundling
   // them (native binaries / large ONNX runtime).
-  serverExternalPackages: ["@huggingface/transformers", "sharp", "onnxruntime-node"],
+  serverExternalPackages: [
+    "@huggingface/transformers",
+    "sharp",
+    "onnxruntime-node",
+  ],
   // The server runs CLIP on CPU for scan-triggered catalog ingest. Keep the
   // deployed function small: onnxruntime-node ships every platform plus a
   // ~340MB CUDA provider we never load.

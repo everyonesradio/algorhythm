@@ -15,11 +15,11 @@ to today's behaviour without it.
 Prices only mean something per pressing. Measured on 2026-11-01 for MF DOOM
 _MM..FOOD_:
 
-| Scope                          | Lowest price | For sale |
-| ------------------------------ | ------------ | -------- |
-| Master (every version)         | $13.48       | 547      |
-| 2004 original (release 356592) | $244.35      | 24       |
-| 2024 repress (release 32373327)| —            | 0        |
+| Scope                           | Lowest price | For sale |
+| ------------------------------- | ------------ | -------- |
+| Master (every version)          | $13.48       | 547      |
+| 2004 original (release 356592)  | $244.35      | 24       |
+| 2024 repress (release 32373327) | —            | 0        |
 
 Showing "$13" to someone holding the 2004 original is wrong by 18×. So
 feature 2 shows a **master-level range** by default and only quotes a single
@@ -67,12 +67,12 @@ On the album sheet, under the title:
 
 ### Phases
 
-| Phase | Work | Size |
-| ----- | ---- | ---- |
-| 1a | Carry `discogsReleaseId` through `VectorHit` → ranking → `identify` result. Pressing guess = winning variant when its similarity beats the best non-variant vector of that album by ≥ 0.02. | S |
-| 1b | "Which one's yours?" list: `vinyl.pressings({ albumId })` reads `masters/{id}/versions?format=Vinyl` (cached on the album, 30-day refresh, same claim pattern as `claimAlbumForDiscogs`). User pick saved on `ScanEvent.pressingReleaseId`; the scan's own vector stored as `user_scan` with that release id. | M |
-| 1c | Barcode: scan the back sleeve barcode in the browser (`BarcodeDetector` where supported, ZXing fallback), look it up via Discogs search `barcode=`. Exact pressing, no ML. | M |
-| 1d | Matrix/runout via OCR — research only; runouts are hand-etched and hard to photograph. | — |
+| Phase | Work                                                                                                                                                                                                                                                                                                          | Size |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1a    | Carry `discogsReleaseId` through `VectorHit` → ranking → `identify` result. Pressing guess = winning variant when its similarity beats the best non-variant vector of that album by ≥ 0.02.                                                                                                                   | S    |
+| 1b    | "Which one's yours?" list: `vinyl.pressings({ albumId })` reads `masters/{id}/versions?format=Vinyl` (cached on the album, 30-day refresh, same claim pattern as `claimAlbumForDiscogs`). User pick saved on `ScanEvent.pressingReleaseId`; the scan's own vector stored as `user_scan` with that release id. | M    |
+| 1c    | Barcode: scan the back sleeve barcode in the browser (`BarcodeDetector` where supported, ZXing fallback), look it up via Discogs search `barcode=`. Exact pressing, no ML.                                                                                                                                    | M    |
+| 1d    | Matrix/runout via OCR — research only; runouts are hand-etched and hard to photograph.                                                                                                                                                                                                                        | —    |
 
 1c is the highest-accuracy path and cheaper than it looks; 1a is nearly free
 and should ship first.
@@ -107,12 +107,12 @@ keep vinyl only), so embedding it on `Album` is fine.
 
 ### Endpoints (verified 2026-11-01)
 
-| Endpoint | Gives | Notes |
-| -------- | ----- | ----- |
-| `GET /marketplace/stats/{release_id}?curr_abbr=USD` | `lowest_price {value, currency}`, `num_for_sale`, `blocked_from_sale` | 1 request per release. `lowest_price` is `null` when nothing is listed. |
-| `GET /masters/{id}` | `lowest_price`, `num_for_sale` across all versions | Already fetched during pressings ingest — free to store. |
-| `GET /releases/{id}?curr_abbr=USD` | same two fields + `community.have/want` | Already fetched for the main release. MM..FOOD 2004: have 5201, want 9983. |
-| `GET /marketplace/price_suggestions/{id}` | suggested price by condition | **404 for us** — needs a seller account with settings. Out of scope. |
+| Endpoint                                            | Gives                                                                 | Notes                                                                      |
+| --------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `GET /marketplace/stats/{release_id}?curr_abbr=USD` | `lowest_price {value, currency}`, `num_for_sale`, `blocked_from_sale` | 1 request per release. `lowest_price` is `null` when nothing is listed.    |
+| `GET /masters/{id}`                                 | `lowest_price`, `num_for_sale` across all versions                    | Already fetched during pressings ingest — free to store.                   |
+| `GET /releases/{id}?curr_abbr=USD`                  | same two fields + `community.have/want`                               | Already fetched for the main release. MM..FOOD 2004: have 5201, want 9983. |
+| `GET /marketplace/price_suggestions/{id}`           | suggested price by condition                                          | **404 for us** — needs a seller account with settings. Out of scope.       |
 
 Rate limit: 60 requests/min per token (`x-discogs-ratelimit` header
 confirms). Shared with pressings ingest.
@@ -124,7 +124,7 @@ On the album sheet, in the links area:
 - Default: `From $13.48 on Discogs · 547 for sale` → links to
   `https://www.discogs.com/sell/list?master_id=8478&format=Vinyl`.
 - Pressing known (picked, or confident guess): `This pressing from $244.35 ·
-  24 for sale` → `https://www.discogs.com/sell/release/356592`.
+24 for sale` → `https://www.discogs.com/sell/release/356592`.
 - Nothing for sale: `Not for sale right now · 9983 want it` (the want count
   is a nice signal of rarity).
 - Show the fetch date when older than a day: "as of 3 days ago".
@@ -160,11 +160,11 @@ BRL, NZD, SEK, ZAR). Phase 2a: USD only. Phase 2b: pick from
 
 ### Phases
 
-| Phase | Work | Size |
-| ----- | ---- | ---- |
-| 2a | Store master `lowest_price`/`num_for_sale` + main release `want` during pressings ingest; render the default line + link. USD. | S |
-| 2b | Release-level price on demand when the pressing is known; 24 h cache; interactive lane for Discogs. | M |
-| 2c | Locale currency. | S |
+| Phase | Work                                                                                                                           | Size |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------ | ---- |
+| 2a    | Store master `lowest_price`/`num_for_sale` + main release `want` during pressings ingest; render the default line + link. USD. | S    |
+| 2b    | Release-level price on demand when the pressing is known; 24 h cache; interactive lane for Discogs.                            | M    |
+| 2c    | Locale currency.                                                                                                               | S    |
 
 ## Background work & scan latency
 

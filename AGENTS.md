@@ -102,18 +102,18 @@ PR titles are **not** commit messages. They are a short Title Case headline for 
 
 ## Commands
 
-| Command | Purpose |
-|---------|---------|
-| `npm run dev` | Next.js dev server |
-| `npm run build` | Production build (`prisma generate` + `db push` in prebuild) |
-| `npm run type-check` | `tsc --noEmit` |
-| `npm run lint` | ESLint |
-| `npm test` | Vitest |
-| `npx prisma studio` | Inspect Mongo models |
-| `./scripts/seed-local.sh` | Schema + vector index + seed covers (see `docs/VINYL_RECOGNITION.md`) |
-| `npm run vinyl:seed` / `vinyl:index` / `vinyl:eval` / `vinyl:synth` | Recognition catalog + accuracy tooling |
+| Command                                                                  | Purpose                                                                                                |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `npm run dev`                                                            | Next.js dev server                                                                                     |
+| `npm run build`                                                          | Production build (`prisma generate` + `db push` in prebuild)                                           |
+| `npm run type-check`                                                     | `tsc --noEmit`                                                                                         |
+| `npm run lint`                                                           | ESLint                                                                                                 |
+| `npm test`                                                               | Vitest                                                                                                 |
+| `npx prisma studio`                                                      | Inspect Mongo models                                                                                   |
+| `./scripts/seed-local.sh`                                                | Schema + vector index + seed covers (see `docs/VINYL_RECOGNITION.md`)                                  |
+| `npm run vinyl:seed` / `vinyl:index` / `vinyl:eval` / `vinyl:synth`      | Recognition catalog + accuracy tooling                                                                 |
 | `npm run vinyl:status` / `vinyl:remove` / `vinyl:worker` / `vinyl:links` | Catalog upkeep: vinyl status + pruning, remove one album, finish ingest jobs, prefetch streaming links |
-| `npm run waitlist:dedupe` | Merge duplicate waitlist emails (dry run without `--yes`) |
+| `npm run waitlist:dedupe`                                                | Merge duplicate waitlist emails (dry run without `--yes`)                                              |
 
 ## Architecture sketch
 
