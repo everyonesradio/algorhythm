@@ -37,6 +37,15 @@ One-time repo config: **`/setup-matt-pocock-skills`**.
 See `docs/agents/` (run `/setup-matt-pocock-skills` if these files are still
 stubs).
 
+## Notion is the project brain
+
+The plan for Algorhythm lives in Notion: [Algorhythm](https://app.notion.com/p/3ad910f00f5944379896dd9b99bb66cc). It holds what the project is, the roadmap, decisions, docs and what needs a person. The rules are in [How we run projects](https://app.notion.com/p/430a631088a48140aa61d205d325b057).
+
+- When a change alters the roadmap, a decision, what the product does or its status, update the Notion page in the same session: the date in the Now box, Roadmap, Decisions and Needs a person.
+- Link GitHub issues and PRs from Notion; don't copy them.
+- No Notion access? Say so in the PR body and list what the page needs.
+- Clients, partnerships and money stay in Notion, never in this repo.
+
 ## Commit message style
 
 When creating a git commit, the message is one short sentence:
