@@ -46,6 +46,21 @@ The plan for Algorhythm lives in Notion: [Algorhythm](https://app.notion.com/p/3
 - No Notion access? Say so in the PR body and list what the page needs.
 - Clients, partnerships and money stay in Notion, never in this repo.
 
+## Branch names
+
+Every branch starts from a ticket in the Notion Project Plan: `TS-<id>/<slug>`.
+
+- `TS-<id>` is the ticket's Task ID; the slug is 2–3 lowercase words, kebab-case
+- No ticket yet? Create one first
+- Never commit to `main`; no username prefixes
+
+```
+❌ feature/soundcloud-official-artist-links-only
+❌ george/TS-115-fix
+✅ TS-115/fix-links
+✅ TS-80/soundcloud-links
+```
+
 ## Commit message style
 
 When creating a git commit, the message is one short sentence:
