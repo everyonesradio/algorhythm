@@ -3,18 +3,15 @@ import { waitUntil } from "@vercel/functions";
 
 import { ACTIVE_EMBEDDING_MODEL } from "@/lib/embeddings/config";
 import { loadEmbedder } from "@/lib/embeddings/embedder";
+import { albumLinkDeps, indexAlbumLinks } from "@/server/services/links/server";
+import { getAlbumLinks } from "@/server/services/vinyl/links";
 import { logger } from "@/utils/logger";
 
 import { addPressingsToAlbum } from "./album-pressings";
 import { discogsEnabled } from "./discogs";
-import { runInBackground } from "./rate-lanes";
-import { ingestReleaseGroup } from "./ingest";
-import { albumLinkDeps, indexAlbumLinks } from "@/server/services/links/server";
-import { getAlbumLinks } from "@/server/services/vinyl/links";
-
 import { discogsOfficialVinyl } from "./discogs";
+import { ingestReleaseGroup } from "./ingest";
 import { discographyForArtist, officialReleasesWithMedia } from "./musicbrainz";
-import { vinylFields, vinylReleasesByGroup } from "./vinyl-status";
 import {
   claimJob,
   requestArtistCatalog,
@@ -22,7 +19,9 @@ import {
   type RunnerDeps,
   type Trigger,
 } from "./queue";
+import { runInBackground } from "./rate-lanes";
 import { discogsAlbum } from "./variants";
+import { vinylFields, vinylReleasesByGroup } from "./vinyl-status";
 
 export const serverRunnerDeps = (prisma: PrismaClient): RunnerDeps => ({
   discography: discographyForArtist,

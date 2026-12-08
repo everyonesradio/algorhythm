@@ -41,6 +41,9 @@ export const cropToImageData = (
   if (crop.size <= 0) return null;
   canvas.width = out;
   canvas.height = out;
+  // tsc needs this for the HTMLCanvasElement | OffscreenCanvas union; the lint
+  // type program resolves the overload on its own.
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
   const ctx = canvas.getContext("2d", { willReadFrequently: true }) as
     CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
   if (!ctx) return null;

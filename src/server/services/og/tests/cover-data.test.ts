@@ -5,10 +5,17 @@ import { coverData } from "../cover-data";
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff]);
 const CAA = "https://coverartarchive.org/release-group/x/front-500";
 
+const urlOf = (input: string | URL | Request) =>
+  typeof input === "string"
+    ? input
+    : input instanceof URL
+      ? input.href
+      : input.url;
+
 /** Behaves like fetch's redirect modes over a fixed map of url -> response. */
 const fakeFetch = (routes: Record<string, () => Response>) =>
   vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
-    let url = String(input);
+    let url = urlOf(input);
     for (let hop = 0; hop < 20; hop++) {
       const route = routes[url];
       if (!route) throw new Error(`unexpected fetch ${url}`);
@@ -29,7 +36,7 @@ const image = () =>
 
 describe("coverData", () => {
   let fetchMock: ReturnType<typeof fakeFetch>;
-  const requested = () => fetchMock.mock.calls.map((c) => String(c[0]));
+  const requested = () => fetchMock.mock.calls.map((c) => urlOf(c[0]));
 
   beforeEach(() => {
     fetchMock = fakeFetch({

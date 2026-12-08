@@ -87,7 +87,7 @@ const SCAN = "s".repeat(24);
 const add = (prisma: any, over: Row = {}) =>
   addFind(
     prisma,
-    { scanId: SCAN, albumId: ALBUM, deviceKey: KEY, ...over } as any,
+    { scanId: SCAN, albumId: ALBUM, deviceKey: KEY, ...over },
     NOW
   );
 

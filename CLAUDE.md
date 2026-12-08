@@ -26,7 +26,10 @@ Every branch starts from a ticket in the Notion Project Plan: `TS-<id>/<slug>`.
 
 - `TS-<id>` is the ticket's Task ID; the slug is 2–3 lowercase words, kebab-case
 - No ticket yet? Create one first
-- Never commit to `main`; no username prefixes
+- Branch from the latest `develop` and open the PR into `develop` (staging);
+  `main` is production. Never commit to `main` or `develop`; no username prefixes
+- Deploy: a PR from `develop` into `main` titled `Deploy to prod (M/D)`, then a
+  PR from `main` into `develop` titled `Sync w/ main (M/D)`
 
 ```
 ❌ feature/soundcloud-official-artist-links-only

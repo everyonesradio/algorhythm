@@ -14,6 +14,7 @@ import { useCamera } from "@/hooks/use-camera";
 import { useCoverEmbedder } from "@/hooks/use-cover-embedder";
 import { useDeviceKey } from "@/hooks/use-device-key";
 import type { VinylMatch } from "@/types/api";
+import { albumPath } from "@/utils/album-path";
 import {
   centerSquareCrop,
   computeGuideCrop,
@@ -21,7 +22,6 @@ import {
   frameDifference,
   skipSameScene,
 } from "@/utils/frame-crop";
-import { albumPath } from "@/utils/album-path";
 import { api } from "@/utils/trpc";
 
 // ** Icon Imports
@@ -342,7 +342,7 @@ const VinylScan = () => {
       .catch(() => false);
     if (!ok) return;
     setResult((r) =>
-      r && r.scanId === scanId && r.match.album.id === albumId
+      r?.scanId === scanId && r.match.album.id === albumId
         ? { ...r, identified: true }
         : r
     );

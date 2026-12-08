@@ -7,6 +7,7 @@ import React, { useState } from "react";
 
 // ** Custom Components, Hooks, Utils, etc.
 import prisma from "@lib/prisma";
+
 import AlbumDetails from "@/components/album-details";
 import { scannedTimes } from "@/components/library-card";
 import StreamingLinks from "@/components/streaming-links";
@@ -162,7 +163,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
     select: { ...albumSelect, libraryCount: true },
   });
   // Only records people have actually added have a public page.
-  if (!album || !album.libraryCount) return { notFound: true };
+  if (!album?.libraryCount) return { notFound: true };
 
   const path = albumPath(album);
   if (`/library/${slug}` !== path) {
@@ -181,7 +182,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
   const { libraryCount, ...rest } = album;
   return {
     props: {
-      album: rest as VinylAlbum,
+      album: rest,
       count: libraryCount,
       url: `${origin}${path}`,
       ogImage: `${origin}/api/og/album/${id}`,

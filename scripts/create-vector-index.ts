@@ -24,7 +24,12 @@ const main = async () => {
   const dims = EMBEDDING_MODELS[ACTIVE_EMBEDDING_MODEL].dims;
   const definition = {
     fields: [
-      { type: "vector", path: "vector", numDimensions: dims, similarity: "cosine" },
+      {
+        type: "vector",
+        path: "vector",
+        numDimensions: dims,
+        similarity: "cosine",
+      },
       // Pre-filter so models with different vector spaces never mix.
       { type: "filter", path: "model" },
       { type: "filter", path: "source" },

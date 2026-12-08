@@ -1,4 +1,5 @@
 // Browser and seeder must both embed through this file or scans won't match.
+import type * as TransformersModule from "@huggingface/transformers";
 import type { RawImage as RawImageType } from "@huggingface/transformers";
 
 import {
@@ -8,7 +9,7 @@ import {
 } from "./config";
 import { l2Normalize } from "./vector";
 
-type Transformers = typeof import("@huggingface/transformers");
+type Transformers = typeof TransformersModule;
 
 export type ProgressInfo = {
   status: string;

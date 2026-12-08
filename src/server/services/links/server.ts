@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { waitUntil } from "@vercel/functions";
 
 import { Adapter } from "@/config/enum";
@@ -78,7 +78,7 @@ export const indexLinks = async (
     title: value.title,
     artist: value.artist,
     imageUrl: value.imageUrl,
-    links: JSON.parse(JSON.stringify(value.links)),
+    links: JSON.parse(JSON.stringify(value.links)) as Prisma.InputJsonValue,
     fetchedAt: new Date(now),
   };
   await Promise.all(
@@ -94,7 +94,9 @@ export const indexLinks = async (
     await prisma.album.updateMany({
       where: { sourceKey: `mb:${value.mbid}` },
       data: {
-        platformLinks: JSON.parse(JSON.stringify(cacheEntry(value.links, now))),
+        platformLinks: JSON.parse(
+          JSON.stringify(cacheEntry(value.links, now))
+        ) as Prisma.InputJsonValue,
       },
     });
   }

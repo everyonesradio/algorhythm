@@ -1,5 +1,6 @@
 // ** React/Next.js Imports
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 
 // ** Third-Party Imports
 import { ArrowLeft, Loader2, Search } from "lucide-react";

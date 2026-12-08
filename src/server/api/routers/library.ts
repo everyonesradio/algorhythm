@@ -4,8 +4,8 @@ import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 
 // ** Custom Components, Hooks, Utils, etc.
-import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { albumSelect } from "@/server/api/album-select";
+import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import {
   releaseGroupLinks,
   releasesWithTracks,

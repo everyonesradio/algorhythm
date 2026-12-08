@@ -1,6 +1,5 @@
-import { createHash } from "node:crypto";
-
 import type { Prisma, PrismaClient, ScanEvent } from "@prisma/client";
+import { createHash } from "node:crypto";
 
 import { scanIsActionable } from "@/server/services/vinyl/scan-log";
 
@@ -71,7 +70,7 @@ export const addFind = async (
   const fromScan = await prisma.libraryEntry.findUnique({
     where: { scanId: scan.id },
   });
-  if (fromScan && fromScan.albumId === input.albumId) {
+  if (fromScan?.albumId === input.albumId) {
     return {
       entryId: fromScan.id,
       count: await visibleCount(prisma, input.albumId),
