@@ -100,7 +100,9 @@ const LibraryPage = () => {
               {me.data?.user ? (
                 <Link
                   href={
-                    me.data.user.handle ? `/@${me.data.user.handle}` : "/account"
+                    me.data.user.handle
+                      ? `/@${me.data.user.handle}`
+                      : "/account"
                   }
                   className='text-sm underline underline-offset-2'
                 >

@@ -102,9 +102,7 @@ export const addFind = async (
   const already = await prisma.libraryEntry.findFirst({
     where: {
       albumId: input.albumId,
-      ...(userId
-        ? { OR: [{ deviceKeyHash }, { userId }] }
-        : { deviceKeyHash }),
+      ...(userId ? { OR: [{ deviceKeyHash }, { userId }] } : { deviceKeyHash }),
     },
     select: { id: true },
   });

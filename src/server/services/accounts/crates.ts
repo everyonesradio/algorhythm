@@ -57,7 +57,8 @@ export const setHandle = async (
   if (problem === "reserved") {
     throw new CrateError("invalid-handle", "That handle is reserved.");
   }
-  if (problem) throw new CrateError("invalid-handle", `Handles are ${HANDLE_RULES}`);
+  if (problem)
+    throw new CrateError("invalid-handle", `Handles are ${HANDLE_RULES}`);
   try {
     const crate = await prisma.crate.upsert({
       where: { userId },
@@ -124,7 +125,7 @@ export const crateByHandle = async <S extends Prisma.AlbumSelect>(
     items: entries.slice(0, input.limit).map((e) => ({
       entryId: e.id,
       foundAt: e.createdAt,
-      album: e.album as Prisma.AlbumGetPayload<{ select: S }>,
+      album: e.album,
     })),
     nextOffset:
       entries.length > input.limit ? input.offset + input.limit : null,
@@ -184,13 +185,13 @@ export const followingFeed = async <S extends Prisma.AlbumSelect>(
     items: entries.map((e) => ({
       entryId: e.id,
       foundAt: e.createdAt,
-      handle: handles.get(e.userId!)!,
-      album: e.album as Prisma.AlbumGetPayload<{ select: S }>,
+      handle: handles.get(e.userId ?? "") ?? "",
+      album: e.album,
     })),
   };
 };
 
-const csvCell = (value: unknown) => {
+const csvCell = (value: string | number | null) => {
   let s = value == null ? "" : String(value);
   // Spreadsheet apps run cells that start with these as formulas.
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;

@@ -4,9 +4,10 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { magicLink } from "better-auth/plugins/magic-link";
 
 // ** Custom Components, Hooks, Utils, etc.
+import prisma from "@lib/prisma";
+
 import { env } from "@/env";
 import { sendSignInLink } from "@/server/services/accounts/sign-in-email";
-import prisma from "@lib/prisma";
 
 /**
  * Accounts for personal crates (docs/adr/0001-accounts-better-auth.md):
@@ -21,8 +22,8 @@ const createAuth = (secret: string) =>
     session: {
       expiresIn: 60 * 60 * 24 * 60,
       updateAge: 60 * 60 * 24,
-    // Every tRPC call reads the session; cache it in a signed cookie.
-    cookieCache: { enabled: true, maxAge: 60 * 5 },
+      // Every tRPC call reads the session; cache it in a signed cookie.
+      cookieCache: { enabled: true, maxAge: 60 * 5 },
     },
     emailAndPassword: { enabled: false },
     // Prisma makes MongoDB ObjectIds (@default(auto())).

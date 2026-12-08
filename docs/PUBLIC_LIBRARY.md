@@ -254,11 +254,24 @@ export, notes or comments, and label or matrix scanning.
 
 ## Phase 2 — profiles, with the music-education phase ("Letterboxd for music")
 
-- **Accounts by email link,** with a profile, so a digger's finds carry across devices.
-- **Crate pages** at `/@handle`: everything a digger has found.
-- **Following** diggers whose finds you like.
+- **Accounts by email link,** so a digger's finds carry across devices.
+  **Built** (TS-74): Better Auth, separate from FanSync
+  ([ADR 0001](adr/0001-accounts-better-auth.md)). Off until
+  `BETTER_AUTH_SECRET` is set.
+- **Claiming finds.** **Built.** On `/account`, a signed-in phone's anonymous
+  finds move into the crate. A record already in the crate from another phone
+  stays anonymous, so each record shows once per crate. Library counts don't
+  change.
+- **Crate pages** at `/@handle`: everything a digger has found. **Built.**
+  Public once a handle is picked (rewritten to `/crate/[handle]`). Handles are
+  3–30 lowercase letters, numbers, dots or underscores; app routes are
+  reserved.
+- **Following** diggers whose finds you like. **Built:** follow from a crate
+  page; `/account` shows the latest finds from crates you follow. Who you
+  follow is private; follower counts are public.
+- **Export** a crate as CSV. **Built:** `/api/crates/:handle/csv`. Formula-like
+  cells are prefixed so spreadsheets don't run them. Rekordbox later.
 - **A coarse map** of where records are being scanned (city level, opt-in only).
-- **Export** a crate (CSV; later Rekordbox, for DJs).
 - **Label scanning** for generic company sleeves (as VinylScan does), feeding
   pressing identification (see `PRESSINGS_AND_PRICES.md`).
 

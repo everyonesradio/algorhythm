@@ -8,13 +8,14 @@ import React, { useState } from "react";
 import { Loader2 } from "lucide-react";
 
 // ** Custom Components, Hooks, Utils, etc.
+import prisma from "@lib/prisma";
+
 import DigitalAlbum from "@/components/digital-album";
 import LibraryCard from "@/components/library-card";
 import { normalizeHandle } from "@/server/services/accounts/handle";
 import type { VinylAlbum } from "@/types/api";
 import { albumPath } from "@/utils/album-path";
 import { api } from "@/utils/trpc";
-import prisma from "@lib/prisma";
 
 interface Props {
   handle: string;

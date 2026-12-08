@@ -1,7 +1,8 @@
 // ** React/Next.js Imports
 import Head from "next/head";
 import Link from "next/link";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 
 // ** Third-Party Imports
 import { Loader2 } from "lucide-react";
@@ -87,7 +88,10 @@ const SignInPage = () => {
                 Sign in to keep every record you scan in one crate, on any
                 phone, at your own page. No password: we email you a link.
               </p>
-              <form onSubmit={(e) => void submit(e)} className='flex flex-col gap-3'>
+              <form
+                onSubmit={(e) => void submit(e)}
+                className='flex flex-col gap-3'
+              >
                 <label htmlFor='email' className='text-sm font-medium'>
                   Email
                 </label>
@@ -123,8 +127,8 @@ const SignInPage = () => {
                 </button>
               </form>
               <p className='text-xs text-black/50'>
-                Records you&apos;ve already scanned on this phone move into
-                your crate when you sign in. See our{" "}
+                Records you&apos;ve already scanned on this phone move into your
+                crate when you sign in. See our{" "}
                 <Link href='/privacy' className='underline underline-offset-2'>
                   privacy policy
                 </Link>

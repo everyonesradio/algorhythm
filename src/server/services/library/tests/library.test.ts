@@ -32,9 +32,13 @@ const fakePrisma = (scans: Row[]) => {
   const entries: Row[] = [];
   const albums: Row = { [ALBUM]: { id: ALBUM }, [OTHER]: { id: OTHER } };
   let n = 0;
-  const matches = (e: Row, where: Row) =>
+  const matches = (e: Row, where: Row): boolean =>
     Object.entries(where).every(([k, v]) =>
-      v && typeof v === "object" && "gte" in v ? e[k] >= v.gte : e[k] === v
+      k === "OR"
+        ? (v as Row[]).some((w) => matches(e, w))
+        : v && typeof v === "object" && "gte" in v
+          ? e[k] >= v.gte
+          : e[k] === v
     );
   return {
     entries,
@@ -207,6 +211,43 @@ describe("removeFind", () => {
       count: 0,
     });
     expect(albums[ALBUM].libraryCount).toBe(0);
+  });
+});
+
+describe("signed in", () => {
+  const USER = "u".repeat(24);
+
+  it("puts the find in the account's crate", async () => {
+    const { prisma, entries } = fakePrisma([scanRow()]);
+    await add(prisma, { userId: USER });
+    expect(entries[0].userId).toBe(USER);
+  });
+
+  it("keeps one find per record per account, across phones", async () => {
+    const second = "t".repeat(24);
+    const { prisma, entries } = fakePrisma([
+      scanRow(),
+      scanRow({ id: second }),
+    ]);
+    await add(prisma, { userId: USER });
+    const res = await add(prisma, {
+      scanId: second,
+      userId: USER,
+      deviceKey: "second-phone-aaaaaaaaaaaa",
+    });
+    expect(res.created).toBe(false);
+    expect(entries).toHaveLength(1);
+  });
+
+  it("lets the account remove a find from any phone", async () => {
+    const { prisma } = fakePrisma([scanRow()]);
+    const { entryId } = await add(prisma, { userId: USER });
+    await expect(
+      removeFind(prisma, { entryId, userId: "w".repeat(24) })
+    ).rejects.toMatchObject({ code: "not-yours" });
+    await expect(
+      removeFind(prisma, { entryId, userId: USER })
+    ).resolves.toEqual({ count: 0 });
   });
 });
 

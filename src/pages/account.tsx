@@ -115,8 +115,8 @@ const AccountPage = () => {
                 <p className='text-black/60'>Signed in as {user.email}</p>
                 {moved > 0 && (
                   <p role='status' className='text-black/80'>
-                    Moved {moved} {moved === 1 ? "record" : "records"} from
-                    this phone into your crate.
+                    Moved {moved} {moved === 1 ? "record" : "records"} from this
+                    phone into your crate.
                   </p>
                 )}
               </header>

@@ -7,7 +7,7 @@ const escapeHtml = (s: string) =>
     (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
         c
-      ]!
+      ] ?? c
   );
 
 /** A transactional email: no unsubscribe group, no tracking. */
