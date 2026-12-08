@@ -168,10 +168,105 @@ model LibraryEntry {
   album         Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
   scanId        String   @unique @db.ObjectId // one find per scan
   deviceKeyHash String // lets the same device remove it
+  // Set when added signed in, or claimed at first sign-in on this device.
+  userId        String?  @db.ObjectId
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt     DateTime @default(now())
 
   @@index([albumId, createdAt])
   @@index([albumId, deviceKeyHash])
   @@index([createdAt])
   @@index([deviceKeyHash, createdAt])
+  @@index([userId, createdAt])
+}
+
+// Accounts (Better Auth, docs/adr/0001-accounts-better-auth.md). User,
+// Session, Account and Verification are the shapes Better Auth expects;
+// sign-in is by email link only.
+model User {
+  id            String         @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  email         String         @unique
+  emailVerified Boolean        @default(false)
+  image         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  crate         Crate?
+  finds         LibraryEntry[]
+  following     Follow[]       @relation("follower")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  accountId             String
+  providerId            String
+  userId                String    @db.ObjectId
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// A public crate page at /@handle. Its own model so the handle can be unique
+// without MongoDB treating every handle-less user as a duplicate null.
+model Crate {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @unique @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  handle    String   @unique // lowercase, see services/accounts/handle.ts
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  followers Follow[] @relation("followed")
+}
+
+model Follow {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  followerId String   @db.ObjectId
+  follower   User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  crateId    String   @db.ObjectId
+  crate      Crate    @relation("followed", fields: [crateId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([followerId, crateId])
+  @@index([crateId, createdAt])
 }

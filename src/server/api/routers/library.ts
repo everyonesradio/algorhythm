@@ -59,7 +59,10 @@ export const libraryRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       try {
-        const res = await addFind(ctx.prisma, input);
+        const res = await addFind(ctx.prisma, {
+          ...input,
+          userId: ctx.session?.user.id,
+        });
         if (res.created) {
           waitUntil(
             runInBackground(() =>
@@ -74,10 +77,13 @@ export const libraryRouter = createTRPCRouter({
     }),
 
   remove: publicProcedure
-    .input(z.object({ entryId: objectId, deviceKey }))
+    .input(z.object({ entryId: objectId, deviceKey: deviceKey.nullish() }))
     .mutation(async ({ ctx, input }) => {
       try {
-        return await removeFind(ctx.prisma, input);
+        return await removeFind(ctx.prisma, {
+          ...input,
+          userId: ctx.session?.user.id,
+        });
       } catch (err) {
         throw toTrpc(err);
       }
