@@ -30,7 +30,8 @@ export const EMBEDDING_MODELS: Record<EmbeddingModelKey, EmbeddingModelConfig> =
 
 export const ACTIVE_EMBEDDING_MODEL: EmbeddingModelKey = "clip-vit-b32";
 
-export const getEmbeddingModel = (key: EmbeddingModelKey = ACTIVE_EMBEDDING_MODEL) =>
-  EMBEDDING_MODELS[key];
+export const getEmbeddingModel = (
+  key: EmbeddingModelKey = ACTIVE_EMBEDDING_MODEL
+) => EMBEDDING_MODELS[key];
 
 export const COVER_VECTOR_INDEX = "cover_vector_index";

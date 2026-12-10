@@ -112,6 +112,7 @@ or value we can't back up.
 ### Flows
 
 **A scan adds the find (result drawer)**
+
 1. When a scan identifies a record (a confident match, a candidate the person
    picked, or a record they picked by artist), the drawer adds it to the
    library and shows "In the library · First scan" (or "Scanned 15 times")
@@ -121,6 +122,7 @@ or value we can't back up.
    right record adds that one instead.
 
 **Browse the library (`/library`)**
+
 - A counter: records and finds.
 - A grid of tilted covers (CSS 3D, like The Playlist Archive): cover, title,
   artist and "Scanned N times".
@@ -129,6 +131,7 @@ or value we can't back up.
 - 24 per page with "Load more".
 
 **Album page (`/library/{album}`), shareable**
+
 - The cover in 3D (three.js, the existing `Vinyl3D`): the album's Spotify
   art, or Cover Art Archive when Spotify doesn't have it.
 - Release chips: year, label, country, and the format from the pressing when
@@ -148,6 +151,7 @@ or value we can't back up.
   group chats and on social.
 
 **Taking a find down**
+
 - The device that added a find can remove it (a device key, below).
 
 ### Data model
@@ -169,6 +173,7 @@ model LibraryEntry {
 ```
 
 On `Album`, cached (no new collection):
+
 - `libraryCount Int?`, kept in step with entries, for "Scanned N times" and
   "Most scanned".
 - `extra.tracklist`: tracks from MusicBrainz. Side positions are stored per
@@ -183,33 +188,34 @@ fix that.
 
 ### API (tRPC)
 
-| Procedure | Does |
-|---|---|
-| `library.add({ scanId, albumId, deviceKey })` | **Built.** Called by the drawer once a scan identifies a record. Checks the scan is fresh and identified this album, stores the entry, recounts `libraryCount`. Never confirms the scan or stores vectors. One find per phone per record; a corrected scan moves its find; 120 adds per device per hour |
-| `library.remove({ entryId, deviceKey })` | **Built.** From the phone that added it |
-| `library.list({ sort, genre?, decade?, cursor })` | The grid, 24 at a time |
-| `library.album({ albumId })` | Album page: album, links, tracklist, about, recent finds |
-| `library.stats()` | The counter |
+| Procedure                                         | Does                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `library.add({ scanId, albumId, deviceKey })`     | **Built.** Called by the drawer once a scan identifies a record. Checks the scan is fresh and identified this album, stores the entry, recounts `libraryCount`. Never confirms the scan or stores vectors. One find per phone per record; a corrected scan moves its find; 120 adds per device per hour |
+| `library.remove({ entryId, deviceKey })`          | **Built.** From the phone that added it                                                                                                                                                                                                                                                                 |
+| `library.list({ sort, genre?, decade?, cursor })` | The grid, 24 at a time                                                                                                                                                                                                                                                                                  |
+| `library.album({ albumId })`                      | Album page: album, links, tracklist, about, recent finds                                                                                                                                                                                                                                                |
+| `library.stats()`                                 | The counter                                                                                                                                                                                                                                                                                             |
 
 Rate limit on `add` per device key.
 
 ### Where the album information comes from
 
-| Field | Source | When fetched |
-|---|---|---|
-| Tracklist | MusicBrainz release with `inc=recordings+media` (prefer an official vinyl release) | First album-page view, then cached; prefetched during ingest |
-| Sides (A1, B1…) | The matched Discogs pressing's tracklist, when the pressing is known | Same |
-| About the album | Wikipedia summary, reached through the release group's Wikidata link in MusicBrainz | Same; cached 30 days |
-| About the artist | Wikipedia summary via the artist's Wikidata link | Same |
-| Pressing format, country | Discogs pressing that matched, when known | Already stored with variant vectors |
+| Field                    | Source                                                                              | When fetched                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Tracklist                | MusicBrainz release with `inc=recordings+media` (prefer an official vinyl release)  | First album-page view, then cached; prefetched during ingest |
+| Sides (A1, B1…)          | The matched Discogs pressing's tracklist, when the pressing is known                | Same                                                         |
+| About the album          | Wikipedia summary, reached through the release group's Wikidata link in MusicBrainz | Same; cached 30 days                                         |
+| About the artist         | Wikipedia summary via the artist's Wikidata link                                    | Same                                                         |
+| Pressing format, country | Discogs pressing that matched, when known                                           | Already stored with variant vectors                          |
 
-Verified on 2026-11-12 with Frank Ocean's *Blonde*:
+Verified on 2026-11-12 with Frank Ocean's _Blonde_:
+
 - **MusicBrainz → Wikidata → Wikipedia works.** The release group links
   Wikidata `Q26450992`; its English Wikipedia sitelink is "Blonde (Frank Ocean
   album)"; the REST summary returns a clean extract and page URL. Three
   requests, cached after the first view. Wikipedia text is CC BY-SA: show
   "From Wikipedia" with a link, and keep it unedited.
-- **MusicBrainz tracklists don't reliably carry sides.** *Blonde*'s 2022 US
+- **MusicBrainz tracklists don't reliably carry sides.** _Blonde_'s 2022 US
   12" vinyl is one medium numbered 1–17. Sides appear only where editors
   entered A1-style positions. The Discogs master is also numbered 1–17.
 - **Discogs vinyl releases do carry sides, and they differ by pressing.** One
@@ -248,11 +254,24 @@ export, notes or comments, and label or matrix scanning.
 
 ## Phase 2 — profiles, with the music-education phase ("Letterboxd for music")
 
-- **Accounts by email link,** with a profile, so a digger's finds carry across devices.
-- **Crate pages** at `/@handle`: everything a digger has found.
-- **Following** diggers whose finds you like.
+- **Accounts by email link,** so a digger's finds carry across devices.
+  **Built** (TS-74): Better Auth, separate from FanSync
+  ([ADR 0001](adr/0001-accounts-better-auth.md)). Off until
+  `BETTER_AUTH_SECRET` is set.
+- **Claiming finds.** **Built.** On `/account`, a signed-in phone's anonymous
+  finds move into the crate. A record already in the crate from another phone
+  stays anonymous, so each record shows once per crate. Library counts don't
+  change.
+- **Crate pages** at `/@handle`: everything a digger has found. **Built.**
+  Public once a handle is picked (rewritten to `/crate/[handle]`). Handles are
+  3–30 lowercase letters, numbers, dots or underscores; app routes are
+  reserved.
+- **Following** diggers whose finds you like. **Built:** follow from a crate
+  page; `/account` shows the latest finds from crates you follow. Who you
+  follow is private; follower counts are public.
+- **Export** a crate as CSV. **Built:** `/api/crates/:handle/csv`. Formula-like
+  cells are prefixed so spreadsheets don't run them. Rekordbox later.
 - **A coarse map** of where records are being scanned (city level, opt-in only).
-- **Export** a crate (CSV; later Rekordbox, for DJs).
 - **Label scanning** for generic company sleeves (as VinylScan does), feeding
   pressing identification (see `PRESSINGS_AND_PRICES.md`).
 
@@ -270,10 +289,10 @@ export, notes or comments, and label or matrix scanning.
 
 ## Build plan (Phase 1)
 
-| Step | Work | Size |
-|---|---|---|
-| 1 | `LibraryEntry` model, `libraryCount`, `library.add/remove` with scan checks and rate limit | M · **done** |
-| 2 | Automatic add from the drawer: remove, device key | M · **done** |
-| 3 | `/library` grid with CSS 3D covers, sort, filters, counter | M · **done** |
-| 4 | Album page: tracklist and about fetching + caching, OG image | L · **done** |
-| 5 | Tests, docs, the open-dataset export including finds | S |
+| Step | Work                                                                                       | Size         |
+| ---- | ------------------------------------------------------------------------------------------ | ------------ |
+| 1    | `LibraryEntry` model, `libraryCount`, `library.add/remove` with scan checks and rate limit | M · **done** |
+| 2    | Automatic add from the drawer: remove, device key                                          | M · **done** |
+| 3    | `/library` grid with CSS 3D covers, sort, filters, counter                                 | M · **done** |
+| 4    | Album page: tracklist and about fetching + caching, OG image                               | L · **done** |
+| 5    | Tests, docs, the open-dataset export including finds                                       | S            |

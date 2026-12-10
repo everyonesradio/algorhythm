@@ -1,5 +1,6 @@
 // ** React/Next.js Imports
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 
 // ** Custom Components, Hooks, Utils, etc.
 import { api } from "@/utils/trpc";
@@ -103,8 +104,8 @@ const AlbumDetails: React.FC<{ albumId: string }> = ({ albumId }) => {
             <section className='flex flex-col gap-2'>
               <Heading>Reviews &amp; more</Heading>
               <div className='flex flex-wrap gap-1.5'>
-                {d!.more.links.map((l) => {
-                  const score = d!.more.scores.find((s) => s.source === l.name);
+                {d?.more.links.map((l) => {
+                  const score = d.more.scores.find((s) => s.source === l.name);
                   return (
                     <a
                       key={l.url}

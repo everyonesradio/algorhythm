@@ -30,13 +30,13 @@ the album. Adding an album means inserting a row, with no retraining.
 The PRD planned a custom TF.js model trained to output `artist_albumName`
 labels. That is a **classifier**, and classifiers break down for this problem:
 
-| | Classifier (`artist_album` labels) | Retrieval (embeddings + vector search) |
-|---|---|---|
-| Add a new album | Collect ~40 photos, relabel, retrain, redeploy | Insert one row |
-| Catalog size | Hundreds of classes before accuracy collapses | Millions (ANN index) |
-| Training data | Labelled photos per album, which we don't have | None; one cover image per album is enough |
-| Unknown record | Forced to pick a known label (confident and wrong) | Low similarity, "not found" |
-| Model output | A string to split and search Spotify with (fragile) | A database id with metadata and links attached |
+|                 | Classifier (`artist_album` labels)                  | Retrieval (embeddings + vector search)         |
+| --------------- | --------------------------------------------------- | ---------------------------------------------- |
+| Add a new album | Collect ~40 photos, relabel, retrain, redeploy      | Insert one row                                 |
+| Catalog size    | Hundreds of classes before accuracy collapses       | Millions (ANN index)                           |
+| Training data   | Labelled photos per album, which we don't have      | None; one cover image per album is enough      |
+| Unknown record  | Forced to pick a known label (confident and wrong)  | Low similarity, "not found"                    |
+| Model output    | A string to split and search Spotify with (fragile) | A database id with metadata and links attached |
 
 The COCO-SSD object detector was also removed. COCO has no "album cover"
 class, and the guide square on screen does the job of detection for now (see
@@ -44,19 +44,19 @@ roadmap).
 
 ## What was built
 
-| Piece | Where |
-|---|---|
-| Model registry (CLIP ViT-B/32 default, DINOv2-small alt) | `src/lib/embeddings/config.ts` |
-| Isomorphic embedder (same code in browser + Node) | `src/lib/embeddings/embedder.ts` |
-| Browser Web Worker | `src/workers/embed.worker.ts`, `src/hooks/use-cover-embedder.ts` |
-| Camera + guide crop + motion gate + upload fallback | `src/pages/scan-vinyl/index.tsx`, `src/utils/frame-crop.ts` |
-| tRPC `vinyl.identify / confirm / album / stats` | `src/server/api/routers/vinyl.ts` |
-| Vector search (Atlas `$vectorSearch`, or local brute force) | `src/server/services/vinyl/index-search.ts` |
-| Ranking: best-per-album, threshold + margin decision | `src/server/services/vinyl/ranking.ts` |
-| Schema: `Album`, `CoverEmbedding`, `ScanEvent` | `prisma/schema.prisma` |
-| Seeder (MusicBrainz + CAA + Spotify + augmentations) | `scripts/seed-covers.ts` |
-| Vector index creation | `scripts/create-vector-index.ts` |
-| Accuracy/threshold evaluation on real photos | `scripts/eval-recognition.ts` |
+| Piece                                                       | Where                                                            |
+| ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| Model registry (CLIP ViT-B/32 default, DINOv2-small alt)    | `src/lib/embeddings/config.ts`                                   |
+| Isomorphic embedder (same code in browser + Node)           | `src/lib/embeddings/embedder.ts`                                 |
+| Browser Web Worker                                          | `src/workers/embed.worker.ts`, `src/hooks/use-cover-embedder.ts` |
+| Camera + guide crop + motion gate + upload fallback         | `src/pages/scan-vinyl/index.tsx`, `src/utils/frame-crop.ts`      |
+| tRPC `vinyl.identify / confirm / album / stats`             | `src/server/api/routers/vinyl.ts`                                |
+| Vector search (Atlas `$vectorSearch`, or local brute force) | `src/server/services/vinyl/index-search.ts`                      |
+| Ranking: best-per-album, threshold + margin decision        | `src/server/services/vinyl/ranking.ts`                           |
+| Schema: `Album`, `CoverEmbedding`, `ScanEvent`              | `prisma/schema.prisma`                                           |
+| Seeder (MusicBrainz + CAA + Spotify + augmentations)        | `scripts/seed-covers.ts`                                         |
+| Vector index creation                                       | `scripts/create-vector-index.ts`                                 |
+| Accuracy/threshold evaluation on real photos                | `scripts/eval-recognition.ts`                                    |
 
 Privacy and cost: camera frames never leave the device. Only a 512-float
 vector (~2 KB) is sent per attempt. The server does no ML work at all; it runs
@@ -100,14 +100,14 @@ Step by step:
    caches them afterwards. That is heavy on mobile data. See model proposal 2
    for a much smaller option.
 5. **Calibrate.** Photograph 30-50 of your own records, name each file
-   after its MusicBrainz release-group id, add a few records that are *not*
+   after its MusicBrainz release-group id, add a few records that are _not_
    in the index, then:
    ```bash
    npm run vinyl:eval -- --dir ./eval-photos
    ```
    Adjust `DEFAULT_THRESHOLDS` in `ranking.ts` so "wrong auto-matches" is 0.
    No photos yet? `npm run vinyl:synth -- --out ./eval-synthetic` renders
-   phone-style shots of every seeded cover plus covers *not* in the index,
+   phone-style shots of every seeded cover plus covers _not_ in the index,
    which `vinyl:eval` can score the same way.
 
 ## Measured results (synthetic photos)
@@ -122,13 +122,13 @@ First real run, CLIP ViT-B/32, local MongoDB 8.0, brute-force search mode:
   background, glare, colour cast, JPEG 45-70, rendered differently from the
   seed-time augmentations) and 15 covers that are not in the index.
 
-| | Result |
-|---|---|
-| Top-1 accuracy | 100% (58/58) |
-| Wrong auto-matches | 0 |
-| Correct top-hit similarity | min 0.763, median 0.881 |
-| Best similarity of a wrong album | max 0.707 |
-| Decisions at `match = 0.82` | 50 auto-matched, 8 "is it one of these?", 15 none |
+|                                  | Result                                            |
+| -------------------------------- | ------------------------------------------------- |
+| Top-1 accuracy                   | 100% (58/58)                                      |
+| Wrong auto-matches               | 0                                                 |
+| Correct top-hit similarity       | min 0.763, median 0.881                           |
+| Best similarity of a wrong album | max 0.707                                         |
+| Decisions at `match = 0.82`      | 50 auto-matched, 8 "is it one of these?", 15 none |
 
 Caveats: the catalog is tiny (more look-alike covers raise wrong-album
 scores), and synthetic shots aren't real photos (no shrink-wrap, sleeve
@@ -152,10 +152,10 @@ album, within Discogs' 60 requests/minute.
 
 Measured on MM..FOOD's 2024 alternative-art photos:
 
-| | Auto-matched | Offered as a candidate |
-|---|---|---|
-| Without variants | 0 / 13 | 9 / 13 |
-| With variants (photos not stored as variants) | 6 / 9 | 9 / 9 |
+|                                               | Auto-matched | Offered as a candidate |
+| --------------------------------------------- | ------------ | ---------------------- |
+| Without variants                              | 0 / 13       | 9 / 13                 |
+| With variants (photos not stored as variants) | 6 / 9        | 9 / 9                  |
 
 Discogs also fills gaps: albums MusicBrainz doesn't have are built from
 Discogs automatically (Ojerime, Zogo, Jazz in the Classroom), and every
@@ -170,7 +170,7 @@ about 8 Discogs calls, done once per album per 30 days (misses retry after
 7). Tested: scanning Voodoo added 6 pressings plus label Virgin and styles
 Soul, Funk, Neo Soul within 16s. Each variant vector stores its Discogs
 release id, so a match can later say which pressing the user is holding.
-The artist's *other* albums don't get pressings automatically (a 38-album
+The artist's _other_ albums don't get pressings automatically (a 38-album
 catalog would take ~5 minutes at Discogs' rate limit); they gain them the
 first time one of them is scanned.
 
@@ -182,7 +182,7 @@ MusicBrainz writes it) finds nothing, so queries are normalised first.
 A scan that isn't a confident match never dead-ends:
 
 1. **"Is it one of these?"**: up to 3 near albums (similarity ≥ 0.76).
-2. **"Not sure yet. Is it by…"**: up to 3 *artists* of the nearest covers,
+2. **"Not sure yet. Is it by…"**: up to 3 _artists_ of the nearest covers,
    plus artist search (MusicBrainz). Artist style carries over between
    records, but weakly: on unseen covers the right artist was suggested
    for GNX, untitled unmastered., When I Get Home and Promise, and missed
@@ -239,12 +239,12 @@ scales and the catalog stores partial-cover views:
 
 Synthetic eval (29 albums, 58 positives + 15 unknown covers per set):
 
-| Set | Top-1 before | Top-1 after | Wrong auto-matches after |
-|---|---|---|---|
-| Normal framing | 100% | 100% | 0 |
-| Far (sleeve ~40% of frame) | 29% | 83% | 0 (was 1) |
-| Close (~65% of sleeve visible) | 86% | 100% | 1 |
-| Very close (~50% visible) | 66% | 95% | 1 |
+| Set                            | Top-1 before | Top-1 after | Wrong auto-matches after |
+| ------------------------------ | ------------ | ----------- | ------------------------ |
+| Normal framing                 | 100%         | 100%        | 0                        |
+| Far (sleeve ~40% of frame)     | 29%          | 83%         | 0 (was 1)                |
+| Close (~65% of sleeve visible) | 86%          | 100%        | 1                        |
+| Very close (~50% visible)      | 66%          | 95%         | 1                        |
 
 `candidate` was raised to 0.76: with more crops, plain or noisy images
 scored ~0.73 against minimalist covers (hubness). The two remaining close-up
@@ -259,9 +259,11 @@ npm run vinyl:eval -- --dir ./eval-close --crops 1,0.88,0.55
 ## Model proposals
 
 ### 1. Start with CLIP ViT-B/32 (default, shipped)
+
 Pretrained, no training needed, 512-d, about 150-400 ms per frame on a mid-range
 phone (WASM). Robust to lighting and angle, and it shares a space with text,
 which unlocks two extras for free later:
+
 - **Text search:** "the album with the baby in the pool" → text embedding →
   same vector index.
 - **Zero-shot visual tags:** compare cover vectors to prompts such as
@@ -269,7 +271,8 @@ which unlocks two extras for free later:
   genre/discovery side of the product.
 
 ### 2. A/B against DINOv2-small (already wired, one flag)
-DINOv2 is self-supervised and often better at *instance* retrieval ("this
+
+DINOv2 is self-supervised and often better at _instance_ retrieval ("this
 exact artwork, photographed") than CLIP. It is also about 4x smaller (22M
 params, roughly 25 MB at q8 vs about 88 MB), which matters a lot for a
 first-time mobile visitor. If it matches CLIP's accuracy on your photos, it
@@ -278,8 +281,10 @@ is the better default for mobile. To compare: seed with
 `vinyl:eval` with each model. Keep whichever wins top-1 on **your** photos.
 
 ### 3. Close the photo ↔ digital gap (the main accuracy lever)
+
 Catalog vectors come from clean scans; queries come from phones (glare,
 shrink-wrap, angle, sleeve wear). In order of effort:
+
 1. **Augmented vectors** (shipped, `--augment`): 3 photo-like variants per
    cover stored as extra vectors.
 2. **Multiple sources per album** (shipped): Cover Art Archive and Spotify
@@ -295,20 +300,22 @@ shrink-wrap, angle, sleeve wear). In order of effort:
    the album's own covers).
 4. **Fine-tune a projection head** (next): a small linear/MLP layer on top
    of frozen CLIP, trained contrastively on (phone photo, catalog cover)
-   pairs. The `ScanEvent` confirmations *are* that training set. The output
+   pairs. The `ScanEvent` confirmations _are_ that training set. The output
    stays a vector, so nothing else changes.
 5. **Pressing/edition disambiguation:** many releases share near-identical
    art. Group by release group (done), and later let the user pick the
    pressing (Discogs data) when it matters for pricing or collection features.
 
 ### 4. Cover localisation (replaces the guide square)
+
 Train a tiny one-class detector ("record sleeve") or use a document-corner
 detector to find the four corners, then perspective-warp to a flat square
 before embedding. This lifts accuracy at angles and removes the need to aim.
-A one-class detector (e.g. EfficientDet-Lite0, `vinyl_cover`) suits *this*
+A one-class detector (e.g. EfficientDet-Lite0, `vinyl_cover`) suits _this_
 job, not naming albums.
 
 ### 5. OCR / VLM fallback for long-tail records
+
 When the result is `none` or stays `ambiguous`, OCR the crop (Tesseract.js
 in-browser, or a vision LLM server-side) for artist and title text, then
 search MusicBrainz and Spotify by text. If the user confirms, **seed that
@@ -316,13 +323,14 @@ album on the fly**, so the catalog grows from real usage.
 
 ## Scaling plan
 
-| Stage | Catalog | What to do |
-|---|---|---|
-| **Now** | 1k-10k albums | Atlas M0/M10, current code. Seed from curated lists, tags and artists. |
-| **Growth** | 100k-1M | Use **int8/binary quantization** in the Atlas index (`"quantization": "scalar"`), roughly 4× less RAM. Dedicated Search Nodes. Bulk-seed from the MusicBrainz database dump and CAA instead of the rate-limited API. Batch-embed on a GPU box (thousands/min) instead of a laptop. |
-| **Large** | 1M-10M+ | Move to Matryoshka/PCA 256-d vectors, shard by popularity tier (hot index of most-scanned albums first, full index second), cache identify results per vector bucket. |
+| Stage      | Catalog       | What to do                                                                                                                                                                                                                                                                         |
+| ---------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Now**    | 1k-10k albums | Atlas M0/M10, current code. Seed from curated lists, tags and artists.                                                                                                                                                                                                             |
+| **Growth** | 100k-1M       | Use **int8/binary quantization** in the Atlas index (`"quantization": "scalar"`), roughly 4× less RAM. Dedicated Search Nodes. Bulk-seed from the MusicBrainz database dump and CAA instead of the rate-limited API. Batch-embed on a GPU box (thousands/min) instead of a laptop. |
+| **Large**  | 1M-10M+       | Move to Matryoshka/PCA 256-d vectors, shard by popularity tier (hot index of most-scanned albums first, full index second), cache identify results per vector bucket.                                                                                                              |
 
 Product and data loop:
+
 - **Catalog growth from demand:** log `none` results (vector + optional
   OCR text) and enrich the albums people actually try to scan first.
 - **Metadata expansion (Genre Resource Platform):** `Album.genres/tags`

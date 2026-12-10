@@ -99,9 +99,9 @@ describe("artistMatches", () => {
 
 describe("artistsOverlap & titlesMatchLoose", () => {
   it("matches a Discogs lead-only credit on a collaboration", () => {
-    expect(
-      artistsOverlap("Nicholas Craven & Boldy James", "Boldy James")
-    ).toBe(true);
+    expect(artistsOverlap("Nicholas Craven & Boldy James", "Boldy James")).toBe(
+      true
+    );
     expect(artistsOverlap("Various Artists", "Various")).toBe(true);
   });
 
@@ -112,9 +112,9 @@ describe("artistsOverlap & titlesMatchLoose", () => {
         "Nigeria 70 (Lagos Jump: Original Heavyweight Afrobeat, Highlife & Afro-Funk)"
       )
     ).toBe(true);
-    expect(
-      normalizeName(`2MM Don\u200B’\u200Bt Just Stand There!`)
-    ).toBe("2mm dont just stand there");
+    expect(normalizeName(`2MM Don\u200B’\u200Bt Just Stand There!`)).toBe(
+      "2mm dont just stand there"
+    );
   });
 });
 

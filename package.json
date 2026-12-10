@@ -11,9 +11,11 @@
     "start": "next start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "NODE_ENV=test vitest",
-    "prettier": "npx prettier --write ./",
-    "prebuild": "prisma generate && prisma db push",
+    "postinstall": "prisma generate",
+    "prebuild": "prisma generate && ([ -n \"$SKIP_ENV_VALIDATION\" ] || prisma db push)",
     "type-check": "tsc --noEmit",
     "vinyl:seed": "tsx scripts/seed-covers.ts",
     "vinyl:index": "tsx scripts/create-vector-index.ts",
@@ -23,7 +25,8 @@
     "vinyl:worker": "tsx scripts/ingest-worker.ts",
     "vinyl:remove": "tsx scripts/remove-album.ts",
     "vinyl:status": "tsx scripts/vinyl-status.ts",
-    "vinyl:links": "tsx scripts/prefetch-links.ts"
+    "vinyl:links": "tsx scripts/prefetch-links.ts",
+    "waitlist:dedupe": "tsx scripts/waitlist-dedupe.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",
@@ -39,13 +42,13 @@
     "@trpc/server": "^11.22.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/functions": "^3.10.5",
+    "better-auth": "^1.7.30",
     "lucide-react": "^1.66.0",
     "mobile-detect": "^1.4.5",
     "motion": "^14.9.0",
-    "next": "^16.4.3",
+    "next": "16.5.1",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
-    "puppeteer": "^25.16.0",
     "react": "^19.3.1",
     "react-camera-pro": "^1.4.0",
     "react-dom": "^19.3.1",
@@ -59,32 +62,35 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@everyonesradio/config": "github:everyonesradio/config#main",
     "@tailwindcss/postcss": "^4.3.3",
-    "@types/eslint": "^9.6.1",
     "@types/node": "^24.13.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/react-html5-camera-photo": "^1.5.5",
     "@types/string-similarity": "^4.0.2",
     "@types/three": "^0.187.0",
-    "@typescript-eslint/eslint-plugin": "^8.72.1",
-    "@typescript-eslint/parser": "^8.72.1",
-    "@vitejs/plugin-react": "^5.1.4",
-    "eslint": "^10.14.0",
-    "eslint-config-next": "^16.4.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
     "jsdom": "^27.0.1",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.2",
     "prisma": "^6.19.3",
     "tailwindcss": "^4.3.3",
     "ts-node": "^10.9.2",
     "tsx": "^4.19.2",
     "typescript": "^5.9.3",
-    "vite-tsconfig-paths": "^5.1.4",
-    "vitest": "^3.2.7"
+    "vite": "^8.4.2",
+    "vite-tsconfig-paths": "^6.1.1",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "@huggingface/transformers": {
       "sharp": "$sharp"
+    },
+    "onnxruntime-node": {
+      "tar": "^8.1.6"
     }
-  }
+  },
+  "prettier": "@everyonesradio/config/prettier"
 }

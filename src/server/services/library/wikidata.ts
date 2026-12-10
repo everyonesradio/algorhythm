@@ -64,9 +64,7 @@ export type SiteLink = { name: string; url: string };
 export type ReviewScore = { source: string; score: string };
 
 const stringValue = (s?: Snak) =>
-  typeof s?.datavalue?.value === "string"
-    ? (s.datavalue.value as string)
-    : null;
+  typeof s?.datavalue?.value === "string" ? s.datavalue.value : null;
 
 const summary = async (title: string) => {
   const { data: page, transient } = await fetchJson<{

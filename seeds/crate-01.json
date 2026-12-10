@@ -29,7 +29,10 @@
   { "artist": "Willow", "album": "Lately I Feel Everything" },
   { "artist": "Sideshow", "album": "Don't Just Stand There" },
   { "artist": "Ankhlejohn", "album": "As a Man Thinketh" },
-  { "artist": "Jazz in the Classroom", "album": "Volume VI: A Tribute to Quincy Jones" },
+  {
+    "artist": "Jazz in the Classroom",
+    "album": "Volume VI: A Tribute to Quincy Jones"
+  },
   { "artist": "Manu Dibango & Cuarteto Patria", "album": "CubAfrica" },
   { "artist": "Free Nationals", "album": "Free Nationals" },
   { "artist": "Wiki", "album": "Half God" },

@@ -25,6 +25,10 @@ skills are real folders under `.cursor/skills/` and `.claude/skills/`.
 
 Overview: `docs/agents/PLAYBOOK-START-HERE.md`
 
+Security: any review touching user input, the shared catalog/index, secrets,
+CI, headers, or an LLM/agent/MCP tool follows `.claude/skills/security-harness/`
+and the local threat model in `.security/` (gitignored).
+
 ### Engineering (after the ask is clear)
 
 Router: **`/ask-matt`**. Common path: grill → domain-modeling → to-spec →
@@ -52,7 +56,10 @@ Every branch starts from a ticket in the Notion Project Plan: `TS-<id>/<slug>`.
 
 - `TS-<id>` is the ticket's Task ID; the slug is 2–3 lowercase words, kebab-case
 - No ticket yet? Create one first
-- Never commit to `main`; no username prefixes
+- Branch from the latest `develop` and open the PR into `develop` (staging);
+  `main` is production. Never commit to `main` or `develop`; no username prefixes
+- Deploy: a PR from `develop` into `main` titled `Deploy to prod (M/D)`, then a
+  PR from `main` into `develop` titled `Sync w/ main (M/D)`
 
 ```
 ❌ feature/soundcloud-official-artist-links-only
@@ -98,17 +105,21 @@ PR titles are **not** commit messages. They are a short Title Case headline for 
 
 ## Commands
 
-| Command | Purpose |
-|---------|---------|
-| `npm run dev` | Next.js dev server |
-| `npm run build` | Production build (`prisma generate` + `db push` in prebuild) |
-| `npm run type-check` | `tsc --noEmit` |
-| `npm run lint` | ESLint |
-| `npm test` | Vitest |
-| `npx prisma studio` | Inspect Mongo models |
-| `./scripts/seed-local.sh` | Schema + vector index + seed covers (see `docs/VINYL_RECOGNITION.md`) |
-| `npm run vinyl:seed` / `vinyl:index` / `vinyl:eval` / `vinyl:synth` | Recognition catalog + accuracy tooling |
+| Command                                                                  | Purpose                                                                                                |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `npm run dev`                                                            | Next.js dev server                                                                                     |
+| `npm run build`                                                          | Production build (`prisma generate` + `db push` in prebuild; `SKIP_ENV_VALIDATION=1` skips `db push`)  |
+| `npm run type-check`                                                     | `tsc --noEmit`                                                                                         |
+| `npm run lint`                                                           | ESLint (config from `@everyonesradio/config`)                                                          |
+| `npm run format` / `format:check`                                        | Prettier (config from `@everyonesradio/config`)                                                        |
+| `npm test`                                                               | Vitest                                                                                                 |
+| `npx prisma studio`                                                      | Inspect Mongo models                                                                                   |
+| `./scripts/seed-local.sh`                                                | Schema + vector index + seed covers (see `docs/VINYL_RECOGNITION.md`)                                  |
+| `npm run vinyl:seed` / `vinyl:index` / `vinyl:eval` / `vinyl:synth`      | Recognition catalog + accuracy tooling                                                                 |
 | `npm run vinyl:status` / `vinyl:remove` / `vinyl:worker` / `vinyl:links` | Catalog upkeep: vinyl status + pruning, remove one album, finish ingest jobs, prefetch streaming links |
+| `npm run waitlist:dedupe`                                                | Merge duplicate waitlist emails (dry run without `--yes`)                                              |
+
+Lint, format and CI come from [`@everyonesradio/config`](https://github.com/everyonesradio/config): `eslint.config.mjs` only adds repo options, and `.github/workflows/ci.yml` calls the shared workflow (lint, format check, type-check, tests, build).
 
 ## Architecture sketch
 
