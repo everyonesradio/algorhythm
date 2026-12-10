@@ -7,5 +7,5 @@ export const LEGAL = {
   company: "Everyone's Radio",
   contactEmail: "everyonesradio@gmail.com",
   postalAddress: "", // TODO: for the email footer (SendGrid template)
-  policyUpdated: "15 November 2026",
+  policyUpdated: "8 December 2026",
 } as const;

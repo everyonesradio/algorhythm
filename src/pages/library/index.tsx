@@ -51,6 +51,7 @@ const LibraryPage = () => {
   const [selected, setSelected] = useState<VinylAlbum | null>(null);
   const [open, setOpen] = useState(false);
 
+  const me = api.crate.me.useQuery(undefined, { staleTime: 60_000 });
   const stats = api.library.stats.useQuery(undefined, { staleTime: 60_000 });
   const facets = api.library.facets.useQuery(undefined, { staleTime: 300_000 });
   const list = api.library.list.useInfiniteQuery(
@@ -95,13 +96,34 @@ const LibraryPage = () => {
                 </p>
               )}
             </div>
-            <Link
-              href='/'
-              className='flex items-center gap-2 rounded-full bg-black px-4 py-2.5 text-sm font-medium text-white transition-transform duration-120 active:scale-[0.97]'
-            >
-              <IoCameraOutline className='text-lg' />
-              Scan a record
-            </Link>
+            <div className='flex items-center gap-4'>
+              {me.data?.user ? (
+                <Link
+                  href={
+                    me.data.user.handle
+                      ? `/@${me.data.user.handle}`
+                      : "/account"
+                  }
+                  className='text-sm underline underline-offset-2'
+                >
+                  Your crate
+                </Link>
+              ) : me.data?.enabled ? (
+                <Link
+                  href='/sign-in'
+                  className='text-sm underline underline-offset-2'
+                >
+                  Sign in
+                </Link>
+              ) : null}
+              <Link
+                href='/'
+                className='flex items-center gap-2 rounded-full bg-black px-4 py-2.5 text-sm font-medium text-white transition-transform duration-120 active:scale-[0.97]'
+              >
+                <IoCameraOutline className='text-lg' />
+                Scan a record
+              </Link>
+            </div>
           </header>
 
           <div className='flex flex-col gap-3'>

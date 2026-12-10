@@ -43,6 +43,10 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Crate pages live at /@handle.
+  async rewrites() {
+    return [{ source: "/@:handle", destination: "/crate/:handle" }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

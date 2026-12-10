@@ -83,6 +83,28 @@ const Privacy = () => (
           </p>
         </Section>
 
+        <Section title='Accounts and crates'>
+          <p>
+            Signing in is optional. If you do, we store your email address, a
+            sign-in session (with your browser&apos;s user agent and IP address,
+            to spot misuse), and the handle you pick. We email you a one-time
+            link to sign in; we don&apos;t send marketing to account emails
+            unless you also join the waitlist.
+          </p>
+          <p>
+            When you sign in, the records you added from that phone move into
+            your crate. Once you pick a handle, your crate is public at
+            algoRhythm&apos;s /@handle address: the records, when you added
+            them, and who follows it. Your email is never shown. Who you follow
+            is private.
+          </p>
+          <p>
+            To delete your account and crate, email us. Your finds then go back
+            to the public library without a name, unless you ask us to remove
+            them too.
+          </p>
+        </Section>
+
         <Section title='Who handles it for us'>
           <ul className='list-disc pl-5'>
             <li>Vercel: hosting, and visit counts without cookies.</li>

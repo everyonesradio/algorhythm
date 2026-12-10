@@ -77,7 +77,8 @@ PR titles are **not** commit messages. They are a short Title Case headline for 
 
 - Next.js **pages** router (not App Router)
 - API surface is **tRPC** (`src/server/api/`)
-- Data: **Prisma + MongoDB** (`Waitlist`, `Album`, `CoverEmbedding`,
+- Data: **Prisma + MongoDB** (`Waitlist`, `Album`, `CoverEmbedding`, `LibraryEntry`,
+  `User`, `Crate`, `Follow`,
   `ScanEvent`)
 - Recognition: **image retrieval**, not classification. CLIP embeds the cover
   in the browser (transformers.js Web Worker); MongoDB Atlas `$vectorSearch`

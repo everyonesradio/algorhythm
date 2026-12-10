@@ -57,6 +57,8 @@ export const addFind = async (
     scanId: string;
     albumId: string;
     deviceKey: string;
+    /** Signed in: the find goes into this account's crate. */
+    userId?: string | null;
   },
   now = Date.now()
 ) => {
@@ -96,8 +98,12 @@ export const addFind = async (
       "This scan was added from another phone."
     );
   }
+  const userId = input.userId ?? null;
   const already = await prisma.libraryEntry.findFirst({
-    where: { albumId: input.albumId, deviceKeyHash },
+    where: {
+      albumId: input.albumId,
+      ...(userId ? { OR: [{ deviceKeyHash }, { userId }] } : { deviceKeyHash }),
+    },
     select: { id: true },
   });
 
@@ -108,7 +114,7 @@ export const addFind = async (
     } else {
       await prisma.libraryEntry.update({
         where: { id: fromScan.id },
-        data: { albumId: input.albumId },
+        data: { albumId: input.albumId, ...(userId && { userId }) },
       });
     }
     await recount(prisma, previousAlbum);
@@ -145,6 +151,7 @@ export const addFind = async (
       albumId: input.albumId,
       scanId: scan.id,
       deviceKeyHash,
+      ...(userId && { userId }),
     },
     select: { id: true },
   });
@@ -154,16 +161,20 @@ export const addFind = async (
 
 export const removeFind = async (
   prisma: PrismaClient,
-  input: { entryId: string; deviceKey: string }
+  input: { entryId: string; deviceKey?: string | null; userId?: string | null }
 ) => {
   const entry = await prisma.libraryEntry.findUnique({
     where: { id: input.entryId },
-    select: { albumId: true, deviceKeyHash: true },
+    select: { albumId: true, deviceKeyHash: true, userId: true },
   });
-  if (entry?.deviceKeyHash !== hashDeviceKey(input.deviceKey)) {
+  const fromDevice =
+    !!input.deviceKey &&
+    entry?.deviceKeyHash === hashDeviceKey(input.deviceKey);
+  const fromAccount = !!input.userId && entry?.userId === input.userId;
+  if (!entry || !(fromDevice || fromAccount)) {
     throw new LibraryError(
       "not-yours",
-      "Only the phone that added this find can remove it."
+      "Only the phone or account that added this find can remove it."
     );
   }
   await prisma.libraryEntry.delete({ where: { id: input.entryId } });
