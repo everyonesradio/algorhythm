@@ -347,7 +347,9 @@ const CandidateSheet: React.FC<Props> = ({
                 <h2 className='font-semibold'>
                   {matches.length > 0
                     ? "Not here? Is it by…"
-                    : "Not sure yet. Is it by…"}
+                    : artistSuggestions.length > 0
+                      ? "Not sure yet. Is it by…"
+                      : "We don't know this one yet. Who's it by?"}
                 </h2>
                 {matches.length === 0 && (
                   <button className='text-sm text-gray-500' onClick={onDismiss}>
@@ -372,6 +374,9 @@ const CandidateSheet: React.FC<Props> = ({
                 <span className='sr-only'>Search for the artist</span>
                 <Search className='pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
                 <input
+                  // Search is the only way forward when there's nothing to
+                  // guess, so go straight to it.
+                  autoFocus={!matches.length && !artistSuggestions.length}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={

@@ -187,6 +187,12 @@ A scan that isn't a confident match never dead-ends:
    records, but weakly: on unseen covers the right artist was suggested
    for GNX, untitled unmastered., When I Get Home and Promise, and missed
    for Endless and SOS. That's why search is always there.
+   Guesses need similarity ≥ 0.68: below that every cover is loosely near
+   the same few "hub" artists, so an unknown record got the same guesses
+   every time. Artists a user passed on aren't offered again that session.
+   With no guess, the camera still opens this sheet (after ~3s of an unknown
+   cover) with the artist search focused, and "Search instead" opens it on
+   the current frame at any time.
 3. **The artist's records**: shown newest-first instantly, then re-ordered
    by how much each cover looks like the scan. The browser embeds the
    thumbnails with the same model (tested: GNX, SOS, Gemini Rights, Lost &
