@@ -1,17 +1,20 @@
 // ** Third-Party Imports
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { magicLink } from "better-auth/plugins/magic-link";
+import { emailOTP } from "better-auth/plugins/email-otp";
 
 // ** Custom Components, Hooks, Utils, etc.
 import prisma from "@lib/prisma";
 
 import { env } from "@/env";
-import { sendSignInLink } from "@/server/services/accounts/sign-in-email";
+import {
+  CODE_TTL_MINUTES,
+  sendSignInCode,
+} from "@/server/services/accounts/sign-in-email";
 
 /**
  * Accounts for personal crates (docs/adr/0001-accounts-better-auth.md):
- * email-link sign-in only, sessions in MongoDB next to the library.
+ * 6-digit email code sign-in only, sessions in MongoDB next to the library.
  */
 const createAuth = (secret: string) =>
   betterAuth({
@@ -29,9 +32,18 @@ const createAuth = (secret: string) =>
     // Prisma makes MongoDB ObjectIds (@default(auto())).
     advanced: { database: { generateId: false } },
     plugins: [
-      magicLink({
-        expiresIn: 60 * 15,
-        sendMagicLink: ({ email, url }) => sendSignInLink(email, url),
+      emailOTP({
+        otpLength: 6,
+        expiresIn: CODE_TTL_MINUTES * 60,
+        // Three wrong tries burn the code; a new one needs a new email.
+        allowedAttempts: 3,
+        storeOTP: "hashed",
+        // Sign-up and sign-in are the same step, so every address gets a code
+        // and awaiting the send leaks nothing about who has an account.
+        sendVerificationOTP: async ({ email, otp, type }) => {
+          if (type !== "sign-in") return;
+          await sendSignInCode(email, otp);
+        },
       }),
     ],
   });

@@ -8,6 +8,7 @@ import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
 // ** Custom Components, Hooks, Utils, etc.
+import { markWaitlistJoined } from "@/hooks/use-waitlist-joined";
 import { api } from "@/utils/trpc";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -37,6 +38,7 @@ const Waitlist = () => {
     join.mutate(
       { email: value, hp: hp || undefined },
       {
+        onSuccess: markWaitlistJoined,
         onError: () =>
           setError("We couldn't save your spot. Give it another try."),
       }
