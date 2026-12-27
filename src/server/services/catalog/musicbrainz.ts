@@ -491,3 +491,67 @@ export const releasesWithTracks = async (releaseGroupMbid: string) =>
       limit: "25",
     })
   ).releases;
+
+// ── Credits (Explore) ────────────────────────────────────────────────────────
+
+type MbNamed = { id: string; name: string; disambiguation?: string };
+
+export type MbRelation = {
+  type: string;
+  "target-type": string;
+  direction?: "forward" | "backward";
+  attributes?: string[];
+  artist?: MbNamed;
+  place?: MbNamed;
+  label?: MbNamed;
+  work?: { id: string; title: string; relations?: MbRelation[] };
+  recording?: { id: string; title: string };
+  release?: {
+    id: string;
+    title: string;
+    date?: string;
+    disambiguation?: string;
+  };
+  release_group?: {
+    id: string;
+    title: string;
+    "first-release-date"?: string;
+    "primary-type"?: string | null;
+  };
+};
+
+export type MbCreditRelease = {
+  id: string;
+  title: string;
+  "label-info"?: { label?: MbNamed | null }[];
+  relations?: MbRelation[];
+  media?: {
+    tracks?: {
+      title: string;
+      recording: { id: string; title: string; relations?: MbRelation[] };
+    }[];
+  }[];
+};
+
+export const releaseWithCredits = (releaseId: string) =>
+  mbGet<MbCreditRelease>(`release/${releaseId}`, {
+    inc: "artist-rels+place-rels+label-rels+labels+recordings+recording-level-rels+work-rels+work-level-rels",
+  });
+
+export type MbArtistCredits = MbNamed & {
+  type?: string;
+  country?: string;
+  relations?: MbRelation[];
+};
+
+export const artistWithCredits = (artistMbid: string) =>
+  mbGet<MbArtistCredits>(`artist/${artistMbid}`, {
+    inc: "release-rels+release-group-rels",
+  });
+
+export const releaseGroupOfRelease = async (releaseId: string) =>
+  (
+    await mbGet<{ "release-group"?: { id: string } }>(`release/${releaseId}`, {
+      inc: "release-groups",
+    })
+  )["release-group"]?.id ?? null;

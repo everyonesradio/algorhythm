@@ -150,6 +150,14 @@ const DigitalAlbum: React.FC<Props> = ({
             />
           )}
           <StreamingLinks album={album} />
+          {album.mbid && (
+            <Link
+              href={`/explore/record/${album.mbid}`}
+              className='flex items-center justify-center rounded-full border-2 border-black px-4 py-2.5 text-sm font-semibold transition-transform duration-120 active:scale-[0.97]'
+            >
+              Explore this record
+            </Link>
+          )}
         </div>
         {pageHref && !scanId && (
           <Link

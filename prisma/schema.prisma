@@ -270,3 +270,12 @@ model Follow {
   @@unique([followerId, crateId])
   @@index([crateId, createdAt])
 }
+
+// Explore pages cover any record or person on MusicBrainz, not only ones in
+// the catalog, so their sourced data is cached here by key ("record:<mbid>").
+model ExploreCache {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  key       String   @unique
+  data      Json
+  fetchedAt DateTime
+}
