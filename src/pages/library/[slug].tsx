@@ -16,7 +16,12 @@ import type { VinylAlbum } from "@/types/api";
 import { albumIdFromSlug, albumPath } from "@/utils/album-path";
 
 // ** Icon Imports
-import { IoArrowBack, IoCameraOutline, IoShareOutline } from "react-icons/io5";
+import {
+  IoArrowBack,
+  IoArrowForward,
+  IoCameraOutline,
+  IoShareOutline,
+} from "react-icons/io5";
 
 const Sleeve3D = dynamic(() => import("@/components/sleeve-3d"), {
   ssr: false,
@@ -125,6 +130,21 @@ const AlbumPage = ({ album, count, url, ogImage }: Props) => {
               <div className='flex w-full max-w-sm flex-col gap-3'>
                 <StreamingLinks album={album} />
               </div>
+
+              {album.mbid && (
+                <Link
+                  href={`/explore/record/${album.mbid}`}
+                  className='flex max-w-sm items-center justify-between rounded-2xl bg-white/70 p-5 ring-1 ring-black/5 transition-colors hover:bg-white'
+                >
+                  <span className='flex flex-col'>
+                    <span className='font-semibold'>Explore this record</span>
+                    <span className='text-sm text-black/65'>
+                      Who made it, who played on it, and where they go next
+                    </span>
+                  </span>
+                  <IoArrowForward className='shrink-0 text-lg' />
+                </Link>
+              )}
 
               <AlbumDetails albumId={album.id} />
 
