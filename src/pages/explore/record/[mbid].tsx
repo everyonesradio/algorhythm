@@ -10,6 +10,11 @@ import ExploreShell, {
   ExploreLoading,
   MBID_RE,
 } from "@/components/explore-shell";
+import {
+  ReadMore,
+  SongExploderCard,
+  StorySection,
+} from "@/components/explore-story";
 import { scannedTimes } from "@/components/library-card";
 import { api } from "@/utils/trpc";
 
@@ -38,6 +43,11 @@ const ExploreRecordPage = ({ mbid }: Props) => {
     { staleTime: 10 * 60 * 1000, retry: 1 }
   );
   const data = record.data;
+  const story = api.explore.story.useQuery(
+    { mbid },
+    { enabled: !!data, staleTime: 10 * 60 * 1000, retry: false }
+  );
+  const s = story.data;
 
   return (
     <ExploreShell
@@ -89,7 +99,18 @@ const ExploreRecordPage = ({ mbid }: Props) => {
               )}
             </div>
           </header>
+          {story.isLoading ? (
+            <div aria-hidden className='flex flex-col gap-2'>
+              <div className='h-3 w-24 rounded bg-black/10' />
+              <div className='h-4 w-full animate-pulse rounded bg-black/5' />
+              <div className='h-4 w-5/6 animate-pulse rounded bg-black/5' />
+            </div>
+          ) : (
+            s?.wikipedia && <StorySection story={s.wikipedia} />
+          )}
+          {s?.songExploder && <SongExploderCard episode={s.songExploder} />}
           <ExploreCredits credits={data.credits} mbid={mbid} />
+          {s && s.reading.length > 0 && <ReadMore reading={s.reading} />}
         </>
       )}
     </ExploreShell>

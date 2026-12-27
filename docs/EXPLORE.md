@@ -28,7 +28,21 @@ link in with "Explore this record".
   then the oldest.
 - **A person's records**: the artist's release and release-group
   relationships, one row per title, newest first, plus their own discography.
-- **Cache**: `ExploreCache` (keys `record:<mbid>`, `person:<mbid>`) with the
+- **The story** (`src/server/services/explore/story.ts`, TS-177): MusicBrainz
+  → Wikidata → the English Wikipedia article. Keeps making-of sections
+  (background, recording, cover…), never reception or charts; at most 2
+  sections, 2 blocks each, about 1,500 characters, shown as plain text. The
+  app never names Wikipedia on the page; the CC BY-SA credit the licence
+  requires sits behind the story's info button. No such section: the article's opening.
+- **Read more**: the publications the article cites (plus its External links
+  and Further reading), one per outlet, no databases, stores or charts; then
+  MusicBrainz review links. Headline and link only, at most 6.
+- **Song Exploder**: their WordPress search, matched on the exact artist
+  name; says when the episode's song is on this record. Link out only.
+- The story is its own query (`explore.story`) so credits never wait on
+  Wikipedia. A 429 or outage caches as partial and retries after a day.
+- **Cache**: `ExploreCache` (keys `record:<mbid>`, `person:<mbid>`,
+  `story:<mbid>`) with the
   album-detail TTLs: 30 days, 7 days when empty, 1 day when partial. Needs
   `prisma db push` once for its unique index.
 - All MusicBrainz calls go through the existing rate lanes (1 request a
@@ -41,9 +55,7 @@ aren't. Empty states link to MusicBrainz so people can add credits.
 
 ## Next
 
-1. Story: Wikipedia Background/Recording sections, Song Exploder episode
-   links (their WordPress API), and publication links from the article's
-   references.
-2. Sound and similar: genres and Discogs styles, ListenBrainz similar
+1. Sound and similar: genres and Discogs styles, ListenBrainz similar
    artists, MusicBrainz samples.
-3. The trail: breadcrumb and share link.
+2. The trail: breadcrumb and share link.
+3. The story for people: their Wikipedia background on the artist page.

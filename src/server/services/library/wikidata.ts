@@ -24,6 +24,64 @@ const fetchJson = async <T>(
 
 const getJson = async <T>(url: string) => (await fetchJson<T>(url)).data;
 
+const fetchText = async (
+  url: string
+): Promise<{ text: string | null; transient: boolean }> => {
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": UA, "Api-User-Agent": UA, Accept: "text/html" },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (res.ok) return { text: await res.text(), transient: false };
+    return { text: null, transient: res.status === 429 || res.status >= 500 };
+  } catch {
+    return { text: null, transient: true };
+  }
+};
+
+/** The English Wikipedia article for a Wikidata item, if there is one. */
+export const enwikiTitle = async (
+  qid: string
+): Promise<{ title: string | null; transient: boolean }> => {
+  if (!/^Q\d+$/.test(qid)) return { title: null, transient: false };
+  const { data, transient } = await fetchJson<{
+    entities: Record<string, Entity>;
+  }>(
+    `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=sitelinks&sitefilter=enwiki&format=json`
+  );
+  const entity = data && Object.values(data.entities)[0];
+  return { title: entity?.sitelinks?.enwiki?.title ?? null, transient };
+};
+
+/** Parsoid HTML for an article: MediaWiki's REST API, then RESTBase. */
+export const wikipediaHtml = async (title: string) => {
+  const path = encodeURIComponent(title.replace(/ /g, "_"));
+  const core = await fetchText(
+    `https://en.wikipedia.org/w/rest.php/v1/page/${path}/html`
+  );
+  if (core.text) return core;
+  const legacy = await fetchText(
+    `https://en.wikipedia.org/api/rest_v1/page/html/${path}`
+  );
+  return legacy.text
+    ? legacy
+    : { text: null, transient: core.transient || legacy.transient };
+};
+
+/** Song Exploder's WordPress search, for an artist name. */
+export const songExploderSearch = async (artist: string) => {
+  const q = encodeURIComponent(artist.slice(0, 100));
+  return fetchJson<
+    {
+      title?: { rendered?: string };
+      link?: string;
+      excerpt?: { rendered?: string };
+    }[]
+  >(
+    `https://songexploder.net/wp-json/wp/v2/posts?search=${q}&per_page=20&_fields=title,link,excerpt`
+  );
+};
+
 type Snak = { datavalue?: { value: unknown } };
 type Claim = { mainsnak: Snak; qualifiers?: Record<string, Snak[]> };
 type Entity = {
