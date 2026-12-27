@@ -1,6 +1,6 @@
-# 1. Accounts with Better Auth and email-link sign-in
+# 1. Accounts with Better Auth and email sign-in
 
-- Status: accepted (2026-12-08, George)
+- Status: accepted (2026-12-08, George); sign-in amended 2026-12-27 (TS-175)
 - Ticket: TS-74 Personal Vinyl Collections
 
 ## Context
@@ -45,3 +45,16 @@ Algorhythm gets its own accounts, separate from FanSync:
 - We own session security: secret rotation signs everyone out, and the session
   cookie cache means a removed session can live up to 5 minutes.
 - New env var: `BETTER_AUTH_SECRET`.
+
+## Amendment: 6-digit codes instead of links (2026-12-27, TS-175)
+
+Sign-in now emails a 6-digit code (Better Auth `emailOTP`) instead of a
+magic link. The person types the code into the page they started on.
+
+- A code works when the email is open on another device, and keeps people in
+  the tab (or installed app) they signed in from.
+- Codes expire in 10 minutes, are stored hashed, and burn after 3 wrong tries.
+  Better Auth rate-limits sending (3 a minute per IP), but in memory per
+  server instance, so on Vercel it's a soft limit. Moving it to database
+  storage is a follow-up.
+- Sign-in and sign-up stay one step: any address gets a code.

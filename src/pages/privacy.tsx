@@ -88,8 +88,8 @@ const Privacy = () => (
             Signing in is optional. If you do, we store your email address, a
             sign-in session (with your browser&apos;s user agent and IP address,
             to spot misuse), and the handle you pick. We email you a one-time
-            link to sign in; we don&apos;t send marketing to account emails
-            unless you also join the waitlist.
+            6-digit code to sign in; we don&apos;t send marketing to account
+            emails unless you also join the waitlist.
           </p>
           <p>
             When you sign in, the records you added from that phone move into
