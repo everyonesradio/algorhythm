@@ -10,8 +10,11 @@ export type ArtistSuggestion = {
   similarity: number;
 };
 
+// Real artist resemblance on unseen covers lands around 0.70 (DAMN. -> Kendrick
+// at 0.699). Below ~0.68 every cover is "near" a few hub artists, so a record
+// we don't have got the same guesses every time.
 export const ARTIST_SUGGEST = {
-  floor: 0.6,
+  floor: 0.68,
   window: 40,
   max: 3,
 };
