@@ -1,4 +1,5 @@
 // ** React/Next.js Imports
+import dynamic from "next/dynamic";
 import Head from "next/head";
 import Link from "next/link";
 import type React from "react";
@@ -8,7 +9,6 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
 // ** Custom Components, Hooks, Utils, etc.
-import DigitalAlbum from "@/components/digital-album";
 import LibraryCard from "@/components/library-card";
 import type { VinylAlbum } from "@/types/api";
 import { albumPath } from "@/utils/album-path";
@@ -16,6 +16,11 @@ import { api } from "@/utils/trpc";
 
 // ** Icon Imports
 import { IoCameraOutline } from "react-icons/io5";
+
+// three.js is ~900KB: load it when an album opens, not with the page.
+const DigitalAlbum = dynamic(() => import("@/components/digital-album"), {
+  ssr: false,
+});
 
 type Sort = "recent" | "most";
 

@@ -6,6 +6,9 @@ import {
   isDue,
   FAILED_RETRY_MS,
   learnFromExplore,
+  NOT_VINYL_RECHECK_MS,
+  recentlyNotVinyl,
+  requestCatalog,
   MAX_ATTEMPTS,
   REFRESH_AFTER_MS,
   requestArtistCatalog,
@@ -239,6 +242,8 @@ describe("runArtistJob", () => {
       skipped: 1,
       noCover: 1,
       failed: 1,
+      known: 0,
+      notVinylIds: [],
     });
     expect(prisma.jobs[0]).toMatchObject({
       status: "done",
@@ -337,7 +342,9 @@ describe("learnFromExplore", () => {
     expect(start).toHaveBeenCalledWith(artist, "explore_record");
     expect(count).toHaveBeenCalledWith({
       where: {
-        trigger: { in: ["explore_record", "explore_person"] },
+        trigger: {
+          in: ["explore_record", "explore_person", "explore_similar"],
+        },
         updatedAt: { gte: new Date(NOW - 60 * 60 * 1000) },
       },
     });
@@ -371,5 +378,136 @@ describe("learnFromExplore", () => {
     );
     expect(start).not.toHaveBeenCalled();
     expect(count).not.toHaveBeenCalled();
+  });
+});
+
+describe("smarter catalog jobs", () => {
+  const base = (over: Row = {}) => ({
+    embedder: vi.fn(async () => ({ model: "clip-vit-b32" }) as any),
+    discography: vi.fn(async () => [
+      { id: "own1", title: "Own One" },
+      { id: "old", title: "Already Here" },
+    ]),
+    vinylReleases: vi.fn(
+      async () =>
+        new Map([
+          ["own1", 1],
+          ["old", 1],
+        ])
+    ),
+    discogsVinyl: vi.fn(async () => 0),
+    saveVinyl: vi.fn(async () => undefined),
+    ingest: vi.fn(
+      async (_e: unknown, mbid: string) => ({ status: "added", mbid }) as any
+    ),
+    known: vi.fn(
+      async (ids: string[]) => new Set(ids.filter((id) => id === "old"))
+    ),
+    warmExplore: vi.fn(async () => undefined),
+    ...over,
+  });
+
+  it("learns what a person is credited on, skipping records we already have", async () => {
+    const prisma = fakePrisma();
+    const id = await requestCatalog(
+      prisma,
+      "person",
+      { mbid: "rubinson", name: "David Rubinson" },
+      "explore_person",
+      NOW
+    );
+    await claimJob(prisma, id!);
+    const vinylInGroup = vi.fn(async (rg: string) =>
+      rg === "headhunters" ? 3 : 0
+    );
+    const d = base({
+      credited: vi.fn(async () => [
+        { id: "headhunters", title: "Head Hunters" },
+        { id: "old", title: "Already Here" },
+        { id: "cd-only", title: "CD Only" },
+      ]),
+      vinylInGroup,
+    });
+    const stats = await runArtistJob(prisma, id!, d);
+
+    expect(prisma.jobs[0].kind).toBe("person");
+    expect(d.ingest.mock.calls.map((c) => c[1]).sort()).toEqual([
+      "headhunters",
+      "own1",
+    ]);
+    // Own releases come from the artist-wide vinyl lookup; only credits cost a call each.
+    expect(vinylInGroup.mock.calls.map((c) => c[0]).sort()).toEqual([
+      "cd-only",
+      "headhunters",
+    ]);
+    // Discogs searches by artist name, which doesn't fit someone else's record.
+    expect(d.discogsVinyl).not.toHaveBeenCalled();
+    // No vinyl on MusicBrainz and no Discogs to ask: unknown, not "no".
+    expect(stats).toMatchObject({ known: 1, unknown: 1, notVinylIds: [] });
+    expect(d.warmExplore).toHaveBeenCalledWith(
+      expect.arrayContaining(["headhunters", "own1"])
+    );
+  });
+
+  it("counts only new records toward the limit, so later albums get learned", async () => {
+    const prisma = fakePrisma();
+    const id = await requestCatalog(prisma, "artist", kdot, "cli", NOW);
+    await claimJob(prisma, id!);
+    const d = base();
+    await runArtistJob(prisma, id!, d);
+    expect(d.ingest.mock.calls.map((c) => c[1])).toEqual(["own1"]);
+  });
+
+  it("doesn't re-ask about records it recently found weren't on vinyl", async () => {
+    const prisma = fakePrisma();
+    const id = await requestCatalog(prisma, "artist", kdot, "cli", NOW);
+    prisma.jobs[0].stats = { notVinylIds: ["own1"] };
+    prisma.jobs[0].finishedAt = ago(1000);
+    await claimJob(prisma, id!);
+    const d = base({ vinylReleases: vi.fn(async () => new Map()) });
+    await runArtistJob(prisma, id!, d);
+    expect(d.discogsVinyl).not.toHaveBeenCalledWith(
+      "Kendrick Lamar",
+      "Own One"
+    );
+  });
+
+  it("forgets 'not on vinyl' after a while, since reissues happen", () => {
+    expect(
+      recentlyNotVinyl(
+        { stats: { notVinylIds: ["a"] }, finishedAt: ago(1000) },
+        NOW
+      )
+    ).toEqual(new Set(["a"]));
+    expect(
+      recentlyNotVinyl(
+        {
+          stats: { notVinylIds: ["a"] },
+          finishedAt: ago(NOT_VINYL_RECHECK_MS + 1),
+        },
+        NOW
+      ).size
+    ).toBe(0);
+    expect(recentlyNotVinyl({ stats: null, finishedAt: null }, NOW).size).toBe(
+      0
+    );
+  });
+});
+
+describe("requestCatalog", () => {
+  it("skips the artist job while a person job covers the same artist", async () => {
+    const prisma = fakePrisma();
+    const person = await requestCatalog(
+      prisma,
+      "person",
+      kdot,
+      "explore_person",
+      NOW
+    );
+    expect(person).toBeTruthy();
+    expect(
+      await requestCatalog(prisma, "artist", kdot, "explore_record", NOW)
+    ).toBeNull();
+    expect(prisma.jobs).toHaveLength(1);
   });
 });

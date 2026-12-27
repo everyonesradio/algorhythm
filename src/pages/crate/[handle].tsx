@@ -1,5 +1,6 @@
 // ** React/Next.js Imports
 import type { GetServerSideProps } from "next";
+import dynamic from "next/dynamic";
 import Head from "next/head";
 import Link from "next/link";
 import React, { useState } from "react";
@@ -10,12 +11,16 @@ import { Loader2 } from "lucide-react";
 // ** Custom Components, Hooks, Utils, etc.
 import prisma from "@lib/prisma";
 
-import DigitalAlbum from "@/components/digital-album";
 import LibraryCard from "@/components/library-card";
 import { normalizeHandle } from "@/server/services/accounts/handle";
 import type { VinylAlbum } from "@/types/api";
 import { albumPath } from "@/utils/album-path";
 import { api } from "@/utils/trpc";
+
+// three.js is ~900KB: load it when an album opens, not with the page.
+const DigitalAlbum = dynamic(() => import("@/components/digital-album"), {
+  ssr: false,
+});
 
 interface Props {
   handle: string;

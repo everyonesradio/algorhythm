@@ -50,13 +50,49 @@ link in with "Explore this record".
 
 ## Learning
 
-Exploring teaches the app, like picking a record in search does. Opening a
-record queues its artist's vinyl catalog (`explore_record`); opening a person
-queues theirs (`explore_person`). It runs after the response on the
-background MusicBrainz lane, so pages don't wait, and skips anyone learned in
-the last 30 days. Explore queues at most 30 catalogs an hour, so fast browsing
-or a bot can't take over the lane. Learned records get cover embeddings
-(scans recognise more) and streaming links.
+Exploring teaches the app, like picking a record in search does. All of it
+runs after the response on the background MusicBrainz lane, so pages don't
+wait, and Explore queues at most 30 catalogs an hour between them, so fast
+browsing or a bot can't take over the lane.
+
+| Visit               | Learns                                                               | Trigger           |
+| ------------------- | -------------------------------------------------------------------- | ----------------- |
+| A record            | its artist's vinyl catalog                                           | `explore_record`  |
+| A person            | what they're credited on, plus their own records (job kind `person`) | `explore_person`  |
+| Listeners also play | the top 3 similar artists' catalogs                                  | `explore_similar` |
+
+Jobs stay cheap on repeat:
+
+- Records already stored are skipped before any lookup, and only new records
+  count toward the 40-a-job limit, so each refresh reaches further back.
+- Records found not on vinyl are remembered for 90 days (`stats.notVinylIds`)
+  instead of asking MusicBrainz and Discogs again.
+- A person job covers the artist job for the same MBID.
+- Person jobs check at most 20 credited records, one MusicBrainz call each,
+  and skip Discogs (it's searched by artist name).
+- The first 8 learned records get their Explore page built, so the next
+  visitor opens them instantly.
+
+Hovering, touching or focusing a credit, record or similar artist builds that
+page early (`prefetch: true`). Prefetches aren't visits: they never queue
+learning.
+
+## Discovery
+
+Building a record saves one `CreditLink` per credited person (MBIDs, title,
+roles). That map grows with use and powers two sections with no external
+calls:
+
+- **Dig next** (record page): records sharing the most people with this one,
+  leaving out the record's own artist.
+- **Often worked with** (person page): people sharing the most records.
+
+**Listeners also play** comes from ListenBrainz similar artists (session
+based, cached like the rest of Explore). Names are rendered as text and MBIDs
+are validated before they become links.
+
+Deploying needs `prisma db push` for the `CreditLink` collection. Records
+cached before this change rebuild once (cache version 3) and join the map.
 
 ## Coverage
 
@@ -65,7 +101,6 @@ aren't. Empty states link to MusicBrainz so people can add credits.
 
 ## Next
 
-1. Sound and similar: genres and Discogs styles, ListenBrainz similar
-   artists, MusicBrainz samples.
+1. Sound: genres and Discogs styles, MusicBrainz samples.
 2. The trail: breadcrumb and share link.
 3. The story for people: their Wikipedia background on the artist page.

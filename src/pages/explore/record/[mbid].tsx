@@ -5,6 +5,7 @@ import React, { useState } from "react";
 
 // ** Custom Components, Hooks, Utils, etc.
 import ExploreCredits from "@/components/explore-credits";
+import { DigNext, SimilarArtists } from "@/components/explore-discovery";
 import ExploreShell, {
   ExploreError,
   ExploreLoading,
@@ -110,6 +111,10 @@ const ExploreRecordPage = ({ mbid }: Props) => {
           )}
           {s?.songExploder && <SongExploderCard episode={s.songExploder} />}
           <ExploreCredits credits={data.credits} mbid={mbid} />
+          <DigNext mbid={mbid} />
+          {data.album.artistMbid && (
+            <SimilarArtists artistMbid={data.album.artistMbid} />
+          )}
           {s && s.reading.length > 0 && <ReadMore reading={s.reading} />}
         </>
       )}

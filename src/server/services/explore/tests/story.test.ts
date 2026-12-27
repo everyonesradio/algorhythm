@@ -213,6 +213,16 @@ describe("getExploreStory", () => {
       "artist-credit": [
         { name: "Herbie Hancock", artist: { id: "h", name: "Herbie Hancock" } },
       ],
+      relations: [
+        {
+          type: "wikidata",
+          url: { resource: "https://www.wikidata.org/wiki/Q1" },
+        },
+        {
+          type: "review",
+          url: { resource: "https://www.theguardian.com/music/review" },
+        },
+      ],
     })),
     releases: vi.fn(async () => [
       {
@@ -245,6 +255,8 @@ describe("getExploreStory", () => {
     expect(out.reading.map((r) => r.publication)).toContain("The Guardian");
     expect(out.songExploder).toBeNull();
     expect(d.songExploderSearch).toHaveBeenCalledWith("Herbie Hancock");
+    // The record's own MusicBrainz call carried the links.
+    expect(d.releaseGroupLinks).not.toHaveBeenCalled();
 
     await getExploreStory(prisma, "rg", d, NOW + 1000);
     expect(d.wikipediaHtml).toHaveBeenCalledTimes(1);
@@ -263,7 +275,7 @@ describe("getExploreStory", () => {
 
   it("skips Wikipedia when MusicBrainz has no Wikidata link", async () => {
     const d = deps({
-      releaseGroupLinks: vi.fn(async () => ({ wikidata: null, reviews: [] })),
+      releaseGroup: vi.fn(async () => ({ id: "rg", title: "Head Hunters" })),
     });
     const out = await getExploreStory(fakePrisma().prisma, "rg", d, NOW);
     expect(d.enwikiTitle).not.toHaveBeenCalled();
