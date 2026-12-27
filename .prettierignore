@@ -9,3 +9,4 @@ coverage
 
 # SendGrid template source, pasted as-is
 emails
+src/server/services/explore/tests/fixtures/*.html

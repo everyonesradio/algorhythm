@@ -6,6 +6,7 @@ import {
   artistWithCredits,
   discographyForArtist,
   lookupReleaseGroup,
+  releaseGroupLinks,
   releaseWithCredits,
   releasesWithTracks,
 } from "@/server/services/catalog/musicbrainz";
@@ -13,8 +14,15 @@ import {
   type ExploreDeps,
   getExplorePerson,
   getExploreRecord,
+  getExploreStory,
   libraryPathsFor,
+  type StoryDeps,
 } from "@/server/services/explore/explore";
+import {
+  enwikiTitle,
+  songExploderSearch,
+  wikipediaHtml,
+} from "@/server/services/library/wikidata";
 
 const mbid = z.string().regex(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);
 
@@ -24,6 +32,14 @@ const deps: ExploreDeps = {
   releaseCredits: releaseWithCredits,
   artist: artistWithCredits,
   discography: (id) => discographyForArtist(id, 60),
+};
+
+const storyDeps: ExploreDeps & StoryDeps = {
+  ...deps,
+  releaseGroupLinks,
+  enwikiTitle,
+  wikipediaHtml,
+  songExploderSearch,
 };
 
 // mbGet throws "MusicBrainz <status> for <url>"; a 400/404 means no such id.
@@ -45,6 +61,15 @@ export const exploreRouter = createTRPCRouter({
       const library = await libraryPathsFor(ctx.prisma, [id]);
       return { ...record, library: library[id] ?? null };
     }),
+
+  // Separate from record so credits never wait on Wikipedia.
+  story: publicProcedure
+    .input(z.object({ mbid }))
+    .query(({ ctx, input }) =>
+      getExploreStory(ctx.prisma, input.mbid.toLowerCase(), storyDeps).catch(
+        notFoundOr
+      )
+    ),
 
   person: publicProcedure
     .input(z.object({ mbid }))
