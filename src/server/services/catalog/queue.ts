@@ -13,7 +13,43 @@ export const FAILED_RETRY_MS = 24 * 60 * 60 * 1000;
 export const CATALOG_LIMIT = 40;
 export const DISCOGRAPHY_LIMIT = 100;
 
-export type Trigger = "scan_match" | "scan_confirm" | "scan_pick" | "cli";
+export type Trigger =
+  | "scan_match"
+  | "scan_confirm"
+  | "scan_pick"
+  | "explore_record"
+  | "explore_person"
+  | "cli";
+
+export const EXPLORE_TRIGGERS: Trigger[] = ["explore_record", "explore_person"];
+// Explore can be browsed fast (or by a bot): cap what it asks us to learn.
+export const EXPLORE_LEARN_PER_HOUR = 30;
+const HOUR_MS = 60 * 60 * 1000;
+const VARIOUS_ARTISTS = "89ad4ac3-39f7-470e-963a-56509c546377";
+
+/**
+ * Exploring teaches the app: queue the artist's vinyl catalog, like a scan
+ * pick does. Returns whether it asked. `start` runs the job in the background.
+ */
+export const learnFromExplore = async (
+  prisma: PrismaClient,
+  artist: { mbid: string | null; name: string },
+  trigger: Extract<Trigger, "explore_record" | "explore_person">,
+  start: (artist: { mbid: string; name: string }, trigger: Trigger) => void,
+  now = Date.now()
+): Promise<boolean> => {
+  const { mbid, name } = artist;
+  if (!mbid || mbid === VARIOUS_ARTISTS || !name) return false;
+  const recent = await prisma.ingestJob.count({
+    where: {
+      trigger: { in: EXPLORE_TRIGGERS },
+      updatedAt: { gte: new Date(now - HOUR_MS) },
+    },
+  });
+  if (recent >= EXPLORE_LEARN_PER_HOUR) return false;
+  start({ mbid, name }, trigger);
+  return true;
+};
 
 export const isDue = (
   job: Pick<IngestJob, "status" | "attempts" | "startedAt" | "finishedAt">,

@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   claimJob,
+  EXPLORE_LEARN_PER_HOUR,
   isDue,
   FAILED_RETRY_MS,
+  learnFromExplore,
   MAX_ATTEMPTS,
   REFRESH_AFTER_MS,
   requestArtistCatalog,
@@ -313,5 +315,61 @@ describe("runArtistJob", () => {
       status: "failed",
       error: "MusicBrainz 503",
     });
+  });
+});
+
+describe("learnFromExplore", () => {
+  const prismaWith = (recent: number) => {
+    const count = vi.fn(async () => recent);
+    return { count, prisma: { ingestJob: { count } } as never };
+  };
+  const artist = {
+    mbid: "a1b2c3d4-0000-4000-8000-000000000001",
+    name: "Mobb Deep",
+  };
+
+  it("queues the artist's catalog with the explore trigger", async () => {
+    const { prisma, count } = prismaWith(0);
+    const start = vi.fn();
+    expect(
+      await learnFromExplore(prisma, artist, "explore_record", start, NOW)
+    ).toBe(true);
+    expect(start).toHaveBeenCalledWith(artist, "explore_record");
+    expect(count).toHaveBeenCalledWith({
+      where: {
+        trigger: { in: ["explore_record", "explore_person"] },
+        updatedAt: { gte: new Date(NOW - 60 * 60 * 1000) },
+      },
+    });
+  });
+
+  it("stops asking once Explore has queued its hourly share", async () => {
+    const { prisma } = prismaWith(EXPLORE_LEARN_PER_HOUR);
+    const start = vi.fn();
+    expect(
+      await learnFromExplore(prisma, artist, "explore_person", start, NOW)
+    ).toBe(false);
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it("never learns without an artist id, or Various Artists", async () => {
+    const { prisma, count } = prismaWith(0);
+    const start = vi.fn();
+    await learnFromExplore(
+      prisma,
+      { mbid: null, name: "X" },
+      "explore_record",
+      start,
+      NOW
+    );
+    await learnFromExplore(
+      prisma,
+      { mbid: "89ad4ac3-39f7-470e-963a-56509c546377", name: "Various Artists" },
+      "explore_record",
+      start,
+      NOW
+    );
+    expect(start).not.toHaveBeenCalled();
+    expect(count).not.toHaveBeenCalled();
   });
 });

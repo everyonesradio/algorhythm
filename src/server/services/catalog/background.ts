@@ -80,15 +80,33 @@ export const startScanIngest = (
       }
     }
     if (!artist.mbid) return;
-    const jobId = await requestArtistCatalog(
-      prisma,
-      { mbid: artist.mbid, name: artist.name },
-      trigger
-    );
-    if (!jobId || !(await claimJob(prisma, jobId))) return;
-    await runArtistJob(prisma, jobId, serverRunnerDeps(prisma));
+    await runCatalog(prisma, { mbid: artist.mbid, name: artist.name }, trigger);
   }).catch((err) =>
     logger.error(`[ingest] ${artist.name}: ${(err as Error).message}`)
+  );
+  waitUntil(task);
+};
+
+const runCatalog = async (
+  prisma: PrismaClient,
+  artist: { mbid: string; name: string },
+  trigger: Trigger
+) => {
+  // Already learned in the last 30 days, or running: requestArtistCatalog
+  // returns null and nothing happens.
+  const jobId = await requestArtistCatalog(prisma, artist, trigger);
+  if (!jobId || !(await claimJob(prisma, jobId))) return;
+  await runArtistJob(prisma, jobId, serverRunnerDeps(prisma));
+};
+
+/** Learn an artist's vinyl catalog in the background, after the response. */
+export const learnArtistCatalog = (
+  prisma: PrismaClient,
+  artist: { mbid: string; name: string },
+  trigger: Trigger
+) => {
+  const task = runInBackground(() => runCatalog(prisma, artist, trigger)).catch(
+    (err) => logger.error(`[ingest] ${artist.name}: ${(err as Error).message}`)
   );
   waitUntil(task);
 };

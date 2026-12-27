@@ -48,6 +48,16 @@ link in with "Explore this record".
 - All MusicBrainz calls go through the existing rate lanes (1 request a
   second).
 
+## Learning
+
+Exploring teaches the app, like picking a record in search does. Opening a
+record queues its artist's vinyl catalog (`explore_record`); opening a person
+queues theirs (`explore_person`). It runs after the response on the
+background MusicBrainz lane, so pages don't wait, and skips anyone learned in
+the last 30 days. Explore queues at most 30 catalogs an hour, so fast browsing
+or a bot can't take over the lane. Learned records get cover embeddings
+(scans recognise more) and streaming links.
+
 ## Coverage
 
 Older jazz, soul and funk records are well credited; many recent releases

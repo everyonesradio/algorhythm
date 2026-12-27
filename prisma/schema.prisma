@@ -129,7 +129,8 @@ model IngestJob {
   // pending | running | done | failed
   status     String
   attempts   Int       @default(0)
-  // what requested it: scan_match | scan_confirm | scan_pick | cli
+  // what requested it: scan_match | scan_confirm | scan_pick |
+  // explore_record | explore_person | cli
   trigger    String?
   stats      Json?
   error      String?
