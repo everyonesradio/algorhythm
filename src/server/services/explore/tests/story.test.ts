@@ -51,9 +51,11 @@ describe("storyFromWikipediaHtml", () => {
 
   it("stays short: capped per section and overall, never a stub", () => {
     const all = story.sections.flatMap((s) => s.blocks);
-    expect(all.length).toBeLessThanOrEqual(7);
-    expect(story.sections.every((s) => s.blocks.length <= 3)).toBe(true);
-    expect(all.reduce((n, b) => n + b.text.length, 0)).toBeLessThan(2700);
+    expect(all.length).toBeLessThanOrEqual(4);
+    expect(story.sections.every((s) => s.blocks.length <= 2)).toBe(true);
+    expect(all.reduce((n, b) => n + b.text.length, 0)).toBeLessThanOrEqual(
+      1500
+    );
     expect(all.every((b) => b.text.length >= 40)).toBe(true);
     expect(story.sections[1].blocks[0].text).toMatch(/Victor Moscoso/);
   });

@@ -38,12 +38,12 @@ const STORY_HEADING =
 const NOT_STORY =
   /reception|track|personnel|chart|certification|release|reference|external|note|legacy|accolade|tour|promotion|sales|see also|citation|bibliography|source|further/i;
 
-const MAX_SECTIONS = 3;
-const MAX_BLOCKS = 7;
-const MAX_CHARS = 2600;
-const MAX_SECTION_BLOCKS = 3;
-const MAX_SECTION_CHARS = 1300;
-const MAX_BLOCK_CHARS = 700;
+const MAX_SECTIONS = 2;
+const MAX_BLOCKS = 4;
+const MAX_CHARS = 1500;
+const MAX_SECTION_BLOCKS = 2;
+const MAX_SECTION_CHARS = 900;
+const MAX_BLOCK_CHARS = 480;
 const MIN_BLOCK_CHARS = 120;
 export const MAX_READING = 6;
 

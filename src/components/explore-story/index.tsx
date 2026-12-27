@@ -9,7 +9,7 @@ import type {
 } from "@/server/services/explore/story";
 
 // ** Third-Party Imports
-import { IoArrowForward } from "react-icons/io5";
+import { IoArrowForward, IoInformationCircleOutline } from "react-icons/io5";
 
 const Label = ({ children }: { children: ReactNode }) => (
   <h2 className='text-[11px] font-semibold uppercase tracking-[0.16em] text-black/50'>
@@ -24,6 +24,7 @@ const PREVIEW_BLOCKS = 2;
 
 export const StorySection = ({ story }: { story: WikipediaStory }) => {
   const [open, setOpen] = useState(false);
+  const [showSource, setShowSource] = useState(false);
   const total = story.sections.reduce((n, s) => n + s.blocks.length, 0);
   // Only the first couple of paragraphs until asked: a wall of text on a phone.
   const sections = open
@@ -42,7 +43,36 @@ export const StorySection = ({ story }: { story: WikipediaStory }) => {
       ).out;
   return (
     <section className='flex flex-col gap-3'>
-      <Label>The story</Label>
+      <div className='flex items-center justify-between'>
+        <Label>The story</Label>
+        {/* The licence needs a credit; it lives here, out of the way. */}
+        <button
+          type='button'
+          aria-label='Where this text comes from'
+          aria-expanded={showSource}
+          onClick={() => setShowSource((v) => !v)}
+          className='-m-2 p-2 text-black/35 hover:text-black/60'
+        >
+          <IoInformationCircleOutline className='h-4 w-4' />
+        </button>
+      </div>
+      {showSource && (
+        <p className='rounded-xl bg-black/5 px-3 py-2 text-xs text-black/60'>
+          Text adapted from the{" "}
+          <a href={story.url} {...OUT} className='underline underline-offset-2'>
+            Wikipedia article
+          </a>{" "}
+          under{" "}
+          <a
+            href='https://creativecommons.org/licenses/by-sa/4.0/'
+            {...OUT}
+            className='underline underline-offset-2'
+          >
+            CC BY-SA 4.0
+          </a>
+          .
+        </p>
+      )}
       {sections.map((s, i) => (
         <div key={s.heading} className='flex flex-col gap-3'>
           {sections.length > 1 && i > 0 && (
@@ -78,25 +108,6 @@ export const StorySection = ({ story }: { story: WikipediaStory }) => {
           Keep reading
         </button>
       )}
-      <p className='text-xs text-black/45'>
-        From{" "}
-        <a
-          href={story.url}
-          {...OUT}
-          className='underline underline-offset-2 hover:text-black'
-        >
-          Wikipedia
-        </a>
-        ,{" "}
-        <a
-          href='https://creativecommons.org/licenses/by-sa/4.0/'
-          {...OUT}
-          className='underline underline-offset-2 hover:text-black'
-        >
-          CC BY-SA
-        </a>
-        . Read the whole article for more.
-      </p>
     </section>
   );
 };
@@ -155,9 +166,5 @@ export const ReadMore = ({ reading }: { reading: Reading[] }) => (
         </li>
       ))}
     </ul>
-    <p className='text-xs text-black/45'>
-      Pieces about this record, most from the sources Wikipedia cites. We link
-      out, never copy.
-    </p>
   </section>
 );

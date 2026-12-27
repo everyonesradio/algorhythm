@@ -30,9 +30,10 @@ link in with "Explore this record".
   relationships, one row per title, newest first, plus their own discography.
 - **The story** (`src/server/services/explore/story.ts`, TS-177): MusicBrainz
   → Wikidata → the English Wikipedia article. Keeps making-of sections
-  (background, recording, cover…), never reception or charts; at most 3
-  sections, 3 blocks each, about 2,600 characters, shown as plain text with
-  CC BY-SA attribution. No such section: the article's opening.
+  (background, recording, cover…), never reception or charts; at most 2
+  sections, 2 blocks each, about 1,500 characters, shown as plain text. The
+  app never names Wikipedia on the page; the CC BY-SA credit the licence
+  requires sits behind the story's info button. No such section: the article's opening.
 - **Read more**: the publications the article cites (plus its External links
   and Further reading), one per outlet, no databases, stores or charts; then
   MusicBrainz review links. Headline and link only, at most 6.
