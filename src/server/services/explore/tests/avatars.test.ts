@@ -196,7 +196,6 @@ describe("getAvatars", () => {
     expect(res.avatars.miles?.image).toContain("0kbYTNQb4Pb1rPbbaF0pT4");
     expect(res.avatars["bill-piano"]).toBeNull();
     expect(res.unresolved.map((p) => p.mbid)).toEqual(["bill-piano"]);
-    // Not cached as "none": the exact lookup can still find him.
     expect(prisma.rows.has("avatar:bill-piano")).toBe(false);
 
     const exact = await getAvatars(

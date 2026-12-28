@@ -62,7 +62,6 @@ const RecordInSleeve = () => (
         className='animate-[spin_1.8s_linear_infinite] drop-shadow-xl motion-reduce:animate-none'
       />
     </motion.div>
-    {/* Sleeve renders after the record so it sits on top. */}
     <div className='absolute left-0 top-0 flex h-[200px] w-[200px] flex-col justify-end rounded-md bg-black p-4 shadow-2xl sm:h-[260px] sm:w-[260px] sm:p-5'>
       <div className='absolute inset-3 rounded-sm border border-white/10' />
       <div className='absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.07]' />

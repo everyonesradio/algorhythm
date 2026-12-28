@@ -57,7 +57,6 @@ const createEmbedder = async (
   const tf: Transformers = await import("@huggingface/transformers");
 
   tf.env.allowLocalModels = false;
-  // Serverless file systems are read-only except /tmp; cache weights there.
   if (typeof window === "undefined" && typeof process !== "undefined") {
     const dir =
       process.env.TRANSFORMERS_CACHE ??

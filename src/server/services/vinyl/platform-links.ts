@@ -24,7 +24,6 @@ export const platformOf = (
     return { type: Adapter.Spotify, url: `https://open.spotify.com${path}` };
   }
   if (host === "music.apple.com" || host === "itunes.apple.com") {
-    // Drop the storefront ("/gb/") so Apple opens the listener's own store.
     const id = /\/album\/(?:[^/]+\/)?(?:id)?(\d+)$/.exec(path)?.[1];
     return id
       ? { type: Adapter.AppleMusic, url: `https://music.apple.com/album/${id}` }

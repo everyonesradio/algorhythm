@@ -81,7 +81,6 @@ const roleNames = (rel: MbRelation, base: string) => {
   const attrs = rel.attributes ?? [];
   const mods = attrs.filter((a) => MODIFIERS.has(a));
   const rest = attrs.filter((a) => !MODIFIERS.has(a) && a !== "task");
-  // Instruments and vocals name the instrument itself ("Rhodes piano").
   if (rel.type === "instrument" || rel.type === "vocal") {
     const named = rest.filter((a) => a !== "other instruments");
     if (named.length) return named;
@@ -138,7 +137,6 @@ export const creditsFromRelease = (release: MbCreditRelease): RecordCredits => {
     for (const track of medium.tracks ?? []) {
       for (const rel of track.recording.relations ?? []) {
         add(rel);
-        // Writers sit on the work the recording performs.
         if (rel.type === "performance" && rel.work) {
           for (const w of rel.work.relations ?? []) add(w);
         }
@@ -220,7 +218,6 @@ export const personFromArtist = (
   }));
   const ownTitles = new Set(own.map((r) => normalizeName(r.title)));
 
-  // Releases repeat per pressing: one row per title, oldest year, all roles.
   const credited = new Map<string, PersonRecord>();
   for (const rel of artist.relations ?? []) {
     if (rel.direction === "backward") continue;

@@ -128,7 +128,6 @@ export const normalizeName = (s: string) =>
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
-    // Discogs titles sometimes embed zero-width spaces.
     .replace(/[\u200B-\u200D\uFEFF]/g, "")
     .replace(/[’'`]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
@@ -564,7 +563,6 @@ export type MbArtistCredits = MbNamed & {
 
 export const artistWithCredits = (artistMbid: string) =>
   mbGet<MbArtistCredits>(`artist/${artistMbid}`, {
-    // url-rels: the Spotify link for their avatar, in the same call.
     inc: "release-rels+release-group-rels+url-rels",
   });
 

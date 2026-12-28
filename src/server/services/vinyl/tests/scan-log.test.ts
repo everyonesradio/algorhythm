@@ -27,7 +27,7 @@ describe("scan log retention", () => {
   it("only sweeps every so often", async () => {
     const updateMany = vi.fn(async () => ({ count: 0 }));
     const prisma = { scanEvent: { updateMany } } as any;
-    const later = NOW + 365 * 24 * 60 * 60 * 1000; // past any earlier sweep
+    const later = NOW + 365 * 24 * 60 * 60 * 1000;
     await maybeSweepScanLog(prisma, later);
     expect(maybeSweepScanLog(prisma, later + 1000)).toBeNull();
     expect(updateMany).toHaveBeenCalledOnce();

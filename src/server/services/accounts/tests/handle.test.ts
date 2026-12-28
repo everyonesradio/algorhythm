@@ -18,12 +18,12 @@ describe("handles", () => {
 
   it("refuses handles that don't fit the URL", () => {
     for (const h of [
-      "ab", // too short
-      "a".repeat(31), // too long
-      "_abc", // starts with a symbol
-      "abc.", // ends with a symbol
-      "a..b", // doubled symbol
-      "a-b", // hyphen
+      "ab",
+      "a".repeat(31),
+      "_abc",
+      "abc.",
+      "a..b",
+      "a-b",
       "ab c",
       "émile",
     ]) {

@@ -52,7 +52,6 @@ export const confirmScan = async (
   if (existing >= MAX_USER_SCANS_PER_ALBUM) {
     return { stored: false, reason: "album-has-enough-scans" };
   }
-  // Checked after recording: an expired scan still counts as a confirmation.
   if (!scanIsActionable(scan)) return { stored: false, reason: "scan-expired" };
 
   await prisma.coverEmbedding.create({

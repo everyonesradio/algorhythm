@@ -379,7 +379,6 @@ const CandidateSheet: React.FC<Props> = ({
                       ? "Someone else? Search artist"
                       : "Search artist"
                   }
-                  // 16px stops iOS zooming in on focus.
                   className='h-12 w-full rounded-full border-2 border-gray-200 bg-white pl-10 pr-4 text-base focus:border-black focus:outline-none'
                 />
               </label>

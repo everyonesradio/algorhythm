@@ -103,7 +103,6 @@ const writeAvatar = async (
 export type AvatarDeps = {
   byIds: (ids: string[]) => Promise<SpotifyArtist[]>;
   search: (name: string) => Promise<SpotifyArtist[]>;
-  /** The artist's Spotify link on MusicBrainz (one call each, 1/s). */
   spotifyIdFor: (mbid: string) => Promise<string | null>;
   wikidataIds?: (mbids: string[]) => Promise<Map<string, string>>;
 };
@@ -202,7 +201,6 @@ export const getAvatars = async (
   for (const p of missing) {
     const id = ids.get(p.mbid);
     if (failed.has(p.mbid)) {
-      // Spotify or MusicBrainz hiccup: initials for now, retry within the hour.
       avatars[p.mbid] = null;
       await writeAvatar(prisma, p.mbid, null, true, now);
     } else if (id) {
@@ -212,11 +210,9 @@ export const getAvatars = async (
       avatars[p.mbid] = avatarOf(byName.get(p.mbid) ?? null);
       await writeAvatar(prisma, p.mbid, avatars[p.mbid], false, now);
     } else if (mode === "lookup") {
-      // No Spotify link on MusicBrainz: settled, initials.
       avatars[p.mbid] = null;
       await writeAvatar(prisma, p.mbid, null, false, now);
     } else {
-      // The exact link may still turn one up, so don't cache "none" yet.
       if (mode === "name") avatars[p.mbid] = null;
       unresolved.push(p);
     }

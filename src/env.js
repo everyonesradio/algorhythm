@@ -14,18 +14,15 @@ export const env = createEnv({
       .default("development"),
 
     DISCOGS_TOKEN: z.string().optional(),
-    // Vercel sends it to the ingest schedule; unset means the route refuses.
     CRON_SECRET: z.string().min(16).optional(),
     SPOTIFY_CLIENT_ID: z.string().optional(),
     SPOTIFY_CLIENT_SECRET: z.string().optional(),
 
-    // Without these, signups are stored but no email goes out.
     SENDGRID_API_KEY: z.string().optional(),
     SENDGRID_FROM_EMAIL: z.string().email().optional(),
     SENDGRID_WAITLIST_TEMPLATE_ID: z.string().optional(),
     SENDGRID_UNSUBSCRIBE_GROUP_ID: z.string().regex(/^\d+$/).optional(),
 
-    // Rotating this signs everyone out. Without it, sign-in is off.
     BETTER_AUTH_SECRET: z.string().min(32).optional(),
   },
 

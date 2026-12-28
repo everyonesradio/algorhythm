@@ -29,7 +29,6 @@ export const welcomeMessage = (to: string) => {
     ],
     template_id: env.SENDGRID_WAITLIST_TEMPLATE_ID,
     ...(group !== null && { asm: { group_id: group } }),
-    // No link rewriting or open pixels: nothing here needs measuring.
     tracking_settings: {
       click_tracking: { enable: false, enable_text: false },
       open_tracking: { enable: false },

@@ -116,7 +116,6 @@ export const requestCatalog = async (
   trigger: Trigger,
   now = Date.now()
 ): Promise<string | null> => {
-  // A person job covers the artist's own records too.
   if (kind === "artist") {
     const person = await prisma.ingestJob.findUnique({
       where: { kind_key: { kind: "person", key: artist.mbid } },
@@ -190,7 +189,6 @@ export type RunnerDeps = {
   ) => Promise<IngestOutcome>;
   embedder: () => Promise<Embedder>;
   log?: (msg: string) => void;
-  /** Stop (and save progress) after this time, in ms since epoch. */
   deadline?: number;
   now?: () => number;
 };
@@ -260,7 +258,6 @@ const plan = async (
     ...(isPerson && deps.credited ? await deps.credited(job.key) : []),
     ...own,
   ].filter((g) => !seen.has(g.id) && seen.add(g.id));
-  // Known records cost no lookup and don't count toward the limit.
   const known = (await deps.known?.(all.map((g) => g.id))) ?? new Set();
   const notVinyl = recentlyNotVinyl(job);
   stats.known = known.size;
@@ -310,7 +307,6 @@ export const runArtistJob = async (
         `[ingest] ${job.label}: ${remaining.length} records to check, most-pressed first`
       );
     }
-    // Discogs searches by artist, which doesn't fit other artists' records.
     const discogsArtist =
       job.kind === "person" && deps.credited ? null : job.label;
 

@@ -9,7 +9,6 @@ import prisma from "@lib/prisma";
 import type { Session } from "@/server/auth";
 
 export const createTRPCContext = async (opts: CreateNextContextOptions) => {
-  // Loaded here so routers (and their tests) don't need auth env at import.
   const { getAuth } = await import("@/server/auth");
   const auth = getAuth();
   const session: Session | null = auth

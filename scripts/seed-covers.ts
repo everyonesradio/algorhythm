@@ -119,7 +119,6 @@ const collectReleaseGroups = async (): Promise<MbReleaseGroup[]> => {
       add(rg);
     }
   }
-  // By artist id: a name search pulled in other artists ("Sza/Za") and fan uploads.
   const artists: { mbid: string; name: string }[] = [];
   for (const name of values.artist ?? []) {
     const artist = pickArtist(name, await searchArtists(name, 10));
@@ -222,7 +221,6 @@ const main = async () => {
       }
     } catch (err) {
       stats.failed++;
-      // Prisma errors start with a blank line; the cause is on the last one.
       const reason = String((err as Error).message ?? err)
         .trim()
         .split("\n")

@@ -62,7 +62,6 @@ const LibraryPage = () => {
       staleTime: 30_000,
     }
   );
-  // Offset paging can repeat a record if a new find lands meanwhile.
   const items = (list.data?.pages.flatMap((p) => p.items) ?? []).filter(
     (item, i, all) => all.findIndex((x) => x.album.id === item.album.id) === i
   );

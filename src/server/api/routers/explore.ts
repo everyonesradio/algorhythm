@@ -95,7 +95,6 @@ export const exploreRouter = createTRPCRouter({
     return { ...record, library: library[id] ?? null };
   }),
 
-  // Separate from record so credits never wait on Wikipedia.
   story: publicProcedure
     .input(z.object({ mbid }))
     .query(({ ctx, input }) =>
@@ -161,7 +160,6 @@ export const exploreRouter = createTRPCRouter({
       for (const a of artists.slice(0, SIMILAR_TO_LEARN)) {
         await learn(ctx.prisma, a, "explore_similar");
       }
-      // A unique exact-name match is safe; ambiguous names get the exact link later.
       const shown = artists.slice(0, SIMILAR_SHOWN);
       const { avatars, unresolved } = await getAvatars(
         ctx.prisma,

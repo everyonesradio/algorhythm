@@ -161,7 +161,6 @@ export const linkResolveDeps = (prisma: PrismaClient): ResolveDeps => ({
     return resolveAlbumLinks({ ...album, releases }, albumLinkDeps);
   },
   fallbackLinks: async (album) => {
-    // Apple allows ~20 requests/min: barcode or search, never both.
     const found = await Promise.all(
       album.upc
         ? [

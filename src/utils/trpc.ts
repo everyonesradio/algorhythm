@@ -32,7 +32,6 @@ export const api = createTRPCNext<AppRouter>({
           }),
         }),
       ],
-      // Don't refetch everything on every mount and tab focus.
       queryClientConfig: {
         defaultOptions: { queries: { staleTime: 30_000 } },
       },

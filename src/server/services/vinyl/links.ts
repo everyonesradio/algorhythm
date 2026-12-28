@@ -163,7 +163,6 @@ export const getAlbumLinks = async (
 
   const refresh = async () => {
     const links = await resolveAlbumLinks(album, deps);
-    // Never cache empty results, so a transient outage isn't frozen in.
     if (links.length > 0) {
       await prisma.album.update({
         where: { id: albumId },

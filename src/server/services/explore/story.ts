@@ -77,7 +77,6 @@ const blocksOf = (section: HTMLElement): StoryBlock[] => {
       if (tag === "p") {
         const text = textOf(node);
         const last = out.at(-1);
-        // A quote's attribution often sits in the next paragraph: "— Who".
         if (/^[—–]/.test(text) && last?.kind === "quote" && !last.cite) {
           last.cite = text.replace(/^[—–]\s*/, "");
         } else if (text.length > 40) out.push({ kind: "p", text });

@@ -17,7 +17,6 @@ export const similarFromRows = (
   rows: unknown,
   self: string
 ): SimilarArtist[] => {
-  // The labs API has answered both a flat list and [{ data: [...] }].
   const list: Row[] = Array.isArray(rows)
     ? rows.flatMap((r: Row & { data?: Row[] }) => r.data ?? [r])
     : [];
@@ -43,7 +42,6 @@ export const listenBrainzSimilar = async (
       `https://labs.api.listenbrainz.org/similar-artists/json?artist_mbids=${artistMbid}&algorithm=${ALGORITHM}`,
       {
         headers: { "User-Agent": UA, Accept: "application/json" },
-        // Labs API: often slow, and it loads in its own section.
         signal: AbortSignal.timeout(15_000),
       }
     );

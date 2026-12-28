@@ -33,7 +33,6 @@ export type PressingsOutcome =
 
 export const addPressingsToAlbum = async (
   prisma: PrismaClient,
-  // A loader: the model is only loaded once there's real work to do.
   getEmbedder: Embedder | (() => Promise<Embedder>),
   albumId: string,
   deps: { discogsAlbum: typeof DiscogsAlbumFn },
@@ -50,7 +49,6 @@ export const addPressingsToAlbum = async (
 
   const embedder =
     typeof getEmbedder === "function" ? await getEmbedder() : getEmbedder;
-  // Full credit, not artistName: Discogs may list a collab under the other name.
   const found = await deps.discogsAlbum(embedder, album.artist, album.title, {
     variants: true,
   });

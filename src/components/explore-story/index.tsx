@@ -41,7 +41,6 @@ export const StorySection = ({ story }: { story: WikipediaStory }) => {
     <section className='flex flex-col gap-3'>
       <div className='flex items-center justify-between'>
         <Label>The story</Label>
-        {/* The licence needs a credit; it lives here, out of the way. */}
         <button
           type='button'
           aria-label='Where this text comes from'

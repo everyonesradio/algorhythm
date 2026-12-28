@@ -48,7 +48,6 @@ const main = async () => {
   const { due, open, ran } = await runDueJobs(prisma, deps);
   console.log(`[worker] ran ${ran} of ${due} due (${open} open jobs)`);
 
-  // Housekeeping: vectors of scans too old to confirm (see scan-log.ts).
   const dropped = await dropOldScanVectors(prisma);
   console.log(`[worker] dropped vectors from ${dropped} old scans`);
 };

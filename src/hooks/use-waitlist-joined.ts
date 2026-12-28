@@ -7,7 +7,6 @@ const read = () => {
   try {
     return window.localStorage.getItem(KEY) === "1";
   } catch {
-    // Storage can be blocked (private mode, strict settings).
     return false;
   }
 };
@@ -24,9 +23,7 @@ const subscribe = (onChange: () => void) => {
 export const markWaitlistJoined = () => {
   try {
     window.localStorage.setItem(KEY, "1");
-  } catch {
-    // Fall through: the event still hides the banner for this visit.
-  }
+  } catch {}
   window.dispatchEvent(new Event(EVENT));
 };
 

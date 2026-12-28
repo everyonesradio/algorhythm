@@ -78,7 +78,6 @@ const cached = async <T>(
     value: T;
     partial: boolean;
     empty: boolean;
-    /** Nothing worth keeping (the source failed): don't cache it. */
     skip?: boolean;
   }>
 ): Promise<T> => {
@@ -142,7 +141,6 @@ export const getExploreRecord = (
     try {
       const releases = await deps.releases(rgMbid);
       tracks = trackTitles(releases);
-      // Credits are often entered on one pressing only: try the two likeliest.
       for (const id of creditCandidates(releases)) {
         const next = creditsFromRelease(await deps.releaseCredits(id));
         if (creditCount(next) > creditCount(credits)) credits = next;
@@ -406,7 +404,6 @@ export const getExploreStory = (
         : null;
     }
 
-    // Reviews MusicBrainz links are about this exact record: give them room.
     const reading = mergeReading(
       cited.slice(0, 4),
       readingFromReviewUrls(links.reviews),

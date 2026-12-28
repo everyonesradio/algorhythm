@@ -14,9 +14,7 @@ const fetchJson = async <T>(
       if (res.ok) return { data: (await res.json()) as T, transient: false };
       if (res.status !== 429 && res.status < 500)
         return { data: null, transient: false };
-    } catch {
-      // network error or timeout: retry once
-    }
+    } catch {}
     if (attempt === 0) await new Promise((r) => setTimeout(r, 1500));
   }
   return { data: null, transient: true };
@@ -157,7 +155,6 @@ export const wikidataInfo = async (qid: string) => {
     return id ? [{ name, url: url(id) }] : [];
   });
 
-  // Only scores with a scale ("4/5"): a bare "3.5" is ambiguous.
   const raw = (claims.P444 ?? []).flatMap((c) => {
     const score = stringValue(c.mainsnak);
     const by = c.qualifiers?.P447?.[0]?.datavalue?.value as

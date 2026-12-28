@@ -30,7 +30,6 @@ const main = async () => {
         numDimensions: dims,
         similarity: "cosine",
       },
-      // Pre-filter so models with different vector spaces never mix.
       { type: "filter", path: "model" },
       { type: "filter", path: "source" },
     ],

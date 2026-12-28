@@ -35,6 +35,8 @@ const securityHeaders = [
   { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
 ];
 
+// The tracer misses the ONNX library: without outputFileTracingIncludes,
+// server-side embedding crashes on Vercel.
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -44,7 +46,6 @@ const nextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
-  // Keep Turbopack rooted on this app when a parent-directory lockfile exists.
   turbopack: {
     root: import.meta.dirname,
     resolveAlias: {
@@ -52,21 +53,16 @@ const nextConfig = {
       "onnxruntime-node": nodeOnlyStub,
     },
   },
-  // Native binaries and a large ONNX runtime: load at runtime, don't bundle.
   serverExternalPackages: [
     "@huggingface/transformers",
     "sharp",
     "onnxruntime-node",
   ],
-  // onnxruntime-node ships every platform plus a ~340MB CUDA provider we never
-  // load. The tracer misses the library it dlopens, so include that by hand or
-  // server-side embedding crashes on Vercel.
   outputFileTracingIncludes: {
     "/api/**": [
       "node_modules/onnxruntime-node/bin/napi-v3/linux/x64/libonnxruntime.so.1",
       "node_modules/onnxruntime-node/bin/napi-v3/linux/x64/libonnxruntime_providers_shared.so",
     ],
-    // Fonts the album share-preview image reads from disk at runtime.
     "/api/og/**": [
       "public/fonts/EightBitDragon-anqx.ttf",
       "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf",

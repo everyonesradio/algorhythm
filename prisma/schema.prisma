@@ -7,7 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// consentVersion + source record what the person agreed to, and where.
 model Waitlist {
   id             String    @id @default(auto()) @map("_id") @db.ObjectId
   email          String    @unique
@@ -17,23 +16,19 @@ model Waitlist {
   welcomeSentAt  DateTime?
 }
 
-// One row per release group. Its vectors are in CoverEmbedding, searched with
-// Atlas Vector Search (scripts/create-vector-index.ts).
-
 model Album {
   id               String           @id @default(auto()) @map("_id") @db.ObjectId
-  // Stable dedupe key: "mb:<release-group-mbid>" or "spotify:<album-id>"
   sourceKey        String           @unique
-  mbid             String? // MusicBrainz release-group id
+  mbid             String?
   title            String
   artist           String
   artistMbid       String?
-  artistName       String? // canonical primary artist ("Kendrick Lamar", not "K-Dot")
+  artistName       String?
   releaseYear      Int?
-  primaryType      String? // Album, EP, Single...
+  primaryType      String?
   genres           String[]
   tags             String[]
-  styles           String[] // Discogs styles, e.g. "Boom Bap", "Jazzy Hip-Hop"
+  styles           String[]
   labels           String[]
   coverUrl         String
   spotifyId        String?
@@ -41,19 +36,17 @@ model Album {
   discogsMasterId  Int?
   discogsReleaseId Int?
   discogsArtistId  Int?
-  // Last Discogs lookup, found or not; at most one per 30 days.
   discogsCheckedAt DateTime?
-  // "yes" | "no" | "unknown". Only "yes" albums get vectors from catalog ingest.
   vinylStatus      String?
-  vinylReleases    Int? // official vinyl releases found
-  vinylSource      String? // "musicbrainz" | "discogs"
+  vinylReleases    Int?
+  vinylSource      String?
   vinylCheckedAt   DateTime?
-  platformLinks    Json? // cached cross-platform links (search service)
-  extra            Json? // room for credits, tracklist, notes...
+  platformLinks    Json?
+  extra            Json?
   embeddings       CoverEmbedding[]
   libraryEntries   LibraryEntry[]
-  libraryCount     Int? // visible finds in the public library
-  libraryLastAt    DateTime? // latest visible find, for the Recent sort
+  libraryCount     Int?
+  libraryLastAt    DateTime?
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 
@@ -70,12 +63,10 @@ model CoverEmbedding {
   id               String   @id @default(auto()) @map("_id") @db.ObjectId
   albumId          String   @db.ObjectId
   album            Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
-  model            String // EmbeddingModelKey, e.g. "clip-vit-b32"
+  model            String
   vector           Float[]
-  // catalog | spotify | augment | closeup | variant | user_scan
   source           String
   imageUrl         String?
-  // The Discogs pressing a "variant" photo came from.
   discogsReleaseId Int?
   createdAt        DateTime @default(now())
 
@@ -87,11 +78,9 @@ model ScanEvent {
   createdAt             DateTime  @default(now())
   model                 String
   vector                Float[]
-  // matched | ambiguous | none
   status                String
   topAlbumIds           String[]  @db.ObjectId
   topScores             Float[]
-  // Artists offered when no album was certain ("Is it by one of these?").
   artistSuggestionMbids String[]
   confirmedAlbumId      String?   @db.ObjectId
   confirmedAt           DateTime?
@@ -102,15 +91,11 @@ model ScanEvent {
 // One job per artist; (kind, key) makes repeat scans a no-op until a refresh is due.
 model IngestJob {
   id         String    @id @default(auto()) @map("_id") @db.ObjectId
-  kind       String // "artist"
-  key        String // MusicBrainz artist id
-  label      String // human-readable, e.g. "Kendrick Lamar"
-  // pending | running | done | failed
+  kind       String
+  key        String
+  label      String
   status     String
   attempts   Int       @default(0)
-  // what requested it: scan_match | scan_confirm | scan_pick |
-  // explore_record | explore_person | explore_similar | cli
-  // kind: "artist" (own discography) | "person" (credited records too)
   trigger    String?
   stats      Json?
   error      String?
@@ -126,12 +111,12 @@ model IngestJob {
 // Resolved streaming links, keyed by every platform URL of the album.
 model LinkIndex {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  url       String   @unique // canonical album URL on one platform
-  mbid      String? // MusicBrainz release group, when known
+  url       String   @unique
+  mbid      String?
   title     String?
   artist    String?
   imageUrl  String?
-  links     Json // AlbumLink[], card order
+  links     Json
   fetchedAt DateTime
 
   @@index([mbid])
@@ -143,7 +128,7 @@ model LibraryEntry {
   albumId       String   @db.ObjectId
   album         Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
   scanId        String   @unique @db.ObjectId
-  deviceKeyHash String 
+  deviceKeyHash String
   userId        String?  @db.ObjectId
   user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt     DateTime @default(now())
@@ -226,7 +211,7 @@ model Crate {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   userId    String   @unique @db.ObjectId
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  handle    String   @unique // lowercase, see services/accounts/handle.ts
+  handle    String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   followers Follow[] @relation("followed")

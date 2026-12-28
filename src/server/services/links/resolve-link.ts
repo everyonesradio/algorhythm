@@ -37,7 +37,6 @@ export const parseMusicLink = (raw: string): ParsedLink | null => {
     }
   }
   if (host === "music.apple.com" || host === "itunes.apple.com") {
-    // /album/name/123?i=456 is a song on album 123: ?i is ignored on purpose.
     m = /\/(album|song)\/(?:[^/]+\/)?(?:id)?(\d+)$/.exec(path);
     if (m) {
       const kind = m[1] === "song" ? "track" : "album";

@@ -37,8 +37,6 @@ describe("groupHitsByAlbum", () => {
   });
 
   it("doesn't match the last record from a camera photo of the same spot", () => {
-    // Nov 14: the next record matched the photo saved 8s earlier at 0.862
-    // while the album's own covers only reached 0.731.
     const ranked = groupHitsByAlbum([
       { albumId: "previous", similarity: 0.862, source: "user_scan" },
       { albumId: "previous", similarity: 0.731, source: "variant" },

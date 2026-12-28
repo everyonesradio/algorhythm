@@ -70,8 +70,7 @@ const LibraryCta: React.FC<Props> = ({
     if (!ready || !deviceKey || tried.current) return;
     tried.current = true;
     add.mutate({ albumId, scanId, deviceKey });
-    // add.mutate is stable; this runs once per record and scan
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- add.mutate is stable
   }, [ready, deviceKey, albumId, scanId]);
 
   if (!ready) return null;

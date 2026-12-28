@@ -97,7 +97,6 @@ const deps = (over: Partial<ResolveDeps> = {}) => {
     albumLinks: vi.fn(async (_album: unknown, releases?: unknown[]) => [
       { type: Adapter.AppleMusic, url: APPLE, via: "musicbrainz" as const },
       { type: Adapter.Spotify, url: SPOTIFY, via: "musicbrainz" as const },
-      // The whole album (all releases) knows one more platform.
       ...(releases
         ? []
         : [
@@ -132,7 +131,6 @@ describe("resolveMusicLink", () => {
       mbid: "rg-showbiz",
       imageUrl: "img",
     });
-    // The pasted link is kept as-is; the rest in card order.
     expect(res.links).toEqual([
       { type: Adapter.Spotify, url: SPOTIFY, via: "source" },
       { type: Adapter.AppleMusic, url: APPLE, via: "musicbrainz" },

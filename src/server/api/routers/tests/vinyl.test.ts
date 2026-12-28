@@ -224,7 +224,7 @@ describe("vinyl router", () => {
     });
     expect(res.status).toBe("matched");
     expect(res.matches[0].album.title).toBe("Voodoo");
-    expect(res.matches).toHaveLength(1); // Baduizm is far below the candidate bar
+    expect(res.matches).toHaveLength(1);
     expect(res.artistSuggestions).toEqual([]);
     expect(res.scanId).toBeTruthy();
     expect(prisma.scans).toHaveLength(1);
@@ -317,7 +317,6 @@ describe("vinyl router", () => {
   });
 
   describe("unknown album by a known artist (the GNX case)", () => {
-    // A new Kendrick cover: shares the Kendrick "style" but is neither album.
     const gnxScan = () => vec(12);
 
     it("suggests the artists of the nearest covers", async () => {
@@ -348,7 +347,6 @@ describe("vinyl router", () => {
         artistMbid: KDOT,
       });
       const added = prisma.albums.find((a) => a.sourceKey === `mb:${GNX}`)!;
-      // No Spotify match here, so the MusicBrainz cover.
       expect(added.coverUrl).toBe(
         `https://coverartarchive.org/release-group/${GNX}/front-500`
       );
@@ -362,7 +360,6 @@ describe("vinyl router", () => {
         "scan_pick"
       );
 
-      // Next time the same cover is scanned, it matches the new album.
       const again = await caller.identify({
         model: "clip-vit-b32",
         vectors: [gnxScan()],

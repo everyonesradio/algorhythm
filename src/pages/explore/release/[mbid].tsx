@@ -12,7 +12,6 @@ export const getServerSideProps: GetServerSideProps = async ({
 }) => {
   const mbid = String(params?.mbid ?? "").toLowerCase();
   if (!MBID_RE.test(mbid)) return { notFound: true };
-  // A MusicBrainz outage throws (500) rather than claiming the id is unknown.
   const rg = await releaseGroupOfRelease(mbid);
   if (!rg) return { notFound: true };
   res.setHeader("Cache-Control", "public, s-maxage=86400");

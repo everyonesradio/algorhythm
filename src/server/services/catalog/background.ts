@@ -126,7 +126,6 @@ export const startScanIngest = (
   const task = runInBackground(async () => {
     if (discogsEnabled()) {
       try {
-        // Claim first: most albums were already checked, so don't load CLIP yet.
         const res = await addPressingsToAlbum(
           prisma,
           () => loadEmbedder(ACTIVE_EMBEDDING_MODEL, { device: "cpu" }),

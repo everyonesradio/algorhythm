@@ -10,7 +10,6 @@ const isDuplicate = (err: unknown) =>
   (err as { code?: string })?.code === "P2002";
 
 export type SignupDeps = {
-  /** Sends the welcome email; throws if it couldn't be sent. */
   sendWelcome: (to: string) => Promise<void>;
 };
 
@@ -33,15 +32,12 @@ export const signup = async (
         },
       });
     } catch (err) {
-      // Two signups for the same address at once: the other one won.
       if (!isDuplicate(err)) throw err;
       return { sent: false };
     }
   }
   if (row.welcomeSentAt) return { sent: false };
 
-  // Claim the send first, so two signups at once can't both email; release
-  // the claim if sending fails, so signing up again retries it.
   const { count } = await prisma.waitlist.updateMany({
     where: { id: row.id, welcomeSentAt: null },
     data: { welcomeSentAt: new Date(now) },

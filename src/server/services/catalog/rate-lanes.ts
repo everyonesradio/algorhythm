@@ -34,7 +34,6 @@ export const createLanes = (
       while (waiting.interactive.length || waiting.background.length) {
         const wait = last + gapMs - now();
         if (wait > 0) await sleep(wait);
-        // Decide *after* waiting, so a request that arrived meanwhile wins.
         const next = waiting.interactive.shift() ?? waiting.background.shift();
         last = now();
         next?.();

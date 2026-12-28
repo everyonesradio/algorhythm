@@ -73,7 +73,6 @@ const SignInPage = () => {
       setState({ step: "code", email: address, error: codeError(error.code) });
       return;
     }
-    // Full load: client caches still say "signed out" and would bounce /account back.
     window.location.assign("/account");
   };
 

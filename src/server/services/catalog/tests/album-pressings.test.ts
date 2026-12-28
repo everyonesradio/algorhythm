@@ -14,7 +14,7 @@ const fakePrisma = (album: Row) => {
   const embeddings: Row[] = [
     { albumId: "a1", model: "clip-vit-b32", source: "catalog", vector: [1] },
     { albumId: "a1", model: "clip-vit-b32", source: "user_scan", vector: [2] },
-    { albumId: "a1", model: "clip-vit-b32", source: "variant", vector: [3] }, // stale
+    { albumId: "a1", model: "clip-vit-b32", source: "variant", vector: [3] },
   ];
   const isDue = (checked: Date | undefined | null, cutoff: Date) =>
     checked == null || checked < cutoff;
@@ -157,7 +157,6 @@ describe("addPressingsToAlbum", () => {
     expect(
       await addPressingsToAlbum(prisma, embedder, "a1", { discogsAlbum }, NOW)
     ).toEqual({ status: "not-found" });
-    // Not on every scan...
     expect(
       await addPressingsToAlbum(
         prisma,
@@ -167,7 +166,6 @@ describe("addPressingsToAlbum", () => {
         NOW + 1000
       )
     ).toEqual({ status: "skipped" });
-    // ...but retried after a week.
     const later = NOW + NOT_FOUND_RECHECK_MS + 1000;
     expect(
       (

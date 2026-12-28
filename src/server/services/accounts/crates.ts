@@ -184,9 +184,9 @@ export const followingFeed = async <S extends Prisma.AlbumSelect>(
   };
 };
 
+// Spreadsheet apps run cells starting with = + - @ as formulas, so escape them.
 const csvCell = (value: string | number | null) => {
   let s = value == null ? "" : String(value);
-  // Spreadsheet apps run cells that start with these as formulas.
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };

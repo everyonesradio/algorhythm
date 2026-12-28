@@ -65,7 +65,6 @@ const VinylScan = () => {
   const unknownStreak = useRef(0);
   const pickerDismissedAt = useRef(0);
   const justClosed = useRef<string | null>(null);
-  // Hub artists sit near lots of covers: don't offer rejected ones again.
   const passedArtists = useRef(new Set<string>());
   const fileInput = useRef<HTMLInputElement | null>(null);
 
@@ -152,8 +151,7 @@ const VinylScan = () => {
       });
       return { ...res, vector: vectors[0], vectors };
     },
-    // identify.mutateAsync is stable across renders
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mutateAsync is stable
     [embedder.embed, embedder.model]
   );
 
@@ -184,7 +182,6 @@ const VinylScan = () => {
           const extra = cropAt(
             EXTRA_FRACTIONS[extraIndex.current++ % EXTRA_FRACTIONS.length]
           );
-          // Log only the frames that can open the picker.
           const mustAsk =
             unknownStreak.current === UNKNOWN_FRAMES - 1 ||
             unknownStreak.current === UNKNOWN_SEARCH_FRAMES - 1;
@@ -265,7 +262,6 @@ const VinylScan = () => {
           (a) => !passedArtists.current.has(a.mbid)
         );
         if (unknownStreak.current >= UNKNOWN_FRAMES && res.scanId) {
-          // Without a guess, wait for a longer streak before opening search.
           const ready =
             fresh.length > 0 || unknownStreak.current >= UNKNOWN_SEARCH_FRAMES;
           if (ready) {
@@ -276,7 +272,6 @@ const VinylScan = () => {
           }
         }
         if (unknownStreak.current >= UNKNOWN_SEARCH_FRAMES) {
-          // Reset either way, or every later frame gets searched and logged.
           unknownStreak.current = 0;
         }
       }
@@ -414,7 +409,6 @@ const VinylScan = () => {
     );
   };
 
-  // Clear sheet data only after the close animation (unless it reopened).
   const onResultExit = () => {
     if (resultOpen) return;
     justClosed.current = result?.match.album.id ?? null;
