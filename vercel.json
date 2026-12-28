@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "ingest-catch-up": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/schedules/ingest",
+      "requestMethod": "GET"
+    }
+  }
+}

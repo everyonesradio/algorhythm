@@ -1,12 +1,14 @@
+import prisma from "@lib/prisma";
+
+import { cachedDiscography } from "@/server/services/catalog/discography-cache";
 import {
   artistUrlRelations,
   artistWithCredits,
-  discographyForArtist,
   lookupReleaseGroup,
   releaseGroupLinks,
   releaseWithCredits,
-  releasesWithTracks,
 } from "@/server/services/catalog/musicbrainz";
+import { cachedReleasesWithTracks } from "@/server/services/catalog/release-cache";
 import {
   searchSpotifyArtists,
   spotifyArtists,
@@ -15,12 +17,14 @@ import {
   type AvatarDeps,
   spotifyIdOf,
 } from "@/server/services/explore/avatars";
-import type {
-  ExploreDeps,
-  SimilarDeps,
-  StoryDeps,
+import {
+  cachedRecordLinks,
+  type ExploreDeps,
+  type SimilarDeps,
+  type StoryDeps,
 } from "@/server/services/explore/explore";
 import { listenBrainzSimilar } from "@/server/services/explore/similar";
+import type { DetailsDeps } from "@/server/services/library/album-details";
 import {
   enwikiTitle,
   songExploderSearch,
@@ -30,10 +34,10 @@ import {
 // The real network calls behind Explore, shared by the API and the ingest job.
 export const exploreDeps: ExploreDeps = {
   releaseGroup: lookupReleaseGroup,
-  releases: releasesWithTracks,
+  releases: (id) => cachedReleasesWithTracks(prisma, id),
   releaseCredits: releaseWithCredits,
   artist: artistWithCredits,
-  discography: (id) => discographyForArtist(id, 60),
+  discography: (id) => cachedDiscography(prisma, id, 60),
 };
 
 export const storyDeps: ExploreDeps & StoryDeps = {
@@ -45,6 +49,16 @@ export const storyDeps: ExploreDeps & StoryDeps = {
 };
 
 export const similarDeps: SimilarDeps = { similar: listenBrainzSimilar };
+
+// Album details: same releases and links as Explore, from the same caches.
+export const detailsDeps: Pick<
+  DetailsDeps,
+  "releasesWithTracks" | "releaseGroupLinks"
+> = {
+  releasesWithTracks: (id) => cachedReleasesWithTracks(prisma, id),
+  releaseGroupLinks: async (id) =>
+    (await cachedRecordLinks(prisma, id)) ?? releaseGroupLinks(id),
+};
 
 export const avatarDeps: AvatarDeps = {
   byIds: spotifyArtists,

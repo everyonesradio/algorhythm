@@ -16,6 +16,8 @@ export const env = createEnv({
     // Optional: official Spotify Web API (client credentials) for album
     // art, Spotify links and barcodes. Everything works without it.
     DISCOGS_TOKEN: z.string().optional(),
+    // Vercel sends it to the ingest schedule; unset means the route refuses.
+    CRON_SECRET: z.string().min(16).optional(),
     SPOTIFY_CLIENT_ID: z.string().optional(),
     SPOTIFY_CLIENT_SECRET: z.string().optional(),
 
@@ -48,6 +50,7 @@ export const env = createEnv({
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL,
     DISCOGS_TOKEN: process.env.DISCOGS_TOKEN,
+    CRON_SECRET: process.env.CRON_SECRET,
     SPOTIFY_CLIENT_ID: process.env.SPOTIFY_CLIENT_ID,
     SPOTIFY_CLIENT_SECRET: process.env.SPOTIFY_CLIENT_SECRET,
     SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,

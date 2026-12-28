@@ -6,13 +6,10 @@ import { z } from "zod";
 // ** Custom Components, Hooks, Utils, etc.
 import { albumSelect } from "@/server/api/album-select";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
-import {
-  releaseGroupLinks,
-  releasesWithTracks,
-  artistWikidata,
-} from "@/server/services/catalog/musicbrainz";
+import { artistWikidata } from "@/server/services/catalog/musicbrainz";
 import { runInBackground } from "@/server/services/catalog/rate-lanes";
 import { spotifyAlbumTracks } from "@/server/services/catalog/spotify";
+import { detailsDeps as sharedDetailsDeps } from "@/server/services/explore/deps";
 import { getAlbumDetails } from "@/server/services/library/album-details";
 import {
   addFind,
@@ -28,8 +25,7 @@ const objectId = z.string().regex(/^[a-f\d]{24}$/i);
 const deviceKey = z.string().regex(/^[\w-]{20,100}$/);
 
 const detailsDeps = {
-  releasesWithTracks,
-  releaseGroupLinks,
+  ...sharedDetailsDeps,
   artistWikidata,
   wikidata: wikidataInfo,
   spotifyTracks: spotifyAlbumTracks,

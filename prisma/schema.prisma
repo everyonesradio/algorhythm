@@ -81,6 +81,8 @@ model Album {
   @@index([vinylStatus])
   @@index([libraryLastAt])
   @@index([libraryCount])
+  // The library's "most found" sort: count, then most recent.
+  @@index([libraryCount, libraryLastAt])
 }
 
 model CoverEmbedding {

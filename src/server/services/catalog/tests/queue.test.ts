@@ -5,7 +5,9 @@ import {
   EXPLORE_LEARN_PER_HOUR,
   isDue,
   FAILED_RETRY_MS,
+  byPressings,
   learnFromExplore,
+  resumablePlan,
   NOT_VINYL_RECHECK_MS,
   recentlyNotVinyl,
   requestCatalog,
@@ -244,6 +246,8 @@ describe("runArtistJob", () => {
       failed: 1,
       known: 0,
       notVinylIds: [],
+      learned: expect.any(Array),
+      runs: 1,
     });
     expect(prisma.jobs[0]).toMatchObject({
       status: "done",
@@ -285,12 +289,10 @@ describe("runArtistJob", () => {
       unknown: 1,
       added: 2,
     });
-    // Every release's status is recorded, ingested or not.
-    expect(d.saveVinyl).toHaveBeenCalledWith("mixtape", {
-      status: "no",
-      releases: 0,
-      source: "discogs",
-    });
+    // Not on vinyl is remembered on the job (there's no album row to write
+    // to); vinyl status is written once the album exists.
+    expect(stats.notVinylIds).toEqual(["mixtape"]);
+    expect(d.saveVinyl).not.toHaveBeenCalledWith("mixtape", expect.anything());
     expect(d.saveVinyl).toHaveBeenCalledWith("lostAndFound", {
       status: "yes",
       releases: 4,
@@ -509,5 +511,93 @@ describe("requestCatalog", () => {
       await requestCatalog(prisma, "artist", kdot, "explore_record", NOW)
     ).toBeNull();
     expect(prisma.jobs).toHaveLength(1);
+  });
+});
+
+describe("resumable jobs", () => {
+  const base = (over: Row = {}) => ({
+    embedder: vi.fn(async () => ({ model: "clip-vit-b32" }) as any),
+    discography: vi.fn(async () => [
+      { id: "deep-cut", title: "Deep Cut" },
+      { id: "classic", title: "Classic" },
+      { id: "mid", title: "Mid" },
+    ]),
+    // Pressings: the classic is in everyone's crate.
+    vinylReleases: vi.fn(
+      async () =>
+        new Map([
+          ["deep-cut", 1],
+          ["classic", 40],
+          ["mid", 6],
+        ])
+    ),
+    discogsVinyl: vi.fn(async () => 0),
+    saveVinyl: vi.fn(async () => undefined),
+    ingest: vi.fn(
+      async (_e: unknown, mbid: string) => ({ status: "added", mbid }) as any
+    ),
+    ...over,
+  });
+
+  it("learns the most-pressed records first", async () => {
+    const prisma = fakePrisma();
+    const id = (await requestCatalog(prisma, "artist", kdot, "cli", NOW))!;
+    await claimJob(prisma, id);
+    const d = base();
+    await runArtistJob(prisma, id, d);
+    expect(d.ingest.mock.calls.map((c) => c[1])).toEqual([
+      "classic",
+      "mid",
+      "deep-cut",
+    ]);
+  });
+
+  it("pauses at the deadline, saves its place, and the next run carries on", async () => {
+    const prisma = fakePrisma();
+    const id = (await requestCatalog(prisma, "artist", kdot, "cli", NOW))!;
+    await claimJob(prisma, id);
+    let t = NOW;
+    // Each ingest takes a minute; the run has two.
+    const d = base({
+      now: () => t,
+      deadline: NOW + 2 * 60_000 - 1,
+      ingest: vi.fn(async (_e: unknown, mbid: string) => {
+        t += 60_000;
+        return { status: "added", mbid } as any;
+      }),
+    });
+    const first = await runArtistJob(prisma, id, d);
+    expect(prisma.jobs[0].status).toBe("pending");
+    expect(first.learned).toEqual(["classic", "mid"]);
+    expect(prisma.jobs[0].stats.plan.remaining.map((r: Row) => r.id)).toEqual([
+      "deep-cut",
+    ]);
+
+    // Next run: no re-planning, picks up the deep cut, finishes.
+    await claimJob(prisma, id);
+    const next = base({ now: () => t });
+    const done = await runArtistJob(prisma, id, next);
+    expect(next.discography).not.toHaveBeenCalled();
+    expect(next.ingest.mock.calls.map((c) => c[1])).toEqual(["deep-cut"]);
+    expect(prisma.jobs[0].status).toBe("done");
+    expect(done).toMatchObject({ added: 3, runs: 2 });
+    expect(done.plan).toBeUndefined();
+  });
+
+  it("rebuilds a stale plan instead of resuming it", () => {
+    const plan = { createdAt: new Date(NOW).toISOString(), remaining: [] };
+    expect(resumablePlan({ plan }, NOW + 1000)).not.toBeNull();
+    expect(resumablePlan({ plan }, NOW + 2 * 24 * 60 * 60 * 1000)).toBeNull();
+    expect(resumablePlan(null, NOW)).toBeNull();
+  });
+
+  it("keeps MusicBrainz order between equally pressed records", () => {
+    expect(
+      byPressings([
+        { id: "a", title: "A", pressings: 2 },
+        { id: "b", title: "B", pressings: 5 },
+        { id: "c", title: "C", pressings: 2 },
+      ]).map((g) => g.id)
+    ).toEqual(["b", "a", "c"]);
   });
 });
