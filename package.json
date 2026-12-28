@@ -90,6 +90,10 @@
     },
     "onnxruntime-node": {
       "tar": "^8.1.6"
+    },
+    "@prisma/config": {
+      "effect": "^3.22.6",
+      "deepmerge-ts": "^8.0.2"
     }
   },
   "prettier": "@everyonesradio/config/prettier"
