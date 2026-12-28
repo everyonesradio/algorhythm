@@ -113,10 +113,11 @@ Artist photos come from Spotify, only when we're sure who it is:
 
 Spotify's terms shape the UI and the cache:
 
-- Photos are uncropped, with a 4px radius (8px on the large header).
+- Photos fill their square (cropped to fit), with a 4px radius.
 - Tapping a photo opens the artist on Spotify (the required link back); the
   name opens their Explore page.
-- Spotify's icon sits in the bottom-right corner of every photo.
+- Spotify's icon sits on the bottom-right corner of every photo, half
+  outside it.
 - Only the image URL is cached (`avatar:<mbid>` in `ExploreCache`), for 7
   days; a Spotify failure retries within the hour.
 
