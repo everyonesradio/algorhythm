@@ -97,7 +97,7 @@ export const ArtistPhoto = ({
           alt='Spotify'
           width={21}
           height={21}
-          className='absolute bottom-0 right-0 h-[21px] w-[21px] translate-x-1/2 translate-y-1/2'
+          className='absolute bottom-0 right-0 h-[21px] w-[21px] translate-x-[30%] translate-y-[30%]'
         />
       </span>
     </a>
