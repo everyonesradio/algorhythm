@@ -1,9 +1,7 @@
-// ** Third-Party Imports
 import { TRPCError } from "@trpc/server";
 import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { albumSelect } from "@/server/api/album-select";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { artistWikidata } from "@/server/services/catalog/musicbrainz";

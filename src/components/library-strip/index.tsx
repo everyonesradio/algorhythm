@@ -1,13 +1,10 @@
-// ** React/Next.js Imports
 import Link from "next/link";
 import React from "react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { scannedTimes } from "@/components/library-card";
 import { albumPath } from "@/utils/album-path";
 import { api } from "@/utils/trpc";
 
-// ** Icon Imports
 import { IoArrowForward } from "react-icons/io5";
 
 const LibraryStrip = () => {

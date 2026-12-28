@@ -1,18 +1,14 @@
-// ** React/Next.js Imports
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 
-// ** Third-Party Imports
 import { Camera, Headphones, ScanSearch } from "lucide-react";
 import { motion } from "motion/react";
 import { TypeAnimation } from "react-type-animation";
 
-// ** Custom Components, Hooks, Utils, etc.
 import LibraryStrip from "@/components/library-strip";
 import Waitlist from "@/components/waitlist";
 
-// ** Icon Imports
 import { FaDeezer, FaSoundcloud, FaSpotify } from "react-icons/fa6";
 import { SiApplemusic, SiTidal, SiYoutubemusic } from "react-icons/si";
 

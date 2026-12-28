@@ -1,8 +1,6 @@
-// ** React/Next.js Imports
 import type React from "react";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 
-// ** Third-Party Imports
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";

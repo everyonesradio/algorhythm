@@ -51,7 +51,6 @@ const between = (a: number, b: number) => a + (b - a) * rand();
 const prisma = new PrismaClient();
 
 const background = async (size: number) => {
-  // Wood-ish / table-ish noise backdrop with random tone.
   const tone = {
     r: between(60, 170),
     g: between(50, 140),
@@ -83,7 +82,6 @@ const glare = (size: number) => {
   );
 };
 
-/** Render a cover as a casual phone photo. */
 const phoneShot = async (cover: Buffer) => {
   const canvas = 1000;
   const coverSize = Math.round(between(0.62, 0.8) * canvas);

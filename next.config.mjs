@@ -1,13 +1,8 @@
-/**
- * transformers.js ships Node-only backends (sharp, onnxruntime-node). The
- * browser bundle uses onnxruntime-web, so stub the Node ones out client-side.
- */
+// The browser uses onnxruntime-web, so stub transformers.js's Node-only backends.
 const nodeOnlyStub = { browser: "./src/lib/stubs/empty.js" };
 
-// Report-only until the browser reports are reviewed. Hosts come from the
-// code: transformers.js loads CLIP weights from Hugging Face (which redirects
-// to its hf.co CDN) and the onnxruntime-web wasm from jsDelivr; covers come
-// from Spotify, Cover Art Archive (redirects to archive.org) and Discogs.
+// Report-only until the browser reports are reviewed. Hugging Face and Cover
+// Art Archive redirect, so their CDNs are listed too.
 const coverHosts =
   "https://i.scdn.co https://coverartarchive.org https://archive.org https://*.archive.org https://i.discogs.com";
 const contentSecurityPolicy = [
@@ -43,7 +38,6 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  // Crate pages live at /@handle.
   async rewrites() {
     return [{ source: "/@:handle", destination: "/crate/:handle" }];
   },
@@ -58,19 +52,15 @@ const nextConfig = {
       "onnxruntime-node": nodeOnlyStub,
     },
   },
-  // Load these from node_modules at runtime on the server instead of bundling
-  // them (native binaries / large ONNX runtime).
+  // Native binaries and a large ONNX runtime: load at runtime, don't bundle.
   serverExternalPackages: [
     "@huggingface/transformers",
     "sharp",
     "onnxruntime-node",
   ],
-  // The server runs CLIP on CPU for scan-triggered catalog ingest. Keep the
-  // deployed function small: onnxruntime-node ships every platform plus a
-  // ~340MB CUDA provider we never load.
-  // The tracer follows the .node binding but not the shared library it
-  // dlopens at runtime; without this, server-side embedding crashes on
-  // Vercel with "libonnxruntime.so.1: cannot open shared object file".
+  // onnxruntime-node ships every platform plus a ~340MB CUDA provider we never
+  // load. The tracer misses the library it dlopens, so include that by hand or
+  // server-side embedding crashes on Vercel.
   outputFileTracingIncludes: {
     "/api/**": [
       "node_modules/onnxruntime-node/bin/napi-v3/linux/x64/libonnxruntime.so.1",

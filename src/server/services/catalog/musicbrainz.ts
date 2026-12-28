@@ -200,8 +200,7 @@ export const releaseGroupsForTag = (tag: string, limit: number) =>
     limit
   );
 
-// Search results lack genres; the full lookup has them.
-// url-rels rides along so callers don't fetch the same group again for links.
+// Search results lack genres. url-rels saves a second fetch for links.
 export const lookupReleaseGroup = (mbid: string) =>
   mbGet<MbReleaseGroup>(`release-group/${mbid}`, {
     inc: "artist-credits+genres+tags+url-rels",
@@ -370,8 +369,7 @@ export type MbMediaRelease = {
   media?: { format?: string | null }[];
 };
 
-// A prolific artist can have thousands of releases (1.2s a page): enough to
-// rank their records by pressings without eating a job's time budget.
+// Enough to rank by pressings without eating a job's time budget (1.2s a page).
 export const MAX_RELEASE_PAGES = 10;
 
 export const officialReleasesWithMedia = async (
@@ -475,7 +473,6 @@ export const releaseGroupLinks = async (releaseGroupMbid: string) =>
     ).relations
   );
 
-/** An artist's URL links (Spotify, Wikidata, ...). */
 export const artistUrlRelations = async (artistMbid: string) =>
   (
     await mbGet<{
@@ -513,8 +510,6 @@ export const releasesWithTracks = async (releaseGroupMbid: string) =>
       limit: "25",
     })
   ).releases;
-
-// ── Credits (Explore) ────────────────────────────────────────────────────────
 
 type MbNamed = { id: string; name: string; disambiguation?: string };
 

@@ -1,10 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 
-/**
- * Early-access waitlist. Signing up puts the address on the list and sends
- * one welcome email. Every signup gets the same answer whether the address
- * is new or already on the list, so the form can't reveal who's signed up.
- */
+// Same answer whether or not the address is new, so the form can't reveal
+// who's signed up.
 
 /** Bump when the consent line under the form changes. */
 export const CONSENT_VERSION = "2026-11-15";
@@ -17,10 +14,7 @@ export type SignupDeps = {
   sendWelcome: (to: string) => Promise<void>;
 };
 
-/**
- * Store the signup and send the welcome email if this address hasn't had
- * one. Returns whether an email went out (for logs and tests only).
- */
+// Returns whether an email went out (for logs and tests only).
 export const signup = async (
   prisma: PrismaClient,
   input: { email: string; source: string },

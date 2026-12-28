@@ -32,7 +32,6 @@ import {
   wikipediaHtml,
 } from "@/server/services/library/wikidata";
 
-// The real network calls behind Explore, shared by the API and the ingest job.
 export const exploreDeps: ExploreDeps = {
   releaseGroup: lookupReleaseGroup,
   releases: (id) => cachedReleasesWithTracks(prisma, id),
@@ -51,7 +50,6 @@ export const storyDeps: ExploreDeps & StoryDeps = {
 
 export const similarDeps: SimilarDeps = { similar: listenBrainzSimilar };
 
-// Album details: same releases and links as Explore, from the same caches.
 export const detailsDeps: Pick<
   DetailsDeps,
   "releasesWithTracks" | "releaseGroupLinks"

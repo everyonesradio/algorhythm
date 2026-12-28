@@ -1,4 +1,3 @@
-// ** React/Next.js Imports
 import { useSyncExternalStore } from "react";
 
 const KEY = "algorhythm:waitlist-joined";
@@ -15,7 +14,6 @@ const read = () => {
 
 const subscribe = (onChange: () => void) => {
   window.addEventListener(EVENT, onChange);
-  // Another tab signing up counts too.
   window.addEventListener("storage", onChange);
   return () => {
     window.removeEventListener(EVENT, onChange);
@@ -23,7 +21,6 @@ const subscribe = (onChange: () => void) => {
   };
 };
 
-/** Remember on this device that the waitlist confirmed a signup. */
 export const markWaitlistJoined = () => {
   try {
     window.localStorage.setItem(KEY, "1");
@@ -33,6 +30,5 @@ export const markWaitlistJoined = () => {
   window.dispatchEvent(new Event(EVENT));
 };
 
-/** False on the server and until the device says otherwise. */
 export const useWaitlistJoined = () =>
   useSyncExternalStore(subscribe, read, () => false);

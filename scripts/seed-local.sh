@@ -37,7 +37,6 @@ fi
 say() { printf '\033[1;35m[seed-local]\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31m[seed-local]\033[0m %s\n' "$*" >&2; exit 1; }
 
-# --- prerequisites -----------------------------------------------------------
 command -v node >/dev/null || die "Node.js 24+ is required (https://nodejs.org)."
 node_major=$(node -p 'process.versions.node.split(".")[0]')
 (( node_major >= 24 )) || die "Node.js 24+ is required (see .nvmrc), found $(node -v)."
@@ -62,7 +61,6 @@ env_set() {
   fi
 }
 
-# --- database ----------------------------------------------------------------
 if $use_docker; then
   command -v docker >/dev/null || die "--docker needs Docker Desktop / docker engine."
   if ! docker ps --format '{{.Names}}' | grep -qx "$ATLAS_LOCAL_NAME"; then
@@ -94,7 +92,6 @@ if [[ -z "$(env_get SPOTIFY_CLIENT_ID || true)" ]]; then
   say "Get credentials at https://developer.spotify.com/dashboard and add them to .env."
 fi
 
-# --- schema + vector index ---------------------------------------------------
 say "Pushing Prisma schema…"
 npx prisma db push --skip-generate
 npx prisma generate >/dev/null
@@ -105,7 +102,6 @@ if [[ "${mode:-atlas}" != "local" ]]; then
   npm run -s vinyl:index
 fi
 
-# --- seed ----------------------------------------------------------------------
 say "Seeding: ${seed_args[*]}"
 say "(MusicBrainz allows 1 request/second, so expect ~3 s per album. The first"
 say " run also downloads the CLIP model, about 90 MB, cached afterwards.)"

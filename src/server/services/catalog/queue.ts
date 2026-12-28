@@ -13,17 +13,14 @@ export const MAX_ATTEMPTS = 3;
 export const FAILED_RETRY_MS = 24 * 60 * 60 * 1000;
 export const CATALOG_LIMIT = 40;
 export const DISCOGRAPHY_LIMIT = 100;
-// A person's credited records cost one MusicBrainz call each to check for
-// vinyl, so take the newest few that we don't already know.
+// Each costs a MusicBrainz call, so only the newest few we don't know.
 export const PERSON_LIMIT = 20;
 
 export type JobKind = "artist" | "person";
 
-// Records we found weren't on vinyl stay "not vinyl" this long before we ask
-// MusicBrainz and Discogs again (reissues happen, just not often).
+// Ask again after this: reissues happen.
 export const NOT_VINYL_RECHECK_MS = 90 * 24 * 60 * 60 * 1000;
 
-/** What the previous run already decided wasn't on vinyl. */
 export const recentlyNotVinyl = (
   job: { stats: unknown; finishedAt: Date | null },
   now = Date.now()
@@ -56,10 +53,6 @@ export const EXPLORE_TRIGGERS: ExploreTrigger[] = [
 export const EXPLORE_LEARN_PER_HOUR = 30;
 const HOUR_MS = 60 * 60 * 1000;
 
-/**
- * Exploring teaches the app: queue the artist's vinyl catalog, like a scan
- * pick does. Returns whether it asked. `start` runs the job in the background.
- */
 export const learnFromExplore = async (
   prisma: PrismaClient,
   artist: { mbid: string | null; name: string },
@@ -123,8 +116,7 @@ export const requestCatalog = async (
   trigger: Trigger,
   now = Date.now()
 ): Promise<string | null> => {
-  // A person job learns their own records too, so a fresh or running one
-  // already covers the artist job.
+  // A person job covers the artist's own records too.
   if (kind === "artist") {
     const person = await prisma.ingestJob.findUnique({
       where: { kind_key: { kind: "person", key: artist.mbid } },
@@ -183,15 +175,10 @@ export const claimJob = async (prisma: PrismaClient, id: string) => {
 export type RunnerDeps = {
   discography: (artistMbid: string, limit: number) => Promise<MbReleaseGroup[]>;
   vinylReleases: (artistMbid: string) => Promise<Map<string, number>>;
-  /** Person jobs: release groups the person is credited on, newest first. */
   credited?: (personMbid: string) => Promise<MbReleaseGroup[]>;
-  /** Person jobs: vinyl releases in one release group. */
   vinylInGroup?: (releaseGroupMbid: string) => Promise<number>;
-  /** Release groups already in the catalog: no need to check them again. */
   known?: (releaseGroupMbids: string[]) => Promise<Set<string>>;
-  /** After learning, build these records' Explore pages ahead of time. */
   warmExplore?: (releaseGroupMbids: string[]) => Promise<void>;
-  /** And fill avatars for the artist and their collaborators. */
   warmAvatars?: (artist: { mbid: string; name: string }) => Promise<unknown>;
   discogsVinyl: (artist: string, title: string) => Promise<number | null>;
   prefetchLinks?: (releaseGroupMbid: string) => Promise<void>;
@@ -208,9 +195,7 @@ export type RunnerDeps = {
   now?: () => number;
 };
 
-// A checkpoint is saved every few records, so a cut-off run loses little.
 export const CHECKPOINT_EVERY = 5;
-// A saved plan older than this is rebuilt rather than resumed.
 export const PLAN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 type PlanItem = { id: string; title: string; pressings: number };
@@ -227,7 +212,6 @@ export type JobStats = {
   known: number;
   notVinylIds: string[];
   learned: string[];
-  /** Set while a run is cut short: what's left, most-pressed first. */
   plan?: { createdAt: string; remaining: PlanItem[] };
   runs: number;
 };
@@ -247,7 +231,6 @@ const freshStats = (): JobStats => ({
   runs: 0,
 });
 
-/** The saved plan, if the last run was cut short recently enough to resume. */
 export const resumablePlan = (stats: unknown, now = Date.now()) => {
   const s = stats as Partial<JobStats> | null;
   if (!s?.plan || !Array.isArray(s.plan.remaining)) return null;
@@ -257,10 +240,7 @@ export const resumablePlan = (stats: unknown, now = Date.now()) => {
   };
 };
 
-/**
- * Most vinyl pressings first: the best signal we have for what's actually in
- * people's crates. Ties keep MusicBrainz order.
- */
+// Best signal for what's in people's crates. Ties keep MusicBrainz order.
 export const byPressings = (groups: PlanItem[]) =>
   groups
     .map((g, i) => ({ g, i }))
@@ -280,8 +260,7 @@ const plan = async (
     ...(isPerson && deps.credited ? await deps.credited(job.key) : []),
     ...own,
   ].filter((g) => !seen.has(g.id) && seen.add(g.id));
-  // Nothing we already know (stored, or recently found not on vinyl) costs
-  // another lookup, and only new records count toward the limit.
+  // Known records cost no lookup and don't count toward the limit.
   const known = (await deps.known?.(all.map((g) => g.id))) ?? new Set();
   const notVinyl = recentlyNotVinyl(job);
   stats.known = known.size;
@@ -306,12 +285,7 @@ const plan = async (
   );
 };
 
-/**
- * Learn an artist's vinyl catalog. Works record by record, most-pressed
- * first, and stops at `deps.deadline`: progress is saved and the job goes
- * back to pending, so the next run (a visit, the schedule, the worker)
- * carries on where this one stopped.
- */
+// Stops at `deps.deadline`, saves progress and goes back to pending to resume.
 export const runArtistJob = async (
   prisma: PrismaClient,
   jobId: string,
@@ -336,8 +310,7 @@ export const runArtistJob = async (
         `[ingest] ${job.label}: ${remaining.length} records to check, most-pressed first`
       );
     }
-    // Discogs is searched by artist + title; a person's credits are on other
-    // artists' records, so it can't help there.
+    // Discogs searches by artist, which doesn't fit other artists' records.
     const discogsArtist =
       job.kind === "person" && deps.credited ? null : job.label;
 
@@ -387,7 +360,6 @@ export const runArtistJob = async (
           else if (res.status === "no-cover") stats.noCover++;
           if (res.status === "added" || res.status === "skipped") {
             stats.learned.push(rg.id);
-            // The album row exists now: one write for its vinyl status.
             await deps.saveVinyl(rg.id, vinyl).catch(() => undefined);
             await deps.prefetchLinks?.(rg.id).catch(() => undefined);
           }
@@ -439,8 +411,6 @@ export const runArtistJob = async (
   return stats;
 };
 
-// Scans first (someone has the record in hand), then direct asks, then
-// Explore, then "listeners also play".
 const TRIGGER_PRIORITY: Record<string, number> = {
   scan_match: 0,
   scan_confirm: 0,
@@ -453,10 +423,6 @@ const TRIGGER_PRIORITY: Record<string, number> = {
 const priorityOf = (trigger: string | null) =>
   TRIGGER_PRIORITY[trigger ?? ""] ?? 2;
 
-/**
- * Run due jobs, most important first, until the deadline. Paused jobs resume
- * from their checkpoint. Used by the schedule and the worker script.
- */
 export const runDueJobs = async (
   prisma: PrismaClient,
   deps: RunnerDeps,
@@ -473,7 +439,6 @@ export const runDueJobs = async (
   let ran = 0;
   for (const job of due) {
     if (deps.deadline && now() > deps.deadline) break;
-    // Stale "running" / retryable "failed" jobs go back to pending first.
     if (job.status !== "pending") {
       await prisma.ingestJob.update({
         where: { id: job.id },

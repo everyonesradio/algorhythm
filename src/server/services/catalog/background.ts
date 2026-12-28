@@ -39,8 +39,7 @@ import { runInBackground } from "./rate-lanes";
 import { discogsAlbum } from "./variants";
 import { vinylFields, vinylReleasesByGroup } from "./vinyl-status";
 
-// A job's share of one function run (maxDuration 300s), leaving room to
-// save progress and for the request that started it.
+// Leaves room in the 300s function to save progress.
 export const JOB_BUDGET_MS = 230_000;
 
 // Pre-build Explore for the first few learned records: a job can learn 40.
@@ -48,7 +47,6 @@ export const WARM_EXPLORE_LIMIT = 8;
 // Exact avatar lookups are one MusicBrainz call each: keep a request's share small.
 export const AVATAR_FILL_LIMIT = 10;
 
-/** Find exact avatars (via MusicBrainz links) after the response. */
 export const fillAvatars = (prisma: PrismaClient, people: AvatarPerson[]) => {
   if (!people.length) return;
   const task = runInBackground(() =>
@@ -79,7 +77,6 @@ export const serverRunnerDeps = (prisma: PrismaClient): RunnerDeps => ({
     });
     return new Set(rows.map((r) => r.sourceKey.replace(/^mb:/, "")));
   },
-  // The artist and the people they play with get their photos while we're here.
   warmAvatars: async (artist) => {
     const people = await workedWith(prisma, artist.mbid, AVATAR_FILL_LIMIT - 1);
     await getAvatars(prisma, [artist, ...people], "lookup", avatarDeps);
@@ -129,8 +126,7 @@ export const startScanIngest = (
   const task = runInBackground(async () => {
     if (discogsEnabled()) {
       try {
-        // Most scans hit an album that was already checked: claim first and
-        // only load CLIP when there's something to embed.
+        // Claim first: most albums were already checked, so don't load CLIP yet.
         const res = await addPressingsToAlbum(
           prisma,
           () => loadEmbedder(ACTIVE_EMBEDDING_MODEL, { device: "cpu" }),
@@ -165,18 +161,14 @@ const runCatalog = async (
   trigger: Trigger,
   kind: JobKind
 ) => {
-  // Already learned in the last 30 days, or running: requestCatalog
-  // returns null and nothing happens.
   const jobId = await requestCatalog(prisma, kind, artist, trigger);
   if (!jobId || !(await claimJob(prisma, jobId))) return;
-  // Stop well inside the function's 300s; the schedule picks up the rest.
   await runArtistJob(prisma, jobId, {
     ...serverRunnerDeps(prisma),
     deadline: Date.now() + JOB_BUDGET_MS,
   });
 };
 
-/** Learn an artist's vinyl catalog in the background, after the response. */
 export const learnArtistCatalog = (
   prisma: PrismaClient,
   artist: { mbid: string; name: string },

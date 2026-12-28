@@ -1,12 +1,9 @@
-// ** React/Next.js Imports
 import type { GetServerSideProps } from "next";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { MBID_RE } from "@/components/explore-shell";
 import { releaseGroupOfRelease } from "@/server/services/catalog/musicbrainz";
 
-// Credits point at a pressing (release); Explore pages are per record
-// (release group). Resolve and redirect.
+// Credits point at a pressing; Explore pages are per release group.
 const ExploreRelease = () => null;
 
 export const getServerSideProps: GetServerSideProps = async ({

@@ -1,4 +1,3 @@
-// ** React/Next.js Imports
 import { useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "algorhythm:device-key";

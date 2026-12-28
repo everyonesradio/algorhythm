@@ -189,8 +189,6 @@ export const spotifyAlbumTracks = async (id: string) =>
     }>(`albums/${encodeURIComponent(id)}/tracks?limit=50`)
   )?.items ?? null;
 
-// ---- Artists ----------------------------------------------------------------
-
 export type SpotifyArtist = {
   id: string;
   name: string;

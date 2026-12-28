@@ -1,8 +1,6 @@
-// ** React/Next.js Imports
 import Link from "next/link";
 import { type ReactNode, useCallback, useRef } from "react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { api } from "@/utils/trpc";
 
 const STALE = 10 * 60 * 1000;
@@ -13,10 +11,7 @@ const Label = ({ children }: { children: ReactNode }) => (
   </h2>
 );
 
-/**
- * Build the next page as soon as someone shows intent (hover, touch, focus),
- * so the tap opens instantly. Prefetches aren't visits: nothing is learned.
- */
+// Prefetches aren't visits: nothing is learned.
 export const useExplorePrefetch = () => {
   const utils = api.useUtils();
   const asked = useRef(new Set<string>());
@@ -58,11 +53,7 @@ export const useExplorePrefetch = () => {
 
 type ArtistAvatar = { image: string; spotifyUrl: string } | null;
 
-/**
- * The artist's photo, uncropped with a small radius (Spotify's terms),
- * or their initial when we aren't sure who they are. A photo carries
- * Spotify's icon and opens the artist on Spotify.
- */
+// Spotify's terms: uncropped, small radius, their icon and a link back.
 export const ArtistPhoto = ({
   name,
   avatar,
@@ -90,7 +81,6 @@ export const ArtistPhoto = ({
           loading='lazy'
           className='h-full w-full rounded-[4px] bg-black/5 object-cover'
         />
-        {/* Spotify's icon, centred on the photo's bottom-right corner. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src='/images/spotify/icon-green.svg'
@@ -168,7 +158,6 @@ const PeopleGrid = ({
   );
 };
 
-/** Listeners also play: from ListenBrainz listening data. */
 export const SimilarArtists = ({ artistMbid }: { artistMbid: string }) => {
   const similar = api.explore.similar.useQuery(
     { mbid: artistMbid },
@@ -179,7 +168,6 @@ export const SimilarArtists = ({ artistMbid }: { artistMbid: string }) => {
   return <PeopleGrid title='Listeners also play' people={artists} />;
 };
 
-/** Records that share the most players with this one. */
 export const DigNext = ({ mbid }: { mbid: string }) => {
   const next = api.explore.digNext.useQuery(
     { mbid },
@@ -224,7 +212,6 @@ export const DigNext = ({ mbid }: { mbid: string }) => {
   );
 };
 
-/** People who share the most records with this person. */
 export const WorkedWith = ({ mbid }: { mbid: string }) => {
   const people = api.explore.workedWith.useQuery(
     { mbid },

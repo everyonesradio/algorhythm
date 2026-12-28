@@ -31,7 +31,6 @@ const GROUPS = [
 ] as const;
 type GroupLabel = (typeof GROUPS)[number];
 
-// MusicBrainz relationship type → where it goes and how it reads.
 const ROLE: Record<string, { group: GroupLabel; role: string }> = {
   producer: { group: "Produced by", role: "Producer" },
   composer: { group: "Written by", role: "Composer" },
@@ -168,7 +167,6 @@ export const creditsFromRelease = (release: MbCreditRelease): RecordCredits => {
 const creditCount = (c: RecordCredits) =>
   c.groups.reduce((n, g) => n + g.people.length, 0);
 
-// Prefer the release with the most tracks listed; vinyl first, then oldest.
 export const creditCandidates = (releases: MbTrackRelease[], max = 2) =>
   [...releases]
     .filter((r) => r.media?.some((m) => m.tracks?.length))
@@ -182,8 +180,6 @@ export const creditCandidates = (releases: MbTrackRelease[], max = 2) =>
     })
     .slice(0, max)
     .map((r) => r.id);
-
-// ── A person's other records ─────────────────────────────────────────────────
 
 export type PersonRecord = {
   kind: "release-group" | "release";
@@ -199,7 +195,6 @@ export type Person = {
   detail: string | null;
   credited: PersonRecord[];
   own: PersonRecord[];
-  /** Their Spotify artist, from MusicBrainz: the exact avatar match. */
   spotifyId?: string | null;
 };
 

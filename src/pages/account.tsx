@@ -1,13 +1,10 @@
-// ** React/Next.js Imports
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import React, { useEffect, useRef, useState } from "react";
 
-// ** Third-Party Imports
 import { Loader2 } from "lucide-react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { getDeviceKey } from "@/hooks/use-device-key";
 import { authClient } from "@/lib/auth/client";
 import { api } from "@/utils/trpc";
@@ -79,7 +76,6 @@ const AccountPage = () => {
   const claimed = useRef(false);
   const [signingOut, setSigningOut] = useState(false);
 
-  // Each visit, move any anonymous finds from this phone into the crate.
   const signedIn = !!me.data?.user;
   useEffect(() => {
     if (!signedIn || claimed.current) return;

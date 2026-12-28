@@ -1,11 +1,9 @@
-// ** Third-Party Imports
 import { initTRPC, TRPCError } from "@trpc/server";
 import type { CreateNextContextOptions } from "@trpc/server/adapters/next";
 import { fromNodeHeaders } from "better-auth/node";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
-// ** Custom Components, Hooks, Utils, etc.
 import prisma from "@lib/prisma";
 
 import type { Session } from "@/server/auth";
@@ -62,7 +60,6 @@ const timingMiddleware = t.middleware(async ({ next, path }) => {
 
 export const publicProcedure = t.procedure.use(timingMiddleware);
 
-/** Signed-in only; `ctx.user` is the account. */
 export const protectedProcedure = publicProcedure.use(({ ctx, next }) => {
   const user = ctx.session?.user;
   if (!user) {

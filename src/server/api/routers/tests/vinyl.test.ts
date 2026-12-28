@@ -3,12 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { l2Normalize } from "@/lib/embeddings/vector";
 import { findSpotifyAlbum } from "@/server/services/catalog/spotify";
 
-/**
- * Exercises identify -> confirm / pick against an in-memory stand-in for the
- * Prisma calls the router makes, using the brute-force ("local") search mode.
- * The background catalog ingest and MusicBrainz are mocked: we assert that
- * ingest is *requested*, not that it runs.
- */
+// In-memory Prisma w/ brute-force search; ingest and MusicBrainz are mocked.
 process.env.VECTOR_SEARCH_MODE = "local";
 
 vi.mock("@/server/services/catalog/background", () => ({

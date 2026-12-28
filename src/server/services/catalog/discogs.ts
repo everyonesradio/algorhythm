@@ -13,9 +13,7 @@ const userAgent = () =>
 
 export const discogsEnabled = () => Boolean(process.env.DISCOGS_TOKEN);
 
-// Discogs allows 60 req/min authenticated; 429s back off. Same queue as
-// MusicBrainz: one request at a time (no bursts when calls overlap), and a
-// person waiting on a page goes ahead of background jobs.
+// 60 req/min authenticated. One at a time; page loads go before background jobs.
 const lanes = createLanes(1050);
 
 const dgGet = async <T>(path: string, params: Record<string, string> = {}) => {

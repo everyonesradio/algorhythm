@@ -1,8 +1,7 @@
 import { type HTMLElement, parse } from "node-html-parser";
 
-// Sourced, never generated. Wikipedia text is CC BY-SA and shown attributed,
-// capped, as plain text. Publications are headline + link only: we never copy
-// their writing. Song Exploder is a link out.
+// Wikipedia text is CC BY-SA: shown attributed and capped. Publications are
+// headline + link only: never copy their writing.
 
 export type StoryBlock =
   | { kind: "p"; text: string }
@@ -32,7 +31,6 @@ export type ExploreStory = {
   songExploder: SongExploderEpisode | null;
 };
 
-// How it was made, not how it charted.
 const STORY_HEADING =
   /background|recording|production|conception|composition|writing|development|music|lyrics|theme|concept|artwork|cover|packaging|title|inspiration|sound|style/i;
 const NOT_STORY =
@@ -62,7 +60,6 @@ const clip = (s: string, max: number) => {
 };
 
 const textOf = (el: HTMLElement) => {
-  // Footnote markers, hidden bits and inline styles aren't prose.
   for (const junk of el.querySelectorAll(
     "sup, style, script, .mw-ref, .reference, .noprint, .mw-empty-elt, .error, link"
   ))
@@ -127,7 +124,6 @@ export const storyFromWikipediaHtml = (
         MAX_CHARS - chars,
         MAX_SECTION_CHARS - sectionChars
       );
-      // Too little room left: stop rather than show a stub.
       if (room < Math.min(MIN_BLOCK_CHARS, b.text.length)) break;
       const text = clip(b.text, room);
       kept.push({ ...b, text });
@@ -144,7 +140,6 @@ export const storyFromWikipediaHtml = (
     add(heading, blocksOf(el));
   }
 
-  // No making-of sections: fall back to the article's opening.
   if (!sections.length) {
     const lead = root.querySelector('section[data-mw-section-id="0"]');
     if (lead)
@@ -241,13 +236,10 @@ const isReadable = (url: string) => {
   );
 };
 
-/** The publications an article cites, first-cited first, one per outlet. */
 export const readingFromWikipediaHtml = (html: string): Reading[] => {
   const root = parse(html);
   const out: Reading[] = [];
   const seen = new Set<string>();
-  // Citations first, then the article's own "External links" and
-  // "Further reading" lists.
   const items = [
     ...root.querySelectorAll("ol.references > li"),
     ...topSections(root)
@@ -317,7 +309,6 @@ type WpPost = {
   excerpt?: { rendered?: string };
 };
 
-/** The artist's Song Exploder episode, matched on the exact artist name. */
 export const songExploderFor = (
   posts: WpPost[],
   artist: string,

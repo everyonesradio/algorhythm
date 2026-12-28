@@ -1,8 +1,6 @@
-// ** Third-Party Imports
 import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { env } from "@/env";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import {

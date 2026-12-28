@@ -1,11 +1,9 @@
-// ** React/Next.js Imports
 import type { GetServerSideProps } from "next";
 import dynamic from "next/dynamic";
 import Head from "next/head";
 import Link from "next/link";
 import React, { useState } from "react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import prisma from "@lib/prisma";
 
 import AlbumDetails from "@/components/album-details";
@@ -15,7 +13,6 @@ import { albumSelect } from "@/server/api/album-select";
 import type { VinylAlbum } from "@/types/api";
 import { albumIdFromSlug, albumPath } from "@/utils/album-path";
 
-// ** Icon Imports
 import {
   IoArrowBack,
   IoArrowForward,
@@ -182,7 +179,6 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
     where: { id },
     select: { ...albumSelect, libraryCount: true },
   });
-  // Only records people have actually added have a public page.
   if (!album?.libraryCount) return { notFound: true };
 
   const path = albumPath(album);

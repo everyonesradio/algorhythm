@@ -1,5 +1,4 @@
-// Similar artists from ListenBrainz listening data: who people play together.
-// Free, keyed on MusicBrainz ids, and nobody pays to appear.
+// ListenBrainz listening data, keyed on MusicBrainz ids.
 
 export type SimilarArtist = { mbid: string; name: string };
 

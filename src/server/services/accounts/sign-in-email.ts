@@ -1,11 +1,9 @@
-// ** Custom Components, Hooks, Utils, etc.
 import { env } from "@/env";
 
 export const CODE_TTL_MINUTES = 10;
 
 const isCode = (s: string) => /^\d{4,10}$/.test(s);
 
-/** A transactional email: no unsubscribe group, no tracking. */
 export const signInCodeMessage = (to: string, code: string) => {
   // The code is ours (digits only), but never put anything else in HTML.
   if (!isCode(code)) throw new Error("Sign-in codes are digits only.");

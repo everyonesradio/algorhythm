@@ -69,7 +69,6 @@ const { values } = parseArgs({
   options: {
     file: { type: "string" },
     artist: { type: "string", multiple: true },
-    // Seed an artist's albums whether or not they were pressed on vinyl.
     "all-formats": { type: "boolean", default: false },
     "artist-mbid": { type: "string", multiple: true },
     tag: { type: "string", multiple: true },
@@ -94,7 +93,6 @@ const prisma = new PrismaClient();
 
 const log = (...args: unknown[]) => console.log("[seed]", ...args);
 
-/** Collect release groups from every requested source, de-duplicated. */
 /** Vinyl status of each release group checked (artist seeding). */
 const vinylOf = new Map<string, VinylStatus>();
 /** File entries MusicBrainz didn't find; tried on Discogs instead. */
@@ -121,9 +119,7 @@ const collectReleaseGroups = async (): Promise<MbReleaseGroup[]> => {
       add(rg);
     }
   }
-  // By MusicBrainz artist id, the same discography the scan-triggered
-  // ingest uses (albums + EPs, no live/compilation/remix). A name search
-  // pulled in other artists ("Sza/Za") and fan uploads.
+  // By artist id: a name search pulled in other artists ("Sza/Za") and fan uploads.
   const artists: { mbid: string; name: string }[] = [];
   for (const name of values.artist ?? []) {
     const artist = pickArtist(name, await searchArtists(name, 10));
@@ -147,8 +143,6 @@ const collectReleaseGroups = async (): Promise<MbReleaseGroup[]> => {
       discography.slice(0, limit).forEach(add);
       continue;
     }
-    // Vinyl first, like the scan-triggered ingest: only albums that were
-    // pressed get vectors.
     const mbVinyl = vinylReleasesByGroup(
       await officialReleasesWithMedia({ artist: artist.mbid })
     );
@@ -237,7 +231,6 @@ const main = async () => {
     }
   }
 
-  // Albums MusicBrainz doesn't have: build them from Discogs.
   if (mbMisses.length && discogsEnabled()) {
     log(`${mbMisses.length} albums missing from MusicBrainz, trying Discogs`);
     for (const { artist, album } of mbMisses) {

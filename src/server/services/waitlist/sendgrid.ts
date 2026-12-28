@@ -1,13 +1,6 @@
 import { env } from "@/env";
 
-/**
- * The waitlist welcome email, sent with a SendGrid dynamic template (the
- * HTML lives in `emails/waitlist-welcome.html`). Needs SENDGRID_API_KEY (a
- * Mail Send-only key), SENDGRID_FROM_EMAIL (a verified sender on the
- * authenticated domain) and SENDGRID_WAITLIST_TEMPLATE_ID. With
- * SENDGRID_UNSUBSCRIBE_GROUP_ID set, the email carries that group's
- * unsubscribe link and SendGrid suppresses the address from later sends.
- */
+// A SendGrid dynamic template; its HTML lives in emails/waitlist-welcome.html.
 export const sendgridConfigured = () =>
   !!(
     env.SENDGRID_API_KEY &&

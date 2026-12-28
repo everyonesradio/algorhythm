@@ -1,9 +1,7 @@
-// ** Third-Party Imports
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { emailOTP } from "better-auth/plugins/email-otp";
 
-// ** Custom Components, Hooks, Utils, etc.
 import prisma from "@lib/prisma";
 
 import { env } from "@/env";
@@ -12,10 +10,7 @@ import {
   sendSignInCode,
 } from "@/server/services/accounts/sign-in-email";
 
-/**
- * Accounts for personal crates (docs/adr/0001-accounts-better-auth.md):
- * 6-digit email code sign-in only, sessions in MongoDB next to the library.
- */
+// See docs/adr/0001-accounts-better-auth.md.
 const createAuth = (secret: string) =>
   betterAuth({
     appName: "algoRhythm",
@@ -35,7 +30,6 @@ const createAuth = (secret: string) =>
       emailOTP({
         otpLength: 6,
         expiresIn: CODE_TTL_MINUTES * 60,
-        // Three wrong tries burn the code; a new one needs a new email.
         allowedAttempts: 3,
         storeOTP: "hashed",
         // Sign-up and sign-in are the same step, so every address gets a code

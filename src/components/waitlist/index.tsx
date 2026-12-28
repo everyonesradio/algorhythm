@@ -1,13 +1,10 @@
-// ** React/Next.js Imports
 import Link from "next/link";
 import type React from "react";
 import { useState } from "react";
 
-// ** Third-Party Imports
 import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { markWaitlistJoined } from "@/hooks/use-waitlist-joined";
 import { api } from "@/utils/trpc";
 

@@ -1,10 +1,7 @@
-// ** React/Next.js Imports
 import type { NextApiRequest, NextApiResponse } from "next";
 
-// ** Third-Party Imports
 import { toNodeHandler } from "better-auth/node";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { getAuth } from "@/server/auth";
 
 // Better Auth reads the raw body itself.

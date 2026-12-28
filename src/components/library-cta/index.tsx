@@ -1,17 +1,13 @@
-// ** React/Next.js Imports
 import Link from "next/link";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 
-// ** Third-Party Imports
 import { Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { useDeviceKey } from "@/hooks/use-device-key";
 import { api } from "@/utils/trpc";
 
-// ** Icon Imports
 import { IoAdd, IoCheckmark } from "react-icons/io5";
 
 interface Props {

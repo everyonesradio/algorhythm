@@ -1,13 +1,10 @@
-// ** React/Next.js Imports
 import Head from "next/head";
 import Link from "next/link";
 import type React from "react";
 import { useEffect, useState } from "react";
 
-// ** Third-Party Imports
 import { Loader2 } from "lucide-react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { authClient } from "@/lib/auth/client";
 import { api } from "@/utils/trpc";
 
@@ -76,9 +73,7 @@ const SignInPage = () => {
       setState({ step: "code", email: address, error: codeError(error.code) });
       return;
     }
-    // A full load, like the old email link: client caches still say "signed
-    // out" and would bounce /account straight back here. The account page
-    // then moves this phone's finds into the crate.
+    // Full load: client caches still say "signed out" and would bounce /account back.
     window.location.assign("/account");
   };
 
@@ -152,7 +147,6 @@ const SignInPage = () => {
                     .replace(/\D/g, "")
                     .slice(0, CODE_LENGTH);
                   setCode(digits);
-                  // Paste or autofill fills all six: go straight in.
                   if (digits.length === CODE_LENGTH)
                     void verify(state.email, digits);
                 }}

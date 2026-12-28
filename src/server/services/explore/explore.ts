@@ -109,7 +109,6 @@ export type ExploreRecord = {
   coverUrl: string;
   credits: RecordCredits;
   tracks: string[];
-  /** From the same MusicBrainz call: the story needs no second fetch. */
   links?: { wikidata: string | null; reviews: string[] };
 };
 
@@ -193,9 +192,6 @@ export const getExplorePerson = (
     };
   });
 
-// ---- Discovery: the credit map -------------------------------------------
-
-/** Everyone credited on a record, one row per person, merged across roles. */
 export const creditLinksFor = (
   rgMbid: string,
   album: Pick<CatalogAlbum, "title" | "artist" | "artistMbid" | "releaseYear">,
@@ -243,11 +239,7 @@ export type DigNext = {
 
 const LINK_SCAN = 3000;
 
-/**
- * Records that share the most people with this one, from everything the app
- * has explored so far. The record's own artist is left out of the overlap, so
- * this follows the players, not just the band's other albums.
- */
+// Leaves out the record's own artist, so this follows the players.
 export const digNext = async (
   prisma: PrismaClient,
   rgMbid: string,
@@ -297,7 +289,6 @@ export const digNext = async (
 
 export type Collaborator = { mbid: string; name: string; records: number };
 
-/** People who share the most records with this person, from the credit map. */
 export const workedWith = async (
   prisma: PrismaClient,
   personMbid: string,
@@ -331,8 +322,6 @@ export const workedWith = async (
     .sort((a, b) => b.records - a.records || a.name.localeCompare(b.name))
     .slice(0, limit);
 };
-
-// ---- Similar artists --------------------------------------------------------
 
 export type SimilarDeps = {
   similar: (
@@ -430,7 +419,6 @@ export const getExploreStory = (
     };
   });
 
-// Library pages exist only for records people added; link there when one does.
 export const libraryPathsFor = async (
   prisma: PrismaClient,
   rgMbids: string[]
@@ -454,10 +442,7 @@ export const libraryPathsFor = async (
   ) as Record<string, { path: string; count: number }>;
 };
 
-/**
- * The Wikidata and review links Explore already fetched with the record, so
- * album details don't ask MusicBrainz for the same release group again.
- */
+// Saves album details a second MusicBrainz call.
 export const cachedRecordLinks = async (
   prisma: PrismaClient,
   rgMbid: string

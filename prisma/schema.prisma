@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,28 +7,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Early-access signups. consentVersion + source record what the person
-// agreed to and where; welcomeSentAt makes the welcome email one per address.
+// consentVersion + source record what the person agreed to, and where.
 model Waitlist {
   id             String    @id @default(auto()) @map("_id") @db.ObjectId
   email          String    @unique
-  // When they signed up.
   timestamp      DateTime?
   consentVersion String?
   source         String?
   welcomeSentAt  DateTime?
 }
 
-// ---------------------------------------------------------------------------
-// Vinyl recognition (image retrieval)
-//
-// Album           one row per release group (the "record"), carries metadata
-// CoverEmbedding  N vectors per album: catalog art, Spotify art, augmented
-//                 copies and confirmed real-world scans. Searched with Atlas
-//                 Vector Search (index: cover_vector_index, see
-//                 scripts/create-vector-index.ts)
-// ScanEvent       every identify call; confirmed scans feed new embeddings
-// ---------------------------------------------------------------------------
+// One row per release group. Its vectors are in CoverEmbedding, searched with
+// Atlas Vector Search (scripts/create-vector-index.ts).
 
 model Album {
   id               String           @id @default(auto()) @map("_id") @db.ObjectId
@@ -57,11 +41,9 @@ model Album {
   discogsMasterId  Int?
   discogsReleaseId Int?
   discogsArtistId  Int?
-  // Last time we looked this album up on Discogs (found or not); pressings
-  // are fetched at most once per 30 days per album.
+  // Last Discogs lookup, found or not; at most one per 30 days.
   discogsCheckedAt DateTime?
-  // Pressed on vinyl? "yes" | "no" | "unknown" (see catalog/vinyl-status.ts).
-  // Only "yes" albums get vectors from catalog ingest.
+  // "yes" | "no" | "unknown". Only "yes" albums get vectors from catalog ingest.
   vinylStatus      String?
   vinylReleases    Int? // official vinyl releases found
   vinylSource      String? // "musicbrainz" | "discogs"
@@ -81,7 +63,6 @@ model Album {
   @@index([vinylStatus])
   @@index([libraryLastAt])
   @@index([libraryCount])
-  // The library's "most found" sort: count, then most recent.
   @@index([libraryCount, libraryLastAt])
 }
 
@@ -94,8 +75,7 @@ model CoverEmbedding {
   // catalog | spotify | augment | closeup | variant | user_scan
   source           String
   imageUrl         String?
-  // For "variant" vectors: the Discogs pressing this cover photo came from,
-  // so a match can say which pressing the user is holding.
+  // The Discogs pressing a "variant" photo came from.
   discogsReleaseId Int?
   createdAt        DateTime @default(now())
 
@@ -119,10 +99,7 @@ model ScanEvent {
   @@index([createdAt])
 }
 
-// Background catalog ingest. One row per artist: a scan that matches or
-// picks an album requests that artist's whole discography be vectorised.
-// (kind, key) is unique, so repeat scans of the same artist are a no-op
-// until the job is due for a refresh.
+// One job per artist; (kind, key) makes repeat scans a no-op until a refresh is due.
 model IngestJob {
   id         String    @id @default(auto()) @map("_id") @db.ObjectId
   kind       String // "artist"
@@ -146,10 +123,7 @@ model IngestJob {
   @@index([status, updatedAt])
 }
 
-// Resolved streaming links, keyed by every platform URL of the album
-// (Spotify, Apple Music, Deezer, Tidal...). Pasting any of them is one
-// indexed read instead of MusicBrainz + platform API calls
-// (services/links/). Refreshed in the background after 30 days.
+// Resolved streaming links, keyed by every platform URL of the album.
 model LinkIndex {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   url       String   @unique // canonical album URL on one platform
@@ -163,16 +137,13 @@ model LinkIndex {
   @@index([mbid])
 }
 
-// The public library: records people have scanned, added automatically once
-// a scan identifies the album; one entry per phone per record
-// (docs/PUBLIC_LIBRARY.md). Separate from the recognition index above.
+// The public library: one entry per phone per record (docs/PUBLIC_LIBRARY.md).
 model LibraryEntry {
   id            String   @id @default(auto()) @map("_id") @db.ObjectId
   albumId       String   @db.ObjectId
   album         Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
-  scanId        String   @unique @db.ObjectId // one find per scan
-  deviceKeyHash String // lets the same device remove it
-  // Set when added signed in, or claimed at first sign-in on this device.
+  scanId        String   @unique @db.ObjectId
+  deviceKeyHash String 
   userId        String?  @db.ObjectId
   user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt     DateTime @default(now())
@@ -184,9 +155,7 @@ model LibraryEntry {
   @@index([userId, createdAt])
 }
 
-// Accounts (Better Auth, docs/adr/0001-accounts-better-auth.md). User,
-// Session, Account and Verification are the shapes Better Auth expects;
-// sign-in is by email link only.
+// Shapes Better Auth expects (docs/adr/0001-accounts-better-auth.md).
 model User {
   id            String         @id @default(auto()) @map("_id") @db.ObjectId
   name          String
@@ -275,8 +244,7 @@ model Follow {
   @@index([crateId, createdAt])
 }
 
-// Explore pages cover any record or person on MusicBrainz, not only ones in
-// the catalog, so their sourced data is cached here by key ("record:<mbid>").
+// Cached MusicBrainz data for Explore pages, by key ("record:<mbid>").
 model ExploreCache {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   key       String   @unique
@@ -284,9 +252,7 @@ model ExploreCache {
   fetchedAt DateTime
 }
 
-// Who worked on what, from Explore credits: the map behind "dig next" and
-// "often worked with". Grows as people explore and as learned records are
-// pre-built. One row per person per record.
+// Who worked on what, from Explore credits. One row per person per record.
 model CreditLink {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId
   personMbid String
