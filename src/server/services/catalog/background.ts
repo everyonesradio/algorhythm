@@ -7,9 +7,16 @@ import {
   artistWithCredits,
   type MbReleaseGroup,
 } from "@/server/services/catalog/musicbrainz";
+import {
+  type AvatarPerson,
+  getAvatars,
+} from "@/server/services/explore/avatars";
 import { personFromArtist } from "@/server/services/explore/credits";
-import { exploreDeps } from "@/server/services/explore/deps";
-import { getExploreRecord } from "@/server/services/explore/explore";
+import { avatarDeps, exploreDeps } from "@/server/services/explore/deps";
+import {
+  getExploreRecord,
+  workedWith,
+} from "@/server/services/explore/explore";
 import { albumLinkDeps, indexAlbumLinks } from "@/server/services/links/server";
 import { getAlbumLinks } from "@/server/services/vinyl/links";
 import { logger } from "@/utils/logger";
@@ -33,6 +40,17 @@ import { vinylFields, vinylReleasesByGroup } from "./vinyl-status";
 
 // Pre-build Explore for the first few learned records: a job can learn 40.
 export const WARM_EXPLORE_LIMIT = 8;
+// Exact avatar lookups are one MusicBrainz call each: keep a request's share small.
+export const AVATAR_FILL_LIMIT = 10;
+
+/** Find exact avatars (via MusicBrainz links) after the response. */
+export const fillAvatars = (prisma: PrismaClient, people: AvatarPerson[]) => {
+  if (!people.length) return;
+  const task = runInBackground(() =>
+    getAvatars(prisma, people.slice(0, AVATAR_FILL_LIMIT), "lookup", avatarDeps)
+  ).catch((err) => logger.error(`[avatars] ${(err as Error).message}`));
+  waitUntil(task);
+};
 
 export const serverRunnerDeps = (prisma: PrismaClient): RunnerDeps => ({
   credited: async (mbid) => {
@@ -55,6 +73,11 @@ export const serverRunnerDeps = (prisma: PrismaClient): RunnerDeps => ({
       select: { sourceKey: true },
     });
     return new Set(rows.map((r) => r.sourceKey.replace(/^mb:/, "")));
+  },
+  // The artist and the people they play with get their photos while we're here.
+  warmAvatars: async (artist) => {
+    const people = await workedWith(prisma, artist.mbid, AVATAR_FILL_LIMIT - 1);
+    await getAvatars(prisma, [artist, ...people], "lookup", avatarDeps);
   },
   warmExplore: async (ids) => {
     for (const id of ids.slice(0, WARM_EXPLORE_LIMIT)) {

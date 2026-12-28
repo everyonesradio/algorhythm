@@ -191,6 +191,8 @@ export type RunnerDeps = {
   known?: (releaseGroupMbids: string[]) => Promise<Set<string>>;
   /** After learning, build these records' Explore pages ahead of time. */
   warmExplore?: (releaseGroupMbids: string[]) => Promise<void>;
+  /** And fill avatars for the artist and their collaborators. */
+  warmAvatars?: (artist: { mbid: string; name: string }) => Promise<unknown>;
   discogsVinyl: (artist: string, title: string) => Promise<number | null>;
   prefetchLinks?: (releaseGroupMbid: string) => Promise<void>;
   saveVinyl: (releaseGroupMbid: string, vinyl: VinylStatus) => Promise<void>;
@@ -301,6 +303,9 @@ export const runArtistJob = async (
     stats.notVinylIds = stats.notVinylIds.slice(-500);
     const learned = toIngest.map((rg) => rg.id);
     await deps.warmExplore?.(learned).catch(() => undefined);
+    await deps
+      .warmAvatars?.({ mbid: job.key, name: job.label })
+      .catch(() => undefined);
     await prisma.ingestJob.update({
       where: { id: jobId },
       data: {

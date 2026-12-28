@@ -5,6 +5,8 @@ import React, { useState } from "react";
 
 // ** Custom Components, Hooks, Utils, etc.
 import {
+  ArtistPhoto,
+  PhotosFromSpotify,
   SimilarArtists,
   useExplorePrefetch,
   WorkedWith,
@@ -122,16 +124,26 @@ const ExploreArtistPage = ({ mbid }: Props) => {
         />
       ) : (
         <>
-          <header className='flex flex-col gap-1'>
-            <span className='text-[11px] font-semibold uppercase tracking-[0.16em] text-black/50'>
-              Explore
-            </span>
-            <h1 className='font-eightbitdragon text-3xl leading-tight sm:text-4xl'>
-              {data.name}
-            </h1>
-            {data.detail && (
-              <p className='text-sm text-black/55'>{data.detail}</p>
+          <header className='flex items-center gap-4'>
+            {data.avatar && (
+              <ArtistPhoto name={data.name} avatar={data.avatar} size={96} />
             )}
+            <div className='flex min-w-0 flex-col gap-1'>
+              <span className='text-[11px] font-semibold uppercase tracking-[0.16em] text-black/50'>
+                Explore
+              </span>
+              <h1 className='font-eightbitdragon text-3xl leading-tight sm:text-4xl'>
+                {data.name}
+              </h1>
+              {data.detail && (
+                <p className='text-sm text-black/55'>{data.detail}</p>
+              )}
+              {data.avatar && (
+                <span className='pt-1'>
+                  <PhotosFromSpotify />
+                </span>
+              )}
+            </div>
           </header>
           <WorkedWith mbid={mbid} />
           <RecordGrid

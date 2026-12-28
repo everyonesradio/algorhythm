@@ -1,13 +1,22 @@
+import type { PrismaClient } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
-import { learnArtistCatalog } from "@/server/services/catalog/background";
+import {
+  fillAvatars,
+  learnArtistCatalog,
+} from "@/server/services/catalog/background";
 import {
   type ExploreTrigger,
   learnFromExplore,
 } from "@/server/services/catalog/queue";
 import {
+  type AvatarResult,
+  getAvatars,
+} from "@/server/services/explore/avatars";
+import {
+  avatarDeps,
   exploreDeps as deps,
   similarDeps,
   storyDeps,
@@ -29,6 +38,21 @@ const pageInput = z.object({ mbid, prefetch: z.boolean().optional() });
 
 // How many similar artists one visit may queue (they share the hourly cap).
 const SIMILAR_TO_LEARN = 3;
+// Spotify down: initials, and nothing breaks.
+const NO_AVATARS: AvatarResult = { avatars: {}, unresolved: [] };
+
+// How many the page shows: only those need photos.
+const SIMILAR_SHOWN = 6;
+
+/** The person's own photo: only from their exact Spotify link. */
+const headerAvatar = async (
+  prisma: PrismaClient,
+  person: { mbid: string; name: string; spotifyId?: string | null }
+) => {
+  if (!person.spotifyId) return null;
+  const { avatars } = await getAvatars(prisma, [person], "cached", avatarDeps);
+  return avatars[person.mbid] ?? null;
+};
 
 // Every Explore visit teaches the app something; it never fails the page.
 const learn = (
@@ -105,7 +129,11 @@ export const exploreRouter = createTRPCRouter({
             "explore_person"
           ),
     ]);
-    return { ...person, library };
+    return {
+      ...person,
+      library,
+      avatar: await headerAvatar(ctx.prisma, person).catch(() => null),
+    };
   }),
 
   // From the credit map the app has built so far: no external calls.
@@ -113,11 +141,20 @@ export const exploreRouter = createTRPCRouter({
     .input(z.object({ mbid }))
     .query(({ ctx, input }) => digNext(ctx.prisma, input.mbid.toLowerCase())),
 
+  // Photos we already know, now; the rest are looked up exactly afterwards.
   workedWith: publicProcedure
     .input(z.object({ mbid }))
-    .query(({ ctx, input }) =>
-      workedWith(ctx.prisma, input.mbid.toLowerCase())
-    ),
+    .query(async ({ ctx, input }) => {
+      const people = await workedWith(ctx.prisma, input.mbid.toLowerCase());
+      const { avatars, unresolved } = await getAvatars(
+        ctx.prisma,
+        people,
+        "cached",
+        avatarDeps
+      ).catch(() => NO_AVATARS);
+      fillAvatars(ctx.prisma, unresolved);
+      return people.map((p) => ({ ...p, avatar: avatars[p.mbid] ?? null }));
+    }),
 
   // Listeners also play; the top few get learned too.
   similar: publicProcedure
@@ -131,6 +168,16 @@ export const exploreRouter = createTRPCRouter({
       for (const a of artists.slice(0, SIMILAR_TO_LEARN)) {
         await learn(ctx.prisma, a, "explore_similar");
       }
-      return artists;
+      // Well-known artists: a unique exact-name match on Spotify is safe.
+      // Anyone ambiguous gets the exact MusicBrainz link in the background.
+      const shown = artists.slice(0, SIMILAR_SHOWN);
+      const { avatars, unresolved } = await getAvatars(
+        ctx.prisma,
+        shown,
+        "name",
+        avatarDeps
+      ).catch(() => NO_AVATARS);
+      fillAvatars(ctx.prisma, unresolved);
+      return shown.map((a) => ({ ...a, avatar: avatars[a.mbid] ?? null }));
     }),
 });

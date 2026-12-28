@@ -199,6 +199,8 @@ export type Person = {
   detail: string | null;
   credited: PersonRecord[];
   own: PersonRecord[];
+  /** Their Spotify artist, from MusicBrainz: the exact avatar match. */
+  spotifyId?: string | null;
 };
 
 const yearOf = (date?: string) => {

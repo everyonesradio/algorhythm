@@ -12,6 +12,7 @@ import {
   linksOf,
   toCatalogAlbum,
 } from "@/server/services/catalog/musicbrainz";
+import { spotifyIdOf } from "@/server/services/explore/avatars";
 import {
   creditCandidates,
   creditCount,
@@ -40,7 +41,8 @@ import {
 import { albumPath } from "@/utils/album-path";
 
 // 2: records carry track titles. 3: building a record saves its credit links.
-const CACHE_VERSION = 3;
+// 4: people carry their Spotify ID.
+const CACHE_VERSION = 4;
 
 export type ExploreDeps = {
   releaseGroup: (mbid: string) => Promise<MbReleaseGroup>;
@@ -72,13 +74,20 @@ const cached = async <T>(
   prisma: PrismaClient,
   key: string,
   now: number,
-  load: () => Promise<{ value: T; partial: boolean; empty: boolean }>
+  load: () => Promise<{
+    value: T;
+    partial: boolean;
+    empty: boolean;
+    /** Nothing worth keeping (the source failed): don't cache it. */
+    skip?: boolean;
+  }>
 ): Promise<T> => {
   const row = await prisma.exploreCache.findUnique({ where: { key } });
   const hit = (row?.data ?? null) as Cached<T> | null;
   if (fresh(hit, now)) return hit!.value;
 
-  const { value, partial, empty } = await load();
+  const { value, partial, empty, skip } = await load();
+  if (skip) return value;
   const data: Cached<T> = {
     version: CACHE_VERSION,
     fetchedAt: new Date(now).toISOString(),
@@ -173,7 +182,10 @@ export const getExplorePerson = (
       partial = true;
       return [];
     });
-    const person = personFromArtist(artist, discography);
+    const person = {
+      ...personFromArtist(artist, discography),
+      spotifyId: spotifyIdOf(artist.relations),
+    };
     return {
       value: person,
       partial,
@@ -336,7 +348,12 @@ export const getSimilarArtists = (
 ) =>
   cached<SimilarArtist[]>(prisma, `similar:${artistMbid}`, now, async () => {
     const { artists, transient } = await deps.similar(artistMbid);
-    return { value: artists, partial: transient, empty: !artists.length };
+    return {
+      value: artists,
+      partial: transient,
+      empty: !artists.length,
+      skip: transient && !artists.length,
+    };
   });
 
 export type StoryDeps = {

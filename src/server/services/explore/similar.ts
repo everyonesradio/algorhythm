@@ -44,7 +44,8 @@ export const listenBrainzSimilar = async (
       `https://labs.api.listenbrainz.org/similar-artists/json?artist_mbids=${artistMbid}&algorithm=${ALGORITHM}`,
       {
         headers: { "User-Agent": UA, Accept: "application/json" },
-        signal: AbortSignal.timeout(8000),
+        // Labs API: often slow, and it loads in its own section.
+        signal: AbortSignal.timeout(15_000),
       }
     );
     if (!res.ok) {

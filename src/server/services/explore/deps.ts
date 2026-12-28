@@ -1,4 +1,5 @@
 import {
+  artistUrlRelations,
   artistWithCredits,
   discographyForArtist,
   lookupReleaseGroup,
@@ -6,6 +7,14 @@ import {
   releaseWithCredits,
   releasesWithTracks,
 } from "@/server/services/catalog/musicbrainz";
+import {
+  searchSpotifyArtists,
+  spotifyArtists,
+} from "@/server/services/catalog/spotify";
+import {
+  type AvatarDeps,
+  spotifyIdOf,
+} from "@/server/services/explore/avatars";
 import type {
   ExploreDeps,
   SimilarDeps,
@@ -36,3 +45,9 @@ export const storyDeps: ExploreDeps & StoryDeps = {
 };
 
 export const similarDeps: SimilarDeps = { similar: listenBrainzSimilar };
+
+export const avatarDeps: AvatarDeps = {
+  byIds: spotifyArtists,
+  search: searchSpotifyArtists,
+  spotifyIdFor: async (mbid) => spotifyIdOf(await artistUrlRelations(mbid)),
+};
