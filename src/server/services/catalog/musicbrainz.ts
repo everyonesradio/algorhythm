@@ -62,6 +62,7 @@ export type MbReleaseGroup = {
   tags?: MbTag[];
   genres?: MbTag[];
   score?: number;
+  relations?: { type: string; url?: { resource: string } }[];
 };
 
 export type CatalogAlbum = {
@@ -200,9 +201,10 @@ export const releaseGroupsForTag = (tag: string, limit: number) =>
   );
 
 // Search results lack genres; the full lookup has them.
+// url-rels rides along so callers don't fetch the same group again for links.
 export const lookupReleaseGroup = (mbid: string) =>
   mbGet<MbReleaseGroup>(`release-group/${mbid}`, {
-    inc: "artist-credits+genres+tags",
+    inc: "artist-credits+genres+tags+url-rels",
   });
 
 export const coverArtUrl = (mbid: string, size: 250 | 500 | 1200 = 500) =>
@@ -449,17 +451,23 @@ const wikidataOf = (
     ?.find((r) => r.type === "wikidata")
     ?.url?.resource.match(/(Q\d+)$/)?.[1] ?? null;
 
-export const releaseGroupLinks = async (releaseGroupMbid: string) => {
-  const res = await mbGet<{
-    relations?: { type: string; url?: { resource: string } }[];
-  }>(`release-group/${releaseGroupMbid}`, { inc: "url-rels" });
-  return {
-    wikidata: wikidataOf(res.relations),
-    reviews: (res.relations ?? [])
-      .filter((r) => r.type === "review" && r.url)
-      .map((r) => r.url!.resource),
-  };
-};
+export const linksOf = (
+  relations?: { type: string; url?: { resource: string } }[]
+) => ({
+  wikidata: wikidataOf(relations),
+  reviews: (relations ?? []).flatMap((r) =>
+    r.type === "review" && r.url ? [r.url.resource] : []
+  ),
+});
+
+export const releaseGroupLinks = async (releaseGroupMbid: string) =>
+  linksOf(
+    (
+      await mbGet<{
+        relations?: { type: string; url?: { resource: string } }[];
+      }>(`release-group/${releaseGroupMbid}`, { inc: "url-rels" })
+    ).relations
+  );
 
 export const artistWikidata = async (artistMbid: string) =>
   wikidataOf(

@@ -3,6 +3,7 @@ import Link from "next/link";
 import React from "react";
 
 // ** Custom Components, Hooks, Utils, etc.
+import { useExplorePrefetch } from "@/components/explore-discovery";
 import type { RecordCredits } from "@/server/services/explore/credits";
 
 type Props = {
@@ -19,6 +20,7 @@ const roleLine = (roles: string[]) =>
     : roles.join(", ");
 
 const ExploreCredits = ({ credits, mbid }: Props) => {
+  const prefetch = useExplorePrefetch();
   const empty =
     !credits.groups.length && !credits.places.length && !credits.labels.length;
 
@@ -54,6 +56,7 @@ const ExploreCredits = ({ credits, mbid }: Props) => {
               <li key={p.mbid}>
                 <Link
                   href={`/explore/artist/${p.mbid}`}
+                  {...prefetch.person(p.mbid)}
                   className='-mx-2 flex items-baseline justify-between gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-black/5'
                 >
                   <span className='font-medium'>{p.name}</span>

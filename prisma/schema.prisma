@@ -129,7 +129,9 @@ model IngestJob {
   // pending | running | done | failed
   status     String
   attempts   Int       @default(0)
-  // what requested it: scan_match | scan_confirm | scan_pick | cli
+  // what requested it: scan_match | scan_confirm | scan_pick |
+  // explore_record | explore_person | explore_similar | cli
+  // kind: "artist" (own discography) | "person" (credited records too)
   trigger    String?
   stats      Json?
   error      String?
@@ -278,4 +280,23 @@ model ExploreCache {
   key       String   @unique
   data      Json
   fetchedAt DateTime
+}
+
+// Who worked on what, from Explore credits: the map behind "dig next" and
+// "often worked with". Grows as people explore and as learned records are
+// pre-built. One row per person per record.
+model CreditLink {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  personMbid String
+  personName String
+  rgMbid     String
+  title      String
+  artist     String
+  artistMbid String?
+  year       Int?
+  roles      String[]
+  updatedAt  DateTime @updatedAt
+
+  @@unique([personMbid, rgMbid])
+  @@index([rgMbid])
 }

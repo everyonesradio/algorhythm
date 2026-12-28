@@ -4,6 +4,11 @@ import Link from "next/link";
 import React, { useState } from "react";
 
 // ** Custom Components, Hooks, Utils, etc.
+import {
+  SimilarArtists,
+  useExplorePrefetch,
+  WorkedWith,
+} from "@/components/explore-discovery";
 import ExploreShell, {
   ExploreError,
   ExploreLoading,
@@ -46,6 +51,7 @@ const RecordGrid = ({
   library: Record<string, { path: string; count: number }>;
 }) => {
   const [all, setAll] = useState(false);
+  const prefetch = useExplorePrefetch();
   if (!records.length) return null;
   const shown = all ? records : records.slice(0, SHOWN);
   return (
@@ -61,6 +67,7 @@ const RecordGrid = ({
             <li key={`${r.kind}:${r.mbid}`}>
               <Link
                 href={`/explore/${r.kind === "release-group" ? "record" : "release"}/${r.mbid}`}
+                {...(r.kind === "release-group" ? prefetch.record(r.mbid) : {})}
                 className='group flex flex-col gap-2'
               >
                 <Thumb r={r} />
@@ -126,6 +133,7 @@ const ExploreArtistPage = ({ mbid }: Props) => {
               <p className='text-sm text-black/55'>{data.detail}</p>
             )}
           </header>
+          <WorkedWith mbid={mbid} />
           <RecordGrid
             title='Credited on'
             records={data.credited}
@@ -136,6 +144,7 @@ const ExploreArtistPage = ({ mbid }: Props) => {
             records={data.own}
             library={data.library}
           />
+          <SimilarArtists artistMbid={mbid} />
           {!data.credited.length && !data.own.length && (
             <section className='flex flex-col gap-2 rounded-2xl bg-white/70 p-5 ring-1 ring-black/5'>
               <p className='font-semibold'>No records listed yet</p>

@@ -1,4 +1,5 @@
 // ** React/Next.js Imports
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
@@ -8,7 +9,6 @@ import { AnimatePresence, motion } from "motion/react";
 
 // ** Custom Components, Hooks, Utils, etc.
 import CandidateSheet from "@/components/candidate-sheet";
-import DigitalAlbum from "@/components/digital-album";
 import Sheet from "@/components/sheet";
 import { useCamera } from "@/hooks/use-camera";
 import { useCoverEmbedder } from "@/hooks/use-cover-embedder";
@@ -26,6 +26,11 @@ import { api } from "@/utils/trpc";
 
 // ** Icon Imports
 import { IoImageOutline, IoSearchOutline } from "react-icons/io5";
+
+// three.js is ~900KB: load it when an album opens, not with the page.
+const DigitalAlbum = dynamic(() => import("@/components/digital-album"), {
+  ssr: false,
+});
 
 const DEFAULT_HINT = "Fill the frame with the cover";
 const GUIDE_FRACTION = 0.88;
