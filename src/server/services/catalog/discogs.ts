@@ -4,6 +4,7 @@ import {
   normalizeName,
   titlesMatchLoose,
 } from "./musicbrainz";
+import { createLanes } from "./rate-lanes";
 
 const API = "https://api.discogs.com";
 const userAgent = () =>
@@ -12,19 +13,16 @@ const userAgent = () =>
 
 export const discogsEnabled = () => Boolean(process.env.DISCOGS_TOKEN);
 
-// Discogs allows 60 req/min authenticated; 429s back off.
-let lastRequest = 0;
-const throttle = async (gapMs = 1050) => {
-  const wait = lastRequest + gapMs - Date.now();
-  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-  lastRequest = Date.now();
-};
+// Discogs allows 60 req/min authenticated; 429s back off. Same queue as
+// MusicBrainz: one request at a time (no bursts when calls overlap), and a
+// person waiting on a page goes ahead of background jobs.
+const lanes = createLanes(1050);
 
 const dgGet = async <T>(path: string, params: Record<string, string> = {}) => {
   const url = new URL(`${API}${path}`);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   for (let attempt = 0; attempt < 4; attempt++) {
-    await throttle();
+    await lanes.acquire();
     const res = await fetch(url, {
       headers: {
         "User-Agent": userAgent(),

@@ -453,3 +453,17 @@ export const libraryPathsFor = async (
     ])
   ) as Record<string, { path: string; count: number }>;
 };
+
+/**
+ * The Wikidata and review links Explore already fetched with the record, so
+ * album details don't ask MusicBrainz for the same release group again.
+ */
+export const cachedRecordLinks = async (
+  prisma: PrismaClient,
+  rgMbid: string
+): Promise<ExploreRecord["links"] | null> => {
+  const row = await prisma.exploreCache.findUnique({
+    where: { key: `record:${rgMbid}` },
+  });
+  return (row?.data as Cached<ExploreRecord> | null)?.value.links ?? null;
+};

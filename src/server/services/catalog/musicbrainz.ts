@@ -370,11 +370,16 @@ export type MbMediaRelease = {
   media?: { format?: string | null }[];
 };
 
+// A prolific artist can have thousands of releases (1.2s a page): enough to
+// rank their records by pressings without eating a job's time budget.
+export const MAX_RELEASE_PAGES = 10;
+
 export const officialReleasesWithMedia = async (
-  by: { artist: string } | { releaseGroup: string }
+  by: { artist: string } | { releaseGroup: string },
+  maxPages = MAX_RELEASE_PAGES
 ) => {
   const out: MbMediaRelease[] = [];
-  for (let offset = 0; ;) {
+  for (let offset = 0, page = 0; page < maxPages; page++) {
     const res = await mbGet<{
       "release-count": number;
       releases: MbMediaRelease[];
@@ -389,8 +394,9 @@ export const officialReleasesWithMedia = async (
     });
     out.push(...res.releases);
     offset += res.releases.length;
-    if (offset >= res["release-count"] || res.releases.length === 0) return out;
+    if (offset >= res["release-count"] || res.releases.length === 0) break;
   }
+  return out;
 };
 
 export const artistNameById = async (artistMbid: string) =>

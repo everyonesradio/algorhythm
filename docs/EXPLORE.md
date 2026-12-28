@@ -61,10 +61,28 @@ browsing or a bot can't take over the lane.
 | A person            | what they're credited on, plus their own records (job kind `person`) | `explore_person`  |
 | Listeners also play | the top 3 similar artists' catalogs                                  | `explore_similar` |
 
+Jobs are resumable. A job plans once (records sorted by vinyl pressings,
+the best signal for what's in people's crates), then decides and learns one
+record at a time, saving its place every 5 records. At 230s it stops inside
+the 300s function limit and goes back to pending; the next run continues from
+the saved plan instead of starting over. Something always comes back for it:
+
+- `ingest-catch-up`, a Vercel Schedule every 15 minutes
+  (`/api/schedules/ingest`, needs `CRON_SECRET`), runs due jobs with scans
+  first, then CLI, then Explore, then similar artists.
+- The next visit that asks for the same artist.
+- `npm run vinyl:worker` (no time limit).
+
 Jobs stay cheap on repeat:
 
 - Records already stored are skipped before any lookup, and only new records
   count toward the 40-a-job limit, so each refresh reaches further back.
+- An artist's discography and a record's tracklists are cached once
+  (`discography:<mbid>` for a day, `releases:<rgid>` for 30 days) and shared
+  by the scan picker, Explore, album details and jobs.
+- Release pages for the pressing counts stop at 10 (1,000 releases).
+- Discogs uses the same one-at-a-time queue as MusicBrainz, with people on
+  a page ahead of jobs.
 - Records found not on vinyl are remembered for 90 days (`stats.notVinylIds`)
   instead of asking MusicBrainz and Discogs again.
 - A person job covers the artist job for the same MBID.

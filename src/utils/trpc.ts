@@ -34,6 +34,11 @@ export const api = createTRPCNext<AppRouter>({
           }),
         }),
       ],
+      // Don't refetch everything on every mount and tab focus: 30s is fresh
+      // enough for this app. Queries that need more set their own.
+      queryClientConfig: {
+        defaultOptions: { queries: { staleTime: 30_000 } },
+      },
     };
   },
   ssr: false,

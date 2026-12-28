@@ -22,10 +22,11 @@ import { getAlbumLinks } from "@/server/services/vinyl/links";
 import { logger } from "@/utils/logger";
 
 import { addPressingsToAlbum } from "./album-pressings";
+import { cachedDiscography } from "./discography-cache";
 import { discogsEnabled } from "./discogs";
 import { discogsOfficialVinyl } from "./discogs";
 import { ingestReleaseGroup } from "./ingest";
-import { discographyForArtist, officialReleasesWithMedia } from "./musicbrainz";
+import { officialReleasesWithMedia } from "./musicbrainz";
 import {
   claimJob,
   type JobKind,
@@ -37,6 +38,10 @@ import {
 import { runInBackground } from "./rate-lanes";
 import { discogsAlbum } from "./variants";
 import { vinylFields, vinylReleasesByGroup } from "./vinyl-status";
+
+// A job's share of one function run (maxDuration 300s), leaving room to
+// save progress and for the request that started it.
+export const JOB_BUDGET_MS = 230_000;
 
 // Pre-build Explore for the first few learned records: a job can learn 40.
 export const WARM_EXPLORE_LIMIT = 8;
@@ -84,7 +89,7 @@ export const serverRunnerDeps = (prisma: PrismaClient): RunnerDeps => ({
       await getExploreRecord(prisma, id, exploreDeps).catch(() => undefined);
     }
   },
-  discography: discographyForArtist,
+  discography: (mbid, limit) => cachedDiscography(prisma, mbid, limit),
   vinylReleases: async (artistMbid) =>
     vinylReleasesByGroup(
       await officialReleasesWithMedia({ artist: artistMbid })
@@ -164,7 +169,11 @@ const runCatalog = async (
   // returns null and nothing happens.
   const jobId = await requestCatalog(prisma, kind, artist, trigger);
   if (!jobId || !(await claimJob(prisma, jobId))) return;
-  await runArtistJob(prisma, jobId, serverRunnerDeps(prisma));
+  // Stop well inside the function's 300s; the schedule picks up the rest.
+  await runArtistJob(prisma, jobId, {
+    ...serverRunnerDeps(prisma),
+    deadline: Date.now() + JOB_BUDGET_MS,
+  });
 };
 
 /** Learn an artist's vinyl catalog in the background, after the response. */

@@ -12,10 +12,10 @@ import { l2Normalize } from "@/lib/embeddings/vector";
 import { albumSelect } from "@/server/api/album-select";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { startScanIngest } from "@/server/services/catalog/background";
+import { cachedDiscography } from "@/server/services/catalog/discography-cache";
 import {
   coverArtUrl,
   coverExists,
-  discographyForArtist,
   lookupReleaseGroup,
   searchArtists,
   toCatalogAlbum,
@@ -62,12 +62,6 @@ const mbid = z.string().regex(/^[0-9a-f-]{36}$/i);
 
 // Deep so one artist with many vectors can't crowd others out of suggestions.
 const SEARCH_DEPTH = 60;
-
-const DISCOGRAPHY_TTL_MS = 60 * 60 * 1000;
-const discographyCache = new Map<
-  string,
-  { at: number; groups: Awaited<ReturnType<typeof discographyForArtist>> }
->();
 
 export const vinylRouter = createTRPCRouter({
   identify: publicProcedure
@@ -210,14 +204,7 @@ export const vinylRouter = createTRPCRouter({
   discography: publicProcedure
     .input(z.object({ artistMbid: mbid }))
     .query(async ({ ctx, input }) => {
-      const cached = discographyCache.get(input.artistMbid);
-      const groups =
-        cached && Date.now() - cached.at < DISCOGRAPHY_TTL_MS
-          ? cached.groups
-          : await discographyForArtist(input.artistMbid);
-      if (cached?.groups !== groups) {
-        discographyCache.set(input.artistMbid, { at: Date.now(), groups });
-      }
+      const groups = await cachedDiscography(ctx.prisma, input.artistMbid);
       const known = await ctx.prisma.album.findMany({
         where: { mbid: { in: groups.map((g) => g.id) } },
         select: { id: true, mbid: true },
