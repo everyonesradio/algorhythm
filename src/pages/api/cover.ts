@@ -4,7 +4,10 @@ import type { NextApiRequest, NextApiResponse } from "next";
 const ALLOWED_HOSTS = new Set(["i.discogs.com"]);
 const MAX_BYTES = 8 * 1024 * 1024;
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse
+) {
   const raw = typeof req.query.u === "string" ? req.query.u : "";
   let url: URL;
   try {
@@ -17,7 +20,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   const upstream = await fetch(url, {
-    headers: { "User-Agent": "algoRhythm/0.1 (+https://github.com/everyonesradio/algorhythm)" },
+    headers: {
+      "User-Agent":
+        "algoRhythm/0.1 (+https://github.com/everyonesradio/algorhythm)",
+    },
     redirect: "error",
     signal: AbortSignal.timeout(15_000),
   }).catch(() => null);
@@ -29,7 +35,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (body.length > MAX_BYTES) return res.status(502).end();
 
   res.setHeader("Content-Type", type);
-  res.setHeader("Cache-Control", "public, max-age=604800, s-maxage=2592000, immutable");
+  res.setHeader(
+    "Cache-Control",
+    "public, max-age=604800, s-maxage=2592000, immutable"
+  );
   res.setHeader("Access-Control-Allow-Origin", "*");
   return res.status(200).send(body);
 }

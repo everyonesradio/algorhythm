@@ -1,11 +1,9 @@
-// ** React/Next.js Imports
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 
-// ** Third-Party Imports
 import { ArrowLeft, Loader2, Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import Sheet from "@/components/sheet";
 import type { VinylMatch } from "@/types/api";
 import { rankCoversByScan } from "@/utils/rank-covers";
@@ -100,7 +98,7 @@ const ReleaseRow = ({
   picking: string | null;
 }) => (
   <button
-    className='flex w-full items-center gap-3 rounded-lg p-2 text-left transition-[transform,background-color] duration-[120ms] hover:bg-gray-100 active:scale-[0.98] disabled:opacity-50'
+    className='flex w-full items-center gap-3 rounded-lg p-2 text-left transition-[transform,background-color] duration-120 hover:bg-gray-100 active:scale-[0.98] disabled:opacity-50'
     onClick={() => onPick(r.mbid)}
     disabled={!!picking}
   >
@@ -258,7 +256,7 @@ const CandidateSheet: React.FC<Props> = ({
   };
 
   const chip =
-    "rounded-full border border-gray-300 px-3 py-1.5 text-sm transition-[transform,background-color] duration-[120ms] hover:bg-gray-100 active:scale-[0.97]";
+    "rounded-full border border-gray-300 px-3 py-1.5 text-sm transition-[transform,background-color] duration-120 hover:bg-gray-100 active:scale-[0.97]";
 
   return (
     <Sheet
@@ -315,7 +313,7 @@ const CandidateSheet: React.FC<Props> = ({
                   {matches.slice(0, SUGGESTED).map((m, i) => (
                     <motion.li key={m.album.id} variants={item}>
                       <button
-                        className='flex w-full items-center gap-3 rounded-lg p-2 text-left transition-[transform,background-color] duration-[120ms] hover:bg-gray-100 active:scale-[0.98]'
+                        className='flex w-full items-center gap-3 rounded-lg p-2 text-left transition-[transform,background-color] duration-120 hover:bg-gray-100 active:scale-[0.98]'
                         onClick={() => onPickMatch(i)}
                       >
                         <span className='w-14 shrink-0'>
@@ -346,7 +344,9 @@ const CandidateSheet: React.FC<Props> = ({
                 <h2 className='font-semibold'>
                   {matches.length > 0
                     ? "Not here? Is it by…"
-                    : "Not sure yet. Is it by…"}
+                    : artistSuggestions.length > 0
+                      ? "Not sure yet. Is it by…"
+                      : "We don't know this one yet. Who's it by?"}
                 </h2>
                 {matches.length === 0 && (
                   <button className='text-sm text-gray-500' onClick={onDismiss}>
@@ -371,6 +371,7 @@ const CandidateSheet: React.FC<Props> = ({
                 <span className='sr-only'>Search for the artist</span>
                 <Search className='pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
                 <input
+                  autoFocus={!matches.length && !artistSuggestions.length}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={
@@ -378,7 +379,6 @@ const CandidateSheet: React.FC<Props> = ({
                       ? "Someone else? Search artist"
                       : "Search artist"
                   }
-                  // 16px stops iOS zooming in on focus.
                   className='h-12 w-full rounded-full border-2 border-gray-200 bg-white pl-10 pr-4 text-base focus:border-black focus:outline-none'
                 />
               </label>

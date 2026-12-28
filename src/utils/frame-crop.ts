@@ -41,6 +41,7 @@ export const cropToImageData = (
   if (crop.size <= 0) return null;
   canvas.width = out;
   canvas.height = out;
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- tsc needs it
   const ctx = canvas.getContext("2d", { willReadFrequently: true }) as
     CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
   if (!ctx) return null;

@@ -1,12 +1,11 @@
-// ** React/Next.js Imports
 import type { GetServerSideProps } from "next";
 import dynamic from "next/dynamic";
 import Head from "next/head";
 import Link from "next/link";
 import React, { useState } from "react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import prisma from "@lib/prisma";
+
 import AlbumDetails from "@/components/album-details";
 import { scannedTimes } from "@/components/library-card";
 import StreamingLinks from "@/components/streaming-links";
@@ -14,13 +13,17 @@ import { albumSelect } from "@/server/api/album-select";
 import type { VinylAlbum } from "@/types/api";
 import { albumIdFromSlug, albumPath } from "@/utils/album-path";
 
-// ** Icon Imports
-import { IoArrowBack, IoCameraOutline, IoShareOutline } from "react-icons/io5";
+import {
+  IoArrowBack,
+  IoArrowForward,
+  IoCameraOutline,
+  IoShareOutline,
+} from "react-icons/io5";
 
 const Sleeve3D = dynamic(() => import("@/components/sleeve-3d"), {
   ssr: false,
   loading: () => (
-    <div className='aspect-square w-full max-w-[420px] animate-pulse rounded-md bg-black/5' />
+    <div className='aspect-square w-full max-w-105 animate-pulse rounded-md bg-black/5' />
   ),
 });
 
@@ -32,7 +35,7 @@ type Props = {
 };
 
 const describe = (album: VinylAlbum, count: number) =>
-  `${album.title} by ${album.artist}${album.releaseYear ? ` (${album.releaseYear})` : ""}. ${scannedTimes(count)} by diggers on algoRhythm: listen on every streaming app and see the tracklist.`;
+  `${album.title} by ${album.artist}${album.releaseYear ? ` (${album.releaseYear})` : ""}. ${scannedTimes(count)} by listeners on algoRhythm: listen on every streaming app and see the tracklist.`;
 
 const AlbumPage = ({ album, count, url, ogImage }: Props) => {
   const [shared, setShared] = useState<"copied" | "failed" | null>(null);
@@ -99,7 +102,7 @@ const AlbumPage = ({ album, count, url, ogImage }: Props) => {
 
           <div className='grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12'>
             <div className='flex flex-col items-center gap-6 md:sticky md:top-8 md:self-start'>
-              <div className='aspect-square w-full max-w-[420px]'>
+              <div className='aspect-square w-full max-w-105'>
                 <Sleeve3D coverArt={album.coverUrl} />
               </div>
             </div>
@@ -125,6 +128,21 @@ const AlbumPage = ({ album, count, url, ogImage }: Props) => {
                 <StreamingLinks album={album} />
               </div>
 
+              {album.mbid && (
+                <Link
+                  href={`/explore/record/${album.mbid}`}
+                  className='flex max-w-sm items-center justify-between rounded-2xl bg-white/70 p-5 ring-1 ring-black/5 transition-colors hover:bg-white'
+                >
+                  <span className='flex flex-col'>
+                    <span className='font-semibold'>Explore this record</span>
+                    <span className='text-sm text-black/65'>
+                      Who made it, who played on it, and where they go next
+                    </span>
+                  </span>
+                  <IoArrowForward className='shrink-0 text-lg' />
+                </Link>
+              )}
+
               <AlbumDetails albumId={album.id} />
 
               <aside className='flex max-w-sm flex-col gap-3 rounded-2xl bg-white/70 p-5 ring-1 ring-black/5'>
@@ -134,7 +152,7 @@ const AlbumPage = ({ album, count, url, ogImage }: Props) => {
                 </p>
                 <Link
                   href='/scan-vinyl'
-                  className='flex items-center justify-center gap-2 rounded-full bg-black px-4 py-2.5 text-sm font-medium text-white transition-transform duration-[120ms] active:scale-[0.97]'
+                  className='flex items-center justify-center gap-2 rounded-full bg-black px-4 py-2.5 text-sm font-medium text-white transition-transform duration-120 active:scale-[0.97]'
                 >
                   <IoCameraOutline className='text-lg' />
                   Scan a record
@@ -161,8 +179,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
     where: { id },
     select: { ...albumSelect, libraryCount: true },
   });
-  // Only records people have actually added have a public page.
-  if (!album || !album.libraryCount) return { notFound: true };
+  if (!album?.libraryCount) return { notFound: true };
 
   const path = albumPath(album);
   if (`/library/${slug}` !== path) {
@@ -181,7 +198,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
   const { libraryCount, ...rest } = album;
   return {
     props: {
-      album: rest as VinylAlbum,
+      album: rest,
       count: libraryCount,
       url: `${origin}${path}`,
       ogImage: `${origin}/api/og/album/${id}`,

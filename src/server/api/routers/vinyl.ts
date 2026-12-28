@@ -1,9 +1,7 @@
-// ** Third-Party Imports
 import { TRPCError } from "@trpc/server";
 import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 
-// ** Custom Components, Hooks, Utils, etc.
 import {
   EMBEDDING_MODELS,
   type EmbeddingModelKey,
@@ -12,32 +10,35 @@ import { l2Normalize } from "@/lib/embeddings/vector";
 import { albumSelect } from "@/server/api/album-select";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { startScanIngest } from "@/server/services/catalog/background";
-import { findSpotifyAlbum } from "@/server/services/catalog/spotify";
+import { cachedDiscography } from "@/server/services/catalog/discography-cache";
 import {
   coverArtUrl,
   coverExists,
-  discographyForArtist,
   lookupReleaseGroup,
   searchArtists,
   toCatalogAlbum,
 } from "@/server/services/catalog/musicbrainz";
+import { findSpotifyAlbum } from "@/server/services/catalog/spotify";
+import { albumLinkDeps, indexAlbumLinks } from "@/server/services/links/server";
 import {
   ARTIST_SUGGEST,
   suggestArtists,
 } from "@/server/services/vinyl/artist-guess";
-import { findNearestCovers } from "@/server/services/vinyl/index-search";
 import {
-  maybeSweepScanLog,
-  scanIsActionable,
-} from "@/server/services/vinyl/scan-log";
-import { confirmScan } from "@/server/services/vinyl/confirm-scan";
+  confirmScan,
+  MAX_USER_SCANS_PER_ALBUM,
+} from "@/server/services/vinyl/confirm-scan";
+import { findNearestCovers } from "@/server/services/vinyl/index-search";
 import { getAlbumLinks } from "@/server/services/vinyl/links";
-import { albumLinkDeps, indexAlbumLinks } from "@/server/services/links/server";
 import {
   groupHitsByAlbum,
   pickBestView,
   rankHits,
 } from "@/server/services/vinyl/ranking";
+import {
+  maybeSweepScanLog,
+  scanIsActionable,
+} from "@/server/services/vinyl/scan-log";
 
 const spotifyWithin = (artist: string, title: string, ms: number) =>
   Promise.race([
@@ -50,17 +51,15 @@ const modelKeys = Object.keys(EMBEDDING_MODELS) as [
   ...EmbeddingModelKey[],
 ];
 
+const MAX_DIMS = Math.max(
+  ...Object.values(EMBEDDING_MODELS).map((m) => m.dims)
+);
+
 const objectId = z.string().regex(/^[a-f\d]{24}$/i);
 const mbid = z.string().regex(/^[0-9a-f-]{36}$/i);
 
 // Deep so one artist with many vectors can't crowd others out of suggestions.
 const SEARCH_DEPTH = 60;
-
-const DISCOGRAPHY_TTL_MS = 60 * 60 * 1000;
-const discographyCache = new Map<
-  string,
-  { at: number; groups: Awaited<ReturnType<typeof discographyForArtist>> }
->();
 
 export const vinylRouter = createTRPCRouter({
   identify: publicProcedure
@@ -68,7 +67,10 @@ export const vinylRouter = createTRPCRouter({
       z
         .object({
           model: z.enum(modelKeys),
-          vectors: z.array(z.array(z.number().finite())).min(1).max(3),
+          vectors: z
+            .array(z.array(z.number().finite()).max(MAX_DIMS))
+            .min(1)
+            .max(3),
           log: z.boolean().optional(),
           probe: z.boolean().optional(),
         })
@@ -200,14 +202,7 @@ export const vinylRouter = createTRPCRouter({
   discography: publicProcedure
     .input(z.object({ artistMbid: mbid }))
     .query(async ({ ctx, input }) => {
-      const cached = discographyCache.get(input.artistMbid);
-      const groups =
-        cached && Date.now() - cached.at < DISCOGRAPHY_TTL_MS
-          ? cached.groups
-          : await discographyForArtist(input.artistMbid);
-      if (!cached || cached.groups !== groups) {
-        discographyCache.set(input.artistMbid, { at: Date.now(), groups });
-      }
+      const groups = await cachedDiscography(ctx.prisma, input.artistMbid);
       const known = await ctx.prisma.album.findMany({
         where: { mbid: { in: groups.map((g) => g.id) } },
         select: { id: true, mbid: true },
@@ -282,14 +277,19 @@ export const vinylRouter = createTRPCRouter({
         });
       }
 
-      await ctx.prisma.coverEmbedding.create({
-        data: {
-          albumId: album.id,
-          model: scan.model,
-          vector: scan.vector,
-          source: "user_scan",
-        },
+      const userScans = await ctx.prisma.coverEmbedding.count({
+        where: { albumId: album.id, model: scan.model, source: "user_scan" },
       });
+      if (userScans < MAX_USER_SCANS_PER_ALBUM) {
+        await ctx.prisma.coverEmbedding.create({
+          data: {
+            albumId: album.id,
+            model: scan.model,
+            vector: scan.vector,
+            source: "user_scan",
+          },
+        });
+      }
       await ctx.prisma.scanEvent.update({
         where: { id: scan.id },
         data: { confirmedAlbumId: album.id, confirmedAt: new Date() },

@@ -1,17 +1,25 @@
-// ** Third-Party Imports
-import { initTRPC } from "@trpc/server";
+import { initTRPC, TRPCError } from "@trpc/server";
 import type { CreateNextContextOptions } from "@trpc/server/adapters/next";
+import { fromNodeHeaders } from "better-auth/node";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
-// ** Custom Components, Hooks, Utils, etc.
 import prisma from "@lib/prisma";
 
+import type { Session } from "@/server/auth";
+
 export const createTRPCContext = async (opts: CreateNextContextOptions) => {
-  const { req: _req, res: _res } = opts;
+  const { getAuth } = await import("@/server/auth");
+  const auth = getAuth();
+  const session: Session | null = auth
+    ? await auth.api
+        .getSession({ headers: fromNodeHeaders(opts.req.headers) })
+        .catch(() => null)
+    : null;
 
   return {
     prisma,
+    session,
   };
 };
 
@@ -50,3 +58,11 @@ const timingMiddleware = t.middleware(async ({ next, path }) => {
 });
 
 export const publicProcedure = t.procedure.use(timingMiddleware);
+
+export const protectedProcedure = publicProcedure.use(({ ctx, next }) => {
+  const user = ctx.session?.user;
+  if (!user) {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: "Sign in first." });
+  }
+  return next({ ctx: { ...ctx, user } });
+});

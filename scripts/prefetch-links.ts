@@ -10,9 +10,8 @@
  */
 import "./lib/load-env";
 
-import { parseArgs } from "node:util";
-
 import { PrismaClient } from "@prisma/client";
+import { parseArgs } from "node:util";
 
 import { albumLinkDeps, indexAlbumLinks } from "@/server/services/links/server";
 import { freshCachedLinks, getAlbumLinks } from "@/server/services/vinyl/links";

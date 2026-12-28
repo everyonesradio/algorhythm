@@ -1,0 +1,23 @@
+import type { GetServerSideProps } from "next";
+
+import { MBID_RE } from "@/components/explore-shell";
+import { releaseGroupOfRelease } from "@/server/services/catalog/musicbrainz";
+
+// Credits point at a pressing; Explore pages are per release group.
+const ExploreRelease = () => null;
+
+export const getServerSideProps: GetServerSideProps = async ({
+  params,
+  res,
+}) => {
+  const mbid = String(params?.mbid ?? "").toLowerCase();
+  if (!MBID_RE.test(mbid)) return { notFound: true };
+  const rg = await releaseGroupOfRelease(mbid);
+  if (!rg) return { notFound: true };
+  res.setHeader("Cache-Control", "public, s-maxage=86400");
+  return {
+    redirect: { destination: `/explore/record/${rg}`, permanent: false },
+  };
+};
+
+export default ExploreRelease;

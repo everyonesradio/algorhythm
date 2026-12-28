@@ -1,10 +1,8 @@
-// ** Third-Party Imports
 import { httpBatchLink, httpLink, loggerLink, splitLink } from "@trpc/client";
 import { createTRPCNext } from "@trpc/next";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import superjson from "superjson";
 
-// ** Custom Components, Hooks, Utils, etc.
 import type { AppRouter } from "@/server/api/context";
 
 const getBaseUrl = () => {
@@ -34,6 +32,9 @@ export const api = createTRPCNext<AppRouter>({
           }),
         }),
       ],
+      queryClientConfig: {
+        defaultOptions: { queries: { staleTime: 30_000 } },
+      },
     };
   },
   ssr: false,

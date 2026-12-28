@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 
 import { Adapter } from "@/config/enum";
 import type { MbRelease } from "@/server/services/catalog/musicbrainz";
@@ -163,12 +163,13 @@ export const getAlbumLinks = async (
 
   const refresh = async () => {
     const links = await resolveAlbumLinks(album, deps);
-    // Never cache empty results, so a transient outage isn't frozen in.
     if (links.length > 0) {
       await prisma.album.update({
         where: { id: albumId },
         data: {
-          platformLinks: JSON.parse(JSON.stringify(cacheEntry(links, now))),
+          platformLinks: JSON.parse(
+            JSON.stringify(cacheEntry(links, now))
+          ) as Prisma.InputJsonValue,
         },
       });
       await opts.onResolved?.(album, links).catch(() => undefined);

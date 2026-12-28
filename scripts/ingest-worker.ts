@@ -10,19 +10,15 @@
  */
 import "./lib/load-env";
 
+import { PrismaClient } from "@prisma/client";
 import { parseArgs } from "node:util";
 
-import { PrismaClient } from "@prisma/client";
-
 import { serverRunnerDeps } from "@/server/services/catalog/background";
-import { dropOldScanVectors } from "@/server/services/vinyl/scan-log";
 import {
-  claimJob,
-  isDue,
-  requeue,
   requestArtistCatalog,
-  runArtistJob,
+  runDueJobs,
 } from "@/server/services/catalog/queue";
+import { dropOldScanVectors } from "@/server/services/vinyl/scan-log";
 
 const { values } = parseArgs({
   options: {
@@ -49,26 +45,9 @@ const main = async () => {
     );
   }
 
-  const jobs = await prisma.ingestJob.findMany({
-    where: { status: { in: ["pending", "running", "failed"] } },
-    orderBy: { updatedAt: "asc" },
-  });
-  const due = jobs.filter((j) => isDue(j));
-  console.log(`[worker] ${due.length} due of ${jobs.length} open jobs`);
+  const { due, open, ran } = await runDueJobs(prisma, deps);
+  console.log(`[worker] ran ${ran} of ${due} due (${open} open jobs)`);
 
-  for (const job of due) {
-    // Stale "running" / retryable "failed" jobs go back to pending first.
-    if (job.status !== "pending") {
-      await prisma.ingestJob.update({
-        where: { id: job.id },
-        data: requeue(job),
-      });
-    }
-    if (!(await claimJob(prisma, job.id))) continue;
-    await runArtistJob(prisma, job.id, deps);
-  }
-
-  // Housekeeping: vectors of scans too old to confirm (see scan-log.ts).
   const dropped = await dropOldScanVectors(prisma);
   console.log(`[worker] dropped vectors from ${dropped} old scans`);
 };

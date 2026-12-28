@@ -19,4 +19,4 @@ export const albumPath = (album: {
 };
 
 export const albumIdFromSlug = (slug: string) =>
-  slug.match(/(?:^|-)([a-f\d]{24})$/i)?.[1]?.toLowerCase() ?? null;
+  /(?:^|-)([a-f\d]{24})$/i.exec(slug)?.[1]?.toLowerCase() ?? null;

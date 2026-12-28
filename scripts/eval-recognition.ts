@@ -18,23 +18,20 @@
  */
 import "./lib/load-env";
 
+import { PrismaClient } from "@prisma/client";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
-import { PrismaClient } from "@prisma/client";
-
 import { ACTIVE_EMBEDDING_MODEL } from "@/lib/embeddings/config";
 import { loadEmbedder } from "@/lib/embeddings/embedder";
+import { centerSquare, toRawImage } from "@/server/services/catalog/images";
 import { findNearestCovers } from "@/server/services/vinyl/index-search";
 import {
   DEFAULT_THRESHOLDS,
   pickBestView,
   rankHits,
 } from "@/server/services/vinyl/ranking";
-
-import { centerSquare, toRawImage } from "@/server/services/catalog/images";
-
 
 const { values } = parseArgs({
   options: {
@@ -50,32 +47,47 @@ const thresholds = DEFAULT_THRESHOLDS;
 const MBID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const prisma = new PrismaClient();
 
-const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : "-");
+const pct = (n: number, d: number) =>
+  d ? `${((100 * n) / d).toFixed(1)}%` : "-";
 const summary = (xs: number[]) => {
   if (!xs.length) return "n/a";
   const s = [...xs].sort((a, b) => a - b);
-  const at = (p: number) => s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(3);
+  const at = (p: number) =>
+    s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(3);
   return `min ${at(0)}  p10 ${at(0.1)}  p50 ${at(0.5)}  p90 ${at(0.9)}  max ${at(0.999)}`;
 };
 
 const main = async () => {
-  const embedder = await loadEmbedder(ACTIVE_EMBEDDING_MODEL, { device: "cpu" });
-  const files = readdirSync(values.dir!).filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
+  const embedder = await loadEmbedder(ACTIVE_EMBEDDING_MODEL, {
+    device: "cpu",
+  });
+  const files = readdirSync(values.dir!).filter((f) =>
+    /\.(jpe?g|png|webp)$/i.test(f)
+  );
 
-  let positives = 0, top1 = 0, top5 = 0, falseMatch = 0, negatives = 0;
+  let positives = 0,
+    top1 = 0,
+    top5 = 0,
+    falseMatch = 0,
+    negatives = 0;
   const status = { matched: 0, ambiguous: 0, none: 0 };
   const rightTop: number[] = [];
   const wrongTop: number[] = [];
 
   for (const file of files) {
-    const expected = (MBID.exec(file))?.[0]?.toLowerCase() ?? null;
+    const expected = MBID.exec(file)?.[0]?.toLowerCase() ?? null;
     const photo = readFileSync(join(values.dir!, file));
-    const fractions = (values.crops ?? values.crop!).split(",").map(Number);
+    const fractions = (values.crops ?? values.crop).split(",").map(Number);
     const views = [];
     for (const fraction of fractions) {
       const img = await centerSquare(photo, fraction);
       const vector = await embedder.embed(await toRawImage(embedder, img));
-      const hits = await findNearestCovers(prisma, vector, ACTIVE_EMBEDDING_MODEL, 50);
+      const hits = await findNearestCovers(
+        prisma,
+        vector,
+        ACTIVE_EMBEDDING_MODEL,
+        50
+      );
       views.push({ hits, ...rankHits(hits, 5, thresholds) });
     }
     const { hits } = views[pickBestView(views)];
@@ -93,10 +105,13 @@ const main = async () => {
 
     if (expected) {
       positives++;
-      const rank = ranked.candidates.findIndex((c) => mbidOf.get(c.albumId) === expected);
+      const rank = ranked.candidates.findIndex(
+        (c) => mbidOf.get(c.albumId) === expected
+      );
       if (rank === 0) top1++;
       if (rank >= 0) top5++;
-      if (top) (topMbid === expected ? rightTop : wrongTop).push(top.similarity);
+      if (top)
+        (topMbid === expected ? rightTop : wrongTop).push(top.similarity);
       if (decision.status === "matched" && topMbid !== expected) falseMatch++;
     } else {
       negatives++;
@@ -112,8 +127,12 @@ const main = async () => {
   }
 
   console.log("\n=== results ===");
-  console.log(`photos: ${files.length} (in index: ${positives}, not in index: ${negatives})`);
-  console.log(`top-1 accuracy: ${pct(top1, positives)}   top-5: ${pct(top5, positives)}`);
+  console.log(
+    `photos: ${files.length} (in index: ${positives}, not in index: ${negatives})`
+  );
+  console.log(
+    `top-1 accuracy: ${pct(top1, positives)}   top-5: ${pct(top5, positives)}`
+  );
   console.log(
     `decisions: matched ${status.matched}, ambiguous ${status.ambiguous}, none ${status.none}`
   );

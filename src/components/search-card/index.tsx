@@ -1,14 +1,10 @@
-// ** React/Next.js Imports
 import React from "react";
 
-// ** Third-Party Imports
 import { motion } from "motion/react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { Adapter } from "@/config/enum";
 import type { AlbumLink } from "@/server/services/vinyl/platform-links";
 
-// ** Icon Imports
 import { FaDeezer, FaSoundcloud, FaSpotify } from "react-icons/fa6";
 import { SiApplemusic, SiTidal, SiYoutubemusic } from "react-icons/si";
 
@@ -50,7 +46,7 @@ const SearchCard = ({ links }: { links: AlbumLink[] }) => {
               href={url}
               target='_blank'
               rel='noreferrer'
-              className='flex w-full items-center space-x-2 rounded-full bg-black p-2 px-4 text-white transition-transform duration-[120ms] active:scale-[0.97]'
+              className='flex w-full items-center space-x-2 rounded-full bg-black p-2 px-4 text-white transition-transform duration-120 active:scale-[0.97]'
             >
               <Icon className='text-lg' />
               <span>Listen on {label}</span>

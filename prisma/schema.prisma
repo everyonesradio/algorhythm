@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,36 +8,27 @@ datasource db {
 }
 
 model Waitlist {
-  id        String    @id @default(auto()) @map("_id") @db.ObjectId
-  email     String
-  timestamp DateTime?
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  email          String    @unique
+  timestamp      DateTime?
+  consentVersion String?
+  source         String?
+  welcomeSentAt  DateTime?
 }
-
-// ---------------------------------------------------------------------------
-// Vinyl recognition (image retrieval)
-//
-// Album           one row per release group (the "record"), carries metadata
-// CoverEmbedding  N vectors per album: catalog art, Spotify art, augmented
-//                 copies and confirmed real-world scans. Searched with Atlas
-//                 Vector Search (index: cover_vector_index, see
-//                 scripts/create-vector-index.ts)
-// ScanEvent       every identify call; confirmed scans feed new embeddings
-// ---------------------------------------------------------------------------
 
 model Album {
   id               String           @id @default(auto()) @map("_id") @db.ObjectId
-  // Stable dedupe key: "mb:<release-group-mbid>" or "spotify:<album-id>"
   sourceKey        String           @unique
-  mbid             String? // MusicBrainz release-group id
+  mbid             String?
   title            String
   artist           String
   artistMbid       String?
-  artistName       String? // canonical primary artist ("Kendrick Lamar", not "K-Dot")
+  artistName       String?
   releaseYear      Int?
-  primaryType      String? // Album, EP, Single...
+  primaryType      String?
   genres           String[]
   tags             String[]
-  styles           String[] // Discogs styles, e.g. "Boom Bap", "Jazzy Hip-Hop"
+  styles           String[]
   labels           String[]
   coverUrl         String
   spotifyId        String?
@@ -51,21 +36,17 @@ model Album {
   discogsMasterId  Int?
   discogsReleaseId Int?
   discogsArtistId  Int?
-  // Last time we looked this album up on Discogs (found or not); pressings
-  // are fetched at most once per 30 days per album.
   discogsCheckedAt DateTime?
-  // Pressed on vinyl? "yes" | "no" | "unknown" (see catalog/vinyl-status.ts).
-  // Only "yes" albums get vectors from catalog ingest.
   vinylStatus      String?
-  vinylReleases    Int? // official vinyl releases found
-  vinylSource      String? // "musicbrainz" | "discogs"
+  vinylReleases    Int?
+  vinylSource      String?
   vinylCheckedAt   DateTime?
-  platformLinks    Json? // cached cross-platform links (search service)
-  extra            Json? // room for credits, tracklist, notes...
+  platformLinks    Json?
+  extra            Json?
   embeddings       CoverEmbedding[]
   libraryEntries   LibraryEntry[]
-  libraryCount     Int? // visible finds in the public library
-  libraryLastAt    DateTime? // latest visible find, for the Recent sort
+  libraryCount     Int?
+  libraryLastAt    DateTime?
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 
@@ -75,19 +56,17 @@ model Album {
   @@index([vinylStatus])
   @@index([libraryLastAt])
   @@index([libraryCount])
+  @@index([libraryCount, libraryLastAt])
 }
 
 model CoverEmbedding {
   id               String   @id @default(auto()) @map("_id") @db.ObjectId
   albumId          String   @db.ObjectId
   album            Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
-  model            String // EmbeddingModelKey, e.g. "clip-vit-b32"
+  model            String
   vector           Float[]
-  // catalog | spotify | augment | closeup | variant | user_scan
   source           String
   imageUrl         String?
-  // For "variant" vectors: the Discogs pressing this cover photo came from,
-  // so a match can say which pressing the user is holding.
   discogsReleaseId Int?
   createdAt        DateTime @default(now())
 
@@ -99,11 +78,9 @@ model ScanEvent {
   createdAt             DateTime  @default(now())
   model                 String
   vector                Float[]
-  // matched | ambiguous | none
   status                String
   topAlbumIds           String[]  @db.ObjectId
   topScores             Float[]
-  // Artists offered when no album was certain ("Is it by one of these?").
   artistSuggestionMbids String[]
   confirmedAlbumId      String?   @db.ObjectId
   confirmedAt           DateTime?
@@ -111,19 +88,14 @@ model ScanEvent {
   @@index([createdAt])
 }
 
-// Background catalog ingest. One row per artist: a scan that matches or
-// picks an album requests that artist's whole discography be vectorised.
-// (kind, key) is unique, so repeat scans of the same artist are a no-op
-// until the job is due for a refresh.
+// One job per artist; (kind, key) makes repeat scans a no-op until a refresh is due.
 model IngestJob {
   id         String    @id @default(auto()) @map("_id") @db.ObjectId
-  kind       String // "artist"
-  key        String // MusicBrainz artist id
-  label      String // human-readable, e.g. "Kendrick Lamar"
-  // pending | running | done | failed
+  kind       String
+  key        String
+  label      String
   status     String
   attempts   Int       @default(0)
-  // what requested it: scan_match | scan_confirm | scan_pick | cli
   trigger    String?
   stats      Json?
   error      String?
@@ -136,36 +108,148 @@ model IngestJob {
   @@index([status, updatedAt])
 }
 
-// Resolved streaming links, keyed by every platform URL of the album
-// (Spotify, Apple Music, Deezer, Tidal...). Pasting any of them is one
-// indexed read instead of MusicBrainz + platform API calls
-// (services/links/). Refreshed in the background after 30 days.
+// Resolved streaming links, keyed by every platform URL of the album.
 model LinkIndex {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  url       String   @unique // canonical album URL on one platform
-  mbid      String? // MusicBrainz release group, when known
+  url       String   @unique
+  mbid      String?
   title     String?
   artist    String?
   imageUrl  String?
-  links     Json // AlbumLink[], card order
+  links     Json
   fetchedAt DateTime
 
   @@index([mbid])
 }
 
-// The public library: records people have scanned, added automatically once
-// a scan identifies the album; one entry per phone per record
-// (docs/PUBLIC_LIBRARY.md). Separate from the recognition index above.
+// The public library: one entry per phone per record (docs/PUBLIC_LIBRARY.md).
 model LibraryEntry {
   id            String   @id @default(auto()) @map("_id") @db.ObjectId
   albumId       String   @db.ObjectId
   album         Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
-  scanId        String   @unique @db.ObjectId // one find per scan
-  deviceKeyHash String // lets the same device remove it
+  scanId        String   @unique @db.ObjectId
+  deviceKeyHash String
+  userId        String?  @db.ObjectId
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   createdAt     DateTime @default(now())
 
   @@index([albumId, createdAt])
   @@index([albumId, deviceKeyHash])
   @@index([createdAt])
   @@index([deviceKeyHash, createdAt])
+  @@index([userId, createdAt])
+}
+
+// Shapes Better Auth expects (docs/adr/0001-accounts-better-auth.md).
+model User {
+  id            String         @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  email         String         @unique
+  emailVerified Boolean        @default(false)
+  image         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  crate         Crate?
+  finds         LibraryEntry[]
+  following     Follow[]       @relation("follower")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  accountId             String
+  providerId            String
+  userId                String    @db.ObjectId
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// A public crate page at /@handle. Its own model so the handle can be unique
+// without MongoDB treating every handle-less user as a duplicate null.
+model Crate {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @unique @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  handle    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  followers Follow[] @relation("followed")
+}
+
+model Follow {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  followerId String   @db.ObjectId
+  follower   User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  crateId    String   @db.ObjectId
+  crate      Crate    @relation("followed", fields: [crateId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([followerId, crateId])
+  @@index([crateId, createdAt])
+}
+
+// Cached MusicBrainz data for Explore pages, by key ("record:<mbid>").
+model ExploreCache {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  key       String   @unique
+  data      Json
+  fetchedAt DateTime
+}
+
+// Who worked on what, from Explore credits. One row per person per record.
+model CreditLink {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  personMbid String
+  personName String
+  rgMbid     String
+  title      String
+  artist     String
+  artistMbid String?
+  year       Int?
+  roles      String[]
+  updatedAt  DateTime @updatedAt
+
+  @@unique([personMbid, rgMbid])
+  @@index([rgMbid])
 }

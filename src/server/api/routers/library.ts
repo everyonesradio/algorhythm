@@ -1,18 +1,13 @@
-// ** Third-Party Imports
 import { TRPCError } from "@trpc/server";
 import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 
-// ** Custom Components, Hooks, Utils, etc.
-import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { albumSelect } from "@/server/api/album-select";
-import {
-  releaseGroupLinks,
-  releasesWithTracks,
-  artistWikidata,
-} from "@/server/services/catalog/musicbrainz";
+import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
+import { artistWikidata } from "@/server/services/catalog/musicbrainz";
 import { runInBackground } from "@/server/services/catalog/rate-lanes";
 import { spotifyAlbumTracks } from "@/server/services/catalog/spotify";
+import { detailsDeps as sharedDetailsDeps } from "@/server/services/explore/deps";
 import { getAlbumDetails } from "@/server/services/library/album-details";
 import {
   addFind,
@@ -28,8 +23,7 @@ const objectId = z.string().regex(/^[a-f\d]{24}$/i);
 const deviceKey = z.string().regex(/^[\w-]{20,100}$/);
 
 const detailsDeps = {
-  releasesWithTracks,
-  releaseGroupLinks,
+  ...sharedDetailsDeps,
   artistWikidata,
   wikidata: wikidataInfo,
   spotifyTracks: spotifyAlbumTracks,
@@ -59,7 +53,10 @@ export const libraryRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => {
       try {
-        const res = await addFind(ctx.prisma, input);
+        const res = await addFind(ctx.prisma, {
+          ...input,
+          userId: ctx.session?.user.id,
+        });
         if (res.created) {
           waitUntil(
             runInBackground(() =>
@@ -74,10 +71,13 @@ export const libraryRouter = createTRPCRouter({
     }),
 
   remove: publicProcedure
-    .input(z.object({ entryId: objectId, deviceKey }))
+    .input(z.object({ entryId: objectId, deviceKey: deviceKey.nullish() }))
     .mutation(async ({ ctx, input }) => {
       try {
-        return await removeFind(ctx.prisma, input);
+        return await removeFind(ctx.prisma, {
+          ...input,
+          userId: ctx.session?.user.id,
+        });
       } catch (err) {
         throw toTrpc(err);
       }

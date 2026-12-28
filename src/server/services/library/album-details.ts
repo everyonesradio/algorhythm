@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
 
 import type { MbTrackRelease } from "@/server/services/catalog/musicbrainz";
 import { normalizeName } from "@/server/services/catalog/musicbrainz";
@@ -63,7 +63,6 @@ const clock = (ms?: number | null) => {
 export const concise = (text: string, max = ABOUT_MAX) => {
   const clean = text.replace(/\s+/g, " ").trim();
   if (!clean) return "";
-  // Needs a following capital so "U.S." or "Vol. 2" don't split.
   const sentences = clean.split(/(?<=[.!?])\s+(?=[A-Z"“(])/);
   let out = "";
   for (const s of sentences.slice(0, 2)) {
@@ -239,7 +238,7 @@ export const getAlbumDetails = async (
   await prisma.album.update({
     where: { id: albumId },
     data: {
-      extra: { ...extra, details } as unknown as Prisma.InputJsonValue,
+      extra: { ...extra, details },
     },
   });
   return details;

@@ -1,21 +1,17 @@
-// ** React/Next.js Imports
 import Link from "next/link";
-import React from "react";
+import type React from "react";
 
-// ** Third-Party Imports
 import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { AnimatePresence, motion } from "motion/react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import AlbumDetails from "@/components/album-details";
 import LibraryCta from "@/components/library-cta";
-import StreamingLinks from "@/components/streaming-links";
 import Sheet from "@/components/sheet";
+import StreamingLinks from "@/components/streaming-links";
 import Vinyl3D from "@/components/vinyl-cover";
 import type { VinylAlbum } from "@/types/api";
 
-// ** Icon Imports
 import { IoClose } from "react-icons/io5";
 
 interface Props {
@@ -65,7 +61,7 @@ const DigitalAlbum: React.FC<Props> = ({
       <div className='relative flex w-full flex-col items-center'>
         <button
           aria-label='Close'
-          className='absolute end-0 top-0 flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition-[transform,background-color] duration-[120ms] hover:bg-gray-100 active:scale-[0.97]'
+          className='absolute inset-e-0 top-0 flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition-[transform,background-color] duration-120 hover:bg-gray-100 active:scale-[0.97]'
           onClick={onClose}
         >
           <IoClose size={22} />
@@ -96,7 +92,7 @@ const DigitalAlbum: React.FC<Props> = ({
           )}
         </div>
 
-        <div className='h-[340px] w-full sm:h-[440px]'>
+        <div className='h-85 w-full sm:h-110'>
           <Canvas camera={{ position: [0, 0, 2.4], fov: 75 }}>
             <pointLight position={[10, 10, 10]} />
             <Vinyl3D coverArt={album.coverUrl} />
@@ -118,7 +114,7 @@ const DigitalAlbum: React.FC<Props> = ({
                   <span className='text-gray-600'>Right record?</span>
                   {onConfirm && (
                     <button
-                      className='rounded-full border border-black px-3 py-1 transition-transform duration-[120ms] active:scale-[0.97]'
+                      className='rounded-full border border-black px-3 py-1 transition-transform duration-120 active:scale-[0.97]'
                       onClick={onConfirm}
                     >
                       Yes
@@ -126,7 +122,7 @@ const DigitalAlbum: React.FC<Props> = ({
                   )}
                   {onReject && (
                     <button
-                      className='rounded-full border border-gray-300 px-3 py-1 text-gray-700 transition-transform duration-[120ms] active:scale-[0.97]'
+                      className='rounded-full border border-gray-300 px-3 py-1 text-gray-700 transition-transform duration-120 active:scale-[0.97]'
                       onClick={onReject}
                     >
                       No, show others
@@ -150,6 +146,14 @@ const DigitalAlbum: React.FC<Props> = ({
             />
           )}
           <StreamingLinks album={album} />
+          {album.mbid && (
+            <Link
+              href={`/explore/record/${album.mbid}`}
+              className='flex items-center justify-center rounded-full border-2 border-black px-4 py-2.5 text-sm font-semibold transition-transform duration-120 active:scale-[0.97]'
+            >
+              Explore this record
+            </Link>
+          )}
         </div>
         {pageHref && !scanId && (
           <Link

@@ -1,7 +1,5 @@
-// ** React/Next.js Imports
 import { useEffect, useRef, useState } from "react";
 
-// ** Third-Party Imports
 import MobileDetect from "mobile-detect";
 
 type CameraState = "starting" | "live" | "denied" | "unavailable";

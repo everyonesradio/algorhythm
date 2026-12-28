@@ -140,7 +140,6 @@ describe("countOfficialVinyl", () => {
         "Late to My Own Funeral"
       )
     ).toBe(1);
-    // Lead-only credit misses when Discogs lists the other collaborator.
     expect(
       countOfficialVinyl(results, "Nicholas Craven", "Late to My Own Funeral")
     ).toBe(0);

@@ -9,8 +9,6 @@ import {
 
 describe("computeGuideCrop", () => {
   it("maps the guide on a portrait phone screen into landscape video pixels", () => {
-    // 1280x720 video shown object-fit: cover on a 390x844 screen.
-    // scale = max(390/1280, 844/720) = 1.1722; guide = 0.72 * 390 = 280.8px
     const crop = computeGuideCrop(1280, 720, 390, 844, 0.72);
     expect(crop.size).toBeCloseTo(280.8 / (844 / 720), 3);
     expect(crop.sx + crop.size / 2).toBeCloseTo(640);

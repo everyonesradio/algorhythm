@@ -1,16 +1,13 @@
-// ** React/Next.js Imports
 import Link from "next/link";
-import React, { useEffect, useRef, useState } from "react";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
 
-// ** Third-Party Imports
 import { Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { useDeviceKey } from "@/hooks/use-device-key";
 import { api } from "@/utils/trpc";
 
-// ** Icon Imports
 import { IoAdd, IoCheckmark } from "react-icons/io5";
 
 interface Props {
@@ -73,8 +70,7 @@ const LibraryCta: React.FC<Props> = ({
     if (!ready || !deviceKey || tried.current) return;
     tried.current = true;
     add.mutate({ albumId, scanId, deviceKey });
-    // add.mutate is stable; this runs once per record and scan
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- add.mutate is stable
   }, [ready, deviceKey, albumId, scanId]);
 
   if (!ready) return null;
@@ -107,7 +103,7 @@ const LibraryCta: React.FC<Props> = ({
             {...fade}
           >
             <button
-              className='flex w-full items-center justify-center gap-2 rounded-full border-2 border-black p-2 px-4 font-medium transition-transform duration-[120ms] active:scale-[0.97] disabled:opacity-50'
+              className='flex w-full items-center justify-center gap-2 rounded-full border-2 border-black p-2 px-4 font-medium transition-transform duration-120 active:scale-[0.97] disabled:opacity-50'
               disabled={!deviceKey || add.isPending}
               onClick={addNow}
             >

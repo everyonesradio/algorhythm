@@ -1,19 +1,17 @@
-// ** React/Next.js Imports
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
-// ** Third-Party Imports
 import { Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import CandidateSheet from "@/components/candidate-sheet";
-import DigitalAlbum from "@/components/digital-album";
 import Sheet from "@/components/sheet";
 import { useCamera } from "@/hooks/use-camera";
 import { useCoverEmbedder } from "@/hooks/use-cover-embedder";
 import { useDeviceKey } from "@/hooks/use-device-key";
 import type { VinylMatch } from "@/types/api";
+import { albumPath } from "@/utils/album-path";
 import {
   centerSquareCrop,
   computeGuideCrop,
@@ -21,11 +19,14 @@ import {
   frameDifference,
   skipSameScene,
 } from "@/utils/frame-crop";
-import { albumPath } from "@/utils/album-path";
 import { api } from "@/utils/trpc";
 
-// ** Icon Imports
-import { IoImageOutline } from "react-icons/io5";
+import { IoImageOutline, IoSearchOutline } from "react-icons/io5";
+
+// three.js is ~900KB: load it when an album opens, not with the page.
+const DigitalAlbum = dynamic(() => import("@/components/digital-album"), {
+  ssr: false,
+});
 
 const DEFAULT_HINT = "Fill the frame with the cover";
 const GUIDE_FRACTION = 0.88;
@@ -34,6 +35,8 @@ const UPLOAD_FRACTIONS = [0.95, 0.7, 0.5];
 const SCAN_INTERVAL_MS = 150;
 const AMBIGUOUS_FRAMES = 6;
 const UNKNOWN_FRAMES = 10;
+// Longer, so a camera pointed at the desk doesn't open search straight away.
+const UNKNOWN_SEARCH_FRAMES = 20;
 const UNKNOWN_COOLDOWN_MS = 20_000;
 
 type ArtistSuggestion = { name: string; mbid: string };
@@ -62,6 +65,7 @@ const VinylScan = () => {
   const unknownStreak = useRef(0);
   const pickerDismissedAt = useRef(0);
   const justClosed = useRef<string | null>(null);
+  const passedArtists = useRef(new Set<string>());
   const fileInput = useRef<HTMLInputElement | null>(null);
 
   const [hint, setHint] = useState(DEFAULT_HINT);
@@ -77,6 +81,7 @@ const VinylScan = () => {
   const [candidatesOpen, setCandidatesOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [busyUpload, setBusyUpload] = useState(false);
+  const [busySearch, setBusySearch] = useState(false);
   const [notice, setNotice] = useState<{ title: string; body: string } | null>(
     null
   );
@@ -85,7 +90,8 @@ const VinylScan = () => {
   const lastAsked = useRef<{ frame: ImageData; status: string } | null>(null);
   const sameSceneSkips = useRef(0);
 
-  const paused = !!result || !!candidates || !!notice || busyUpload;
+  const paused =
+    !!result || !!candidates || !!notice || busyUpload || busySearch;
   const pausedRef = useRef(paused);
   useEffect(() => {
     pausedRef.current = paused;
@@ -119,7 +125,10 @@ const VinylScan = () => {
       vector: number[] | null = null
     ) => {
       setLocking(false);
-      setCandidates({ scanId, matches, artistSuggestions, vector });
+      const fresh = artistSuggestions.filter(
+        (a) => !passedArtists.current.has(a.mbid)
+      );
+      setCandidates({ scanId, matches, artistSuggestions: fresh, vector });
       setCandidatesOpen(true);
     },
     []
@@ -142,8 +151,7 @@ const VinylScan = () => {
       });
       return { ...res, vector: vectors[0], vectors };
     },
-    // identify.mutateAsync is stable across renders
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mutateAsync is stable
     [embedder.embed, embedder.model]
   );
 
@@ -174,7 +182,9 @@ const VinylScan = () => {
           const extra = cropAt(
             EXTRA_FRACTIONS[extraIndex.current++ % EXTRA_FRACTIONS.length]
           );
-          const mustAsk = unknownStreak.current >= UNKNOWN_FRAMES - 1;
+          const mustAsk =
+            unknownStreak.current === UNKNOWN_FRAMES - 1 ||
+            unknownStreak.current === UNKNOWN_SEARCH_FRAMES - 1;
           if (
             frame &&
             lastAsked.current &&
@@ -248,12 +258,21 @@ const VinylScan = () => {
         setHint(DEFAULT_HINT);
         const coolingDown =
           Date.now() - pickerDismissedAt.current < UNKNOWN_COOLDOWN_MS;
-        if (unknownStreak.current >= UNKNOWN_FRAMES) {
-          // Reset either way, or every later frame gets searched and logged.
-          unknownStreak.current = 0;
-          if (res.scanId && res.artistSuggestions.length > 0 && !coolingDown) {
-            showCandidates(res.scanId, [], res.artistSuggestions, res.vector);
+        const fresh = res.artistSuggestions.filter(
+          (a) => !passedArtists.current.has(a.mbid)
+        );
+        if (unknownStreak.current >= UNKNOWN_FRAMES && res.scanId) {
+          const ready =
+            fresh.length > 0 || unknownStreak.current >= UNKNOWN_SEARCH_FRAMES;
+          if (ready) {
+            unknownStreak.current = 0;
+            if (!coolingDown) {
+              showCandidates(res.scanId, [], fresh, res.vector);
+            }
           }
+        }
+        if (unknownStreak.current >= UNKNOWN_SEARCH_FRAMES) {
+          unknownStreak.current = 0;
         }
       }
     };
@@ -325,6 +344,48 @@ const VinylScan = () => {
     }
   };
 
+  const searchNow = async () => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas || video.readyState < 2) return;
+    setBusySearch(true);
+    try {
+      const crops = [GUIDE_FRACTION, ...EXTRA_FRACTIONS]
+        .map((f) =>
+          cropToImageData(
+            video,
+            computeGuideCrop(
+              video.videoWidth,
+              video.videoHeight,
+              video.clientWidth,
+              video.clientHeight,
+              f
+            ),
+            canvas
+          )
+        )
+        .filter((c): c is ImageData => c !== null);
+      const res = await recognise(crops, { log: true });
+      if (!res) throw new Error("no result");
+      unknownStreak.current = 0;
+      ambiguousStreak.current = 0;
+      showCandidates(
+        res.scanId,
+        res.matches,
+        res.artistSuggestions,
+        res.vector
+      );
+    } catch (err) {
+      console.error("[search]", err);
+      showNotice(
+        "Something went wrong",
+        "We couldn't check that record. Please try again in a moment."
+      );
+    } finally {
+      setBusySearch(false);
+    }
+  };
+
   const pickRecord = async (mbid: string) => {
     const scanId = candidates?.scanId;
     if (!scanId) throw new Error("no scan to attach");
@@ -342,13 +403,12 @@ const VinylScan = () => {
       .catch(() => false);
     if (!ok) return;
     setResult((r) =>
-      r && r.scanId === scanId && r.match.album.id === albumId
+      r?.scanId === scanId && r.match.album.id === albumId
         ? { ...r, identified: true }
         : r
     );
   };
 
-  // Clear sheet data only after the close animation (unless it reopened).
   const onResultExit = () => {
     if (resultOpen) return;
     justClosed.current = result?.match.album.id ?? null;
@@ -373,12 +433,12 @@ const VinylScan = () => {
       ? "loading"
       : embedder.status === "error"
         ? "error"
-        : busyUpload
+        : busyUpload || busySearch
           ? "busy"
           : hint;
 
   return (
-    <div className='relative h-[100dvh] w-full overflow-hidden bg-black text-white'>
+    <div className='relative h-dvh w-full overflow-hidden bg-black text-white'>
       <video
         ref={videoRef}
         playsInline
@@ -408,7 +468,7 @@ const VinylScan = () => {
 
       <Link
         href='/library'
-        className='absolute right-4 top-12 z-30 rounded-full bg-black/60 px-3 py-1.5 text-sm text-white backdrop-blur transition-transform duration-[120ms] active:scale-[0.97]'
+        className='absolute right-4 top-12 z-30 rounded-full bg-black/60 px-3 py-1.5 text-sm text-white backdrop-blur transition-transform duration-120 active:scale-[0.97]'
       >
         Library
       </Link>
@@ -448,7 +508,11 @@ const VinylScan = () => {
               ) : statusKey === "error" ? (
                 <>Couldn&apos;t load the model: {embedder.error}</>
               ) : statusKey === "busy" ? (
-                "Checking your photo…"
+                busySearch ? (
+                  "Checking the record…"
+                ) : (
+                  "Checking your photo…"
+                )
               ) : (
                 hint
               )}
@@ -456,14 +520,26 @@ const VinylScan = () => {
           </AnimatePresence>
         </div>
 
-        <button
-          className='flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition-[transform,opacity] duration-[120ms] active:scale-[0.97] disabled:opacity-50'
-          disabled={embedder.status !== "ready" || busyUpload}
-          onClick={() => fileInput.current?.click()}
-        >
-          <IoImageOutline size={18} />
-          Upload a photo
-        </button>
+        <div className='flex flex-wrap items-center justify-center gap-2'>
+          {cameraState === "live" && (
+            <button
+              className='flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition-[transform,opacity] duration-120 active:scale-[0.97] disabled:opacity-50'
+              disabled={embedder.status !== "ready" || paused}
+              onClick={() => void searchNow()}
+            >
+              <IoSearchOutline size={18} />
+              Search instead
+            </button>
+          )}
+          <button
+            className='flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition-[transform,opacity] duration-120 active:scale-[0.97] disabled:opacity-50'
+            disabled={embedder.status !== "ready" || busyUpload || busySearch}
+            onClick={() => fileInput.current?.click()}
+          >
+            <IoImageOutline size={18} />
+            Upload a photo
+          </button>
+        </div>
         <input
           ref={fileInput}
           type='file'
@@ -491,6 +567,9 @@ const VinylScan = () => {
           }}
           onPickRecord={pickRecord}
           onDismiss={() => {
+            for (const a of candidates.artistSuggestions) {
+              passedArtists.current.add(a.mbid);
+            }
             pickerDismissedAt.current = Date.now();
             setCandidatesOpen(false);
           }}
@@ -511,7 +590,7 @@ const VinylScan = () => {
               <p className='mt-1 text-sm text-black/70'>{notice.body}</p>
             </div>
             <button
-              className='flex h-12 items-center justify-center rounded-full bg-black px-5 font-semibold text-white transition-transform duration-[120ms] active:scale-[0.97]'
+              className='flex h-12 items-center justify-center rounded-full bg-black px-5 font-semibold text-white transition-transform duration-120 active:scale-[0.97]'
               onClick={() => setNoticeOpen(false)}
             >
               Try again

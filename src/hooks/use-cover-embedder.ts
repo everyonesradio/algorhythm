@@ -1,7 +1,5 @@
-// ** React/Next.js Imports
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import type { EmbeddingModelKey } from "@/lib/embeddings/config";
 import type {
   EmbedWorkerRequest,
@@ -13,7 +11,10 @@ type Status = "loading" | "ready" | "error";
 export const useCoverEmbedder = () => {
   const workerRef = useRef<Worker | null>(null);
   const pending = useRef(
-    new Map<number, { resolve: (v: number[]) => void; reject: (e: Error) => void }>()
+    new Map<
+      number,
+      { resolve: (v: number[]) => void; reject: (e: Error) => void }
+    >()
   );
   const nextId = useRef(0);
 
@@ -79,7 +80,11 @@ export const useCoverEmbedder = () => {
     const id = nextId.current++;
     return new Promise<number[]>((resolve, reject) => {
       pending.current.set(id, { resolve, reject });
-      worker.postMessage({ type: "embed", id, image } satisfies EmbedWorkerRequest);
+      worker.postMessage({
+        type: "embed",
+        id,
+        image,
+      } satisfies EmbedWorkerRequest);
     });
   }, []);
 

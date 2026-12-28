@@ -4,6 +4,7 @@ import type { Embedder } from "@/lib/embeddings/embedder";
 
 import type { IngestOptions, IngestOutcome } from "./ingest";
 import type { MbReleaseGroup } from "./musicbrainz";
+import { VARIOUS_ARTISTS_MBID } from "./vinyl-cleanup";
 import { decideVinyl, type VinylStatus } from "./vinyl-status";
 
 export const REFRESH_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
@@ -12,8 +13,68 @@ export const MAX_ATTEMPTS = 3;
 export const FAILED_RETRY_MS = 24 * 60 * 60 * 1000;
 export const CATALOG_LIMIT = 40;
 export const DISCOGRAPHY_LIMIT = 100;
+// Each costs a MusicBrainz call, so only the newest few we don't know.
+export const PERSON_LIMIT = 20;
 
-export type Trigger = "scan_match" | "scan_confirm" | "scan_pick" | "cli";
+export type JobKind = "artist" | "person";
+
+// Ask again after this: reissues happen.
+export const NOT_VINYL_RECHECK_MS = 90 * 24 * 60 * 60 * 1000;
+
+export const recentlyNotVinyl = (
+  job: { stats: unknown; finishedAt: Date | null },
+  now = Date.now()
+): Set<string> => {
+  const ids = (job.stats as { notVinylIds?: unknown } | null)?.notVinylIds;
+  if (!Array.isArray(ids) || !job.finishedAt) return new Set();
+  if (now - job.finishedAt.getTime() > NOT_VINYL_RECHECK_MS) return new Set();
+  return new Set(ids.filter((id): id is string => typeof id === "string"));
+};
+
+export type Trigger =
+  | "scan_match"
+  | "scan_confirm"
+  | "scan_pick"
+  | "explore_record"
+  | "explore_person"
+  | "explore_similar"
+  | "cli";
+
+export type ExploreTrigger = Extract<
+  Trigger,
+  "explore_record" | "explore_person" | "explore_similar"
+>;
+export const EXPLORE_TRIGGERS: ExploreTrigger[] = [
+  "explore_record",
+  "explore_person",
+  "explore_similar",
+];
+// Explore can be browsed fast (or by a bot): cap what it asks us to learn.
+export const EXPLORE_LEARN_PER_HOUR = 30;
+const HOUR_MS = 60 * 60 * 1000;
+
+export const learnFromExplore = async (
+  prisma: PrismaClient,
+  artist: { mbid: string | null; name: string },
+  trigger: ExploreTrigger,
+  start: (
+    artist: { mbid: string; name: string },
+    trigger: ExploreTrigger
+  ) => void,
+  now = Date.now()
+): Promise<boolean> => {
+  const { mbid, name } = artist;
+  if (!mbid || mbid === VARIOUS_ARTISTS_MBID || !name) return false;
+  const recent = await prisma.ingestJob.count({
+    where: {
+      trigger: { in: EXPLORE_TRIGGERS },
+      updatedAt: { gte: new Date(now - HOUR_MS) },
+    },
+  });
+  if (recent >= EXPLORE_LEARN_PER_HOUR) return false;
+  start({ mbid, name }, trigger);
+  return true;
+};
 
 export const isDue = (
   job: Pick<IngestJob, "status" | "attempts" | "startedAt" | "finishedAt">,
@@ -40,20 +101,36 @@ export const isDue = (
   }
 };
 
-export const requestArtistCatalog = async (
+export const requestArtistCatalog = (
   prisma: PrismaClient,
   artist: { mbid: string; name: string },
   trigger: Trigger,
   now = Date.now()
+) => requestCatalog(prisma, "artist", artist, trigger, now);
+
+/** "artist": their own discography. "person": what they're credited on too. */
+export const requestCatalog = async (
+  prisma: PrismaClient,
+  kind: JobKind,
+  artist: { mbid: string; name: string },
+  trigger: Trigger,
+  now = Date.now()
 ): Promise<string | null> => {
+  if (kind === "artist") {
+    const person = await prisma.ingestJob.findUnique({
+      where: { kind_key: { kind: "person", key: artist.mbid } },
+    });
+    if (person && (person.status === "pending" || !isDue(person, now)))
+      return null;
+  }
   const existing = await prisma.ingestJob.findUnique({
-    where: { kind_key: { kind: "artist", key: artist.mbid } },
+    where: { kind_key: { kind, key: artist.mbid } },
   });
   if (!existing) {
     try {
       const job = await prisma.ingestJob.create({
         data: {
-          kind: "artist",
+          kind,
           key: artist.mbid,
           label: artist.name,
           status: "pending",
@@ -97,6 +174,11 @@ export const claimJob = async (prisma: PrismaClient, id: string) => {
 export type RunnerDeps = {
   discography: (artistMbid: string, limit: number) => Promise<MbReleaseGroup[]>;
   vinylReleases: (artistMbid: string) => Promise<Map<string, number>>;
+  credited?: (personMbid: string) => Promise<MbReleaseGroup[]>;
+  vinylInGroup?: (releaseGroupMbid: string) => Promise<number>;
+  known?: (releaseGroupMbids: string[]) => Promise<Set<string>>;
+  warmExplore?: (releaseGroupMbids: string[]) => Promise<void>;
+  warmAvatars?: (artist: { mbid: string; name: string }) => Promise<unknown>;
   discogsVinyl: (artist: string, title: string) => Promise<number | null>;
   prefetchLinks?: (releaseGroupMbid: string) => Promise<void>;
   saveVinyl: (releaseGroupMbid: string, vinyl: VinylStatus) => Promise<void>;
@@ -107,8 +189,100 @@ export type RunnerDeps = {
   ) => Promise<IngestOutcome>;
   embedder: () => Promise<Embedder>;
   log?: (msg: string) => void;
+  deadline?: number;
+  now?: () => number;
 };
 
+export const CHECKPOINT_EVERY = 5;
+export const PLAN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+type PlanItem = { id: string; title: string; pressings: number };
+
+export type JobStats = {
+  releases: number;
+  vinyl: number;
+  notVinyl: number;
+  unknown: number;
+  added: number;
+  skipped: number;
+  noCover: number;
+  failed: number;
+  known: number;
+  notVinylIds: string[];
+  learned: string[];
+  plan?: { createdAt: string; remaining: PlanItem[] };
+  runs: number;
+};
+
+const freshStats = (): JobStats => ({
+  releases: 0,
+  vinyl: 0,
+  notVinyl: 0,
+  unknown: 0,
+  added: 0,
+  skipped: 0,
+  noCover: 0,
+  failed: 0,
+  known: 0,
+  notVinylIds: [],
+  learned: [],
+  runs: 0,
+});
+
+export const resumablePlan = (stats: unknown, now = Date.now()) => {
+  const s = stats as Partial<JobStats> | null;
+  if (!s?.plan || !Array.isArray(s.plan.remaining)) return null;
+  if (now - Date.parse(s.plan.createdAt) > PLAN_MAX_AGE_MS) return null;
+  return { ...freshStats(), ...s } as JobStats & {
+    plan: NonNullable<JobStats["plan"]>;
+  };
+};
+
+// Best signal for what's in people's crates. Ties keep MusicBrainz order.
+export const byPressings = (groups: PlanItem[]) =>
+  groups
+    .map((g, i) => ({ g, i }))
+    .sort((a, b) => b.g.pressings - a.g.pressings || a.i - b.i)
+    .map(({ g }) => g);
+
+const plan = async (
+  job: IngestJob,
+  deps: RunnerDeps,
+  stats: JobStats
+): Promise<PlanItem[]> => {
+  const own = await deps.discography(job.key, DISCOGRAPHY_LIMIT);
+  const mbVinyl = await deps.vinylReleases(job.key);
+  const isPerson = job.kind === "person" && !!deps.credited;
+  const seen = new Set<string>();
+  const all = [
+    ...(isPerson && deps.credited ? await deps.credited(job.key) : []),
+    ...own,
+  ].filter((g) => !seen.has(g.id) && seen.add(g.id));
+  const known = (await deps.known?.(all.map((g) => g.id))) ?? new Set();
+  const notVinyl = recentlyNotVinyl(job);
+  stats.known = known.size;
+  stats.notVinylIds = [...notVinyl];
+  stats.notVinyl = all.filter(
+    (g) => notVinyl.has(g.id) && !known.has(g.id)
+  ).length;
+  let groups = all.filter((g) => !known.has(g.id) && !notVinyl.has(g.id));
+  if (isPerson && deps.vinylInGroup) {
+    groups = groups.slice(0, PERSON_LIMIT);
+    for (const g of groups) {
+      if (!mbVinyl.has(g.id)) mbVinyl.set(g.id, await deps.vinylInGroup(g.id));
+    }
+  }
+  stats.releases = groups.length;
+  return byPressings(
+    groups.map((g) => ({
+      id: g.id,
+      title: g.title,
+      pressings: mbVinyl.get(g.id) ?? 0,
+    }))
+  );
+};
+
+// Stops at `deps.deadline`, saves progress and goes back to pending to resume.
 export const runArtistJob = async (
   prisma: PrismaClient,
   jobId: string,
@@ -118,82 +292,158 @@ export const runArtistJob = async (
     where: { id: jobId },
   });
   const log = deps.log ?? (() => undefined);
-  const vinylOf = new Map<string, VinylStatus>();
-  const stats = {
-    releases: 0,
-    vinyl: 0,
-    notVinyl: 0,
-    unknown: 0,
-    added: 0,
-    skipped: 0,
-    noCover: 0,
-    failed: 0,
-  };
+  const now = deps.now ?? Date.now;
+  const resumed = resumablePlan(job.stats, now());
+  const stats: JobStats = resumed ?? freshStats();
+  stats.runs++;
   try {
-    const groups = await deps.discography(job.key, DISCOGRAPHY_LIMIT);
-    const mbVinyl = await deps.vinylReleases(job.key);
-    stats.releases = groups.length;
-
-    const toIngest: MbReleaseGroup[] = [];
-    for (const rg of groups) {
-      const vinyl = await decideVinyl(mbVinyl.get(rg.id) ?? 0, () =>
-        deps.discogsVinyl(job.label, rg.title)
+    let remaining = resumed
+      ? resumed.plan.remaining
+      : await plan(job, deps, stats);
+    const planCreatedAt =
+      resumed?.plan.createdAt ?? new Date(now()).toISOString();
+    if (!resumed) {
+      log(
+        `[ingest] ${job.label}: ${remaining.length} records to check, most-pressed first`
       );
-      await deps.saveVinyl(rg.id, vinyl).catch(() => undefined);
-      if (vinyl.status === "yes") stats.vinyl++;
-      else if (vinyl.status === "no") stats.notVinyl++;
-      else stats.unknown++;
-      if (vinyl.status === "yes" && toIngest.length < CATALOG_LIMIT) {
-        toIngest.push(rg);
-        vinylOf.set(rg.id, vinyl);
-      }
     }
-    log(
-      `[ingest] ${job.label}: ${groups.length} releases, ${stats.vinyl} on vinyl` +
-        ` (${stats.notVinyl} not, ${stats.unknown} unknown)`
-    );
+    const discogsArtist =
+      job.kind === "person" && deps.credited ? null : job.label;
 
-    const embedder = toIngest.length ? await deps.embedder() : null;
-    for (const rg of toIngest) {
-      if (!embedder) break;
-      try {
-        const res = await deps.ingest(embedder, rg.id, { augment: true });
-        await deps.saveVinyl(rg.id, vinylOf.get(rg.id)!).catch(() => undefined);
-        if (res.status === "added") stats.added++;
-        else if (res.status === "skipped") stats.skipped++;
-        else if (res.status === "no-cover") stats.noCover++;
-        if (res.status === "added" || res.status === "skipped") {
-          await deps.prefetchLinks?.(rg.id).catch(() => undefined);
+    let embedder: Embedder | null = null;
+    let sinceCheckpoint = 0;
+    const checkpoint = () =>
+      prisma.ingestJob.update({
+        where: { id: jobId },
+        data: {
+          stats: { ...stats, plan: { createdAt: planCreatedAt, remaining } },
+        },
+      });
+
+    while (remaining.length) {
+      if (deps.deadline && now() > deps.deadline) {
+        stats.notVinylIds = stats.notVinylIds.slice(-500);
+        await prisma.ingestJob.update({
+          where: { id: jobId },
+          data: {
+            status: "pending",
+            stats: { ...stats, plan: { createdAt: planCreatedAt, remaining } },
+          },
+        });
+        log(`[ingest] ${job.label}: paused, ${remaining.length} left`);
+        return stats;
+      }
+      const [rg, ...rest] = remaining;
+      remaining = rest;
+      if (stats.learned.length >= CATALOG_LIMIT) break;
+
+      const vinyl = await decideVinyl(rg.pressings, () =>
+        discogsArtist
+          ? deps.discogsVinyl(discogsArtist, rg.title)
+          : Promise.resolve(null)
+      );
+      if (vinyl.status === "no") {
+        stats.notVinyl++;
+        stats.notVinylIds.push(rg.id);
+      } else if (vinyl.status !== "yes") stats.unknown++;
+      else {
+        stats.vinyl++;
+        try {
+          embedder ??= await deps.embedder();
+          const res = await deps.ingest(embedder, rg.id, { augment: true });
+          if (res.status === "added") stats.added++;
+          else if (res.status === "skipped") stats.skipped++;
+          else if (res.status === "no-cover") stats.noCover++;
+          if (res.status === "added" || res.status === "skipped") {
+            stats.learned.push(rg.id);
+            await deps.saveVinyl(rg.id, vinyl).catch(() => undefined);
+            await deps.prefetchLinks?.(rg.id).catch(() => undefined);
+          }
+        } catch (err) {
+          stats.failed++;
+          log(
+            `[ingest] ${job.label}: ${rg.title} failed: ${(err as Error).message}`
+          );
         }
-      } catch (err) {
-        stats.failed++;
-        log(
-          `[ingest] ${job.label}: ${rg.title} failed: ${(err as Error).message}`
-        );
+      }
+      if (++sinceCheckpoint >= CHECKPOINT_EVERY) {
+        sinceCheckpoint = 0;
+        await checkpoint();
       }
     }
+
+    stats.notVinylIds = stats.notVinylIds.slice(-500);
+    delete stats.plan;
+    await deps.warmExplore?.(stats.learned).catch(() => undefined);
+    await deps
+      .warmAvatars?.({ mbid: job.key, name: job.label })
+      .catch(() => undefined);
     await prisma.ingestJob.update({
       where: { id: jobId },
       data: {
         status: "done",
         stats,
-        finishedAt: new Date(),
+        finishedAt: new Date(now()),
         error: null,
         attempts: 0,
       },
     });
-    log(`[ingest] ${job.label}: done ${JSON.stringify(stats)}`);
+    log(
+      `[ingest] ${job.label}: done in ${stats.runs} run(s): ${stats.vinyl} on vinyl, ` +
+        `${stats.added} added (${stats.notVinyl} not, ${stats.unknown} unknown)`
+    );
   } catch (err) {
     await prisma.ingestJob.update({
       where: { id: jobId },
       data: {
         status: "failed",
-        stats,
-        finishedAt: new Date(),
+        stats: { ...stats },
+        finishedAt: new Date(now()),
         error: (err as Error).message.slice(0, 500),
       },
     });
     log(`[ingest] ${job.label}: failed: ${(err as Error).message}`);
   }
   return stats;
+};
+
+const TRIGGER_PRIORITY: Record<string, number> = {
+  scan_match: 0,
+  scan_confirm: 0,
+  scan_pick: 0,
+  cli: 1,
+  explore_record: 2,
+  explore_person: 2,
+  explore_similar: 3,
+};
+const priorityOf = (trigger: string | null) =>
+  TRIGGER_PRIORITY[trigger ?? ""] ?? 2;
+
+export const runDueJobs = async (
+  prisma: PrismaClient,
+  deps: RunnerDeps,
+  now = Date.now
+) => {
+  const jobs = await prisma.ingestJob.findMany({
+    where: { status: { in: ["pending", "running", "failed"] } },
+    orderBy: { updatedAt: "asc" },
+    take: 200,
+  });
+  const due = jobs
+    .filter((j) => isDue(j, now()))
+    .sort((a, b) => priorityOf(a.trigger) - priorityOf(b.trigger));
+  let ran = 0;
+  for (const job of due) {
+    if (deps.deadline && now() > deps.deadline) break;
+    if (job.status !== "pending") {
+      await prisma.ingestJob.update({
+        where: { id: job.id },
+        data: requeue(job),
+      });
+    }
+    if (!(await claimJob(prisma, job.id))) continue;
+    await runArtistJob(prisma, job.id, deps);
+    ran++;
+  }
+  return { due: due.length, open: jobs.length, ran };
 };

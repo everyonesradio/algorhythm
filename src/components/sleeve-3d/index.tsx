@@ -1,11 +1,8 @@
-// ** React/Next.js Imports
-import React from "react";
+import type React from "react";
 
-// ** Third-Party Imports
 import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 
-// ** Custom Components, Hooks, Utils, etc.
 import Vinyl3D from "@/components/vinyl-cover";
 
 const Sleeve3D: React.FC<{ coverArt: string | null }> = ({ coverArt }) => (

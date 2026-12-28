@@ -8,11 +8,11 @@ Once installed, the generic output stops: the empty state that says "No items fo
 
 Build it. Plan it. Review it. That's the whole system.
 
-| Skill | What it does | Say something like |
-| --- | --- | --- |
-| **playbook-build** | Designs any moment a user will experience: screens, flows, copy, components. Picks 2 to 4 plays that reinforce each other and names them so you learn the system as you go. | "Design the onboarding for my meditation app" · "Write the empty state for the saved items tab" · "What should this button say?" |
-| **playbook-plan** | Turns a goal or a stuck metric into a prioritised play stack with a measurement plan. Diagnoses why the number isn't moving before prescribing. | "My D7 retention is stuck at 12%" · "How do I get more free users to upgrade?" · "What should we build next to improve activation?" |
-| **playbook-review** | Reviews an existing flow, screen, spec, or piece of copy at a high craft bar. Flags what fails the playbook and shows the fix. Approval is earned, not default. | "Would you ship this paywall?" · "Review my signup flow" · "What's wrong with this notification copy?" |
+| Skill               | What it does                                                                                                                                                                | Say something like                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **playbook-build**  | Designs any moment a user will experience: screens, flows, copy, components. Picks 2 to 4 plays that reinforce each other and names them so you learn the system as you go. | "Design the onboarding for my meditation app" · "Write the empty state for the saved items tab" · "What should this button say?"    |
+| **playbook-plan**   | Turns a goal or a stuck metric into a prioritised play stack with a measurement plan. Diagnoses why the number isn't moving before prescribing.                             | "My D7 retention is stuck at 12%" · "How do I get more free users to upgrade?" · "What should we build next to improve activation?" |
+| **playbook-review** | Reviews an existing flow, screen, spec, or piece of copy at a high craft bar. Flags what fails the playbook and shows the fix. Approval is earned, not default.             | "Would you ship this paywall?" · "Review my signup flow" · "What's wrong with this notification copy?"                              |
 
 In Claude, you don't even have to name a skill: it notices when a task touches a user-facing moment and applies the right one on its own. In other tools, point your AI at the skill that matches the job and ask away.
 

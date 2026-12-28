@@ -188,3 +188,35 @@ export const spotifyAlbumTracks = async (id: string) =>
       }[];
     }>(`albums/${encodeURIComponent(id)}/tracks?limit=50`)
   )?.items ?? null;
+
+export type SpotifyArtist = {
+  id: string;
+  name: string;
+  images: { url: string; width: number | null; height: number | null }[];
+  followers?: { total: number };
+  external_urls: { spotify: string };
+};
+
+const SPOTIFY_ID = /^[A-Za-z0-9]{22}$/;
+
+/** Up to 50 artists per call. */
+export const spotifyArtists = async (ids: string[]) => {
+  const out: SpotifyArtist[] = [];
+  const valid = [...new Set(ids.filter((id) => SPOTIFY_ID.test(id)))];
+  for (let i = 0; i < valid.length; i += 50) {
+    const res = await spotifyGet<{ artists: (SpotifyArtist | null)[] }>(
+      `artists?ids=${valid.slice(i, i + 50).join(",")}`
+    );
+    if (!res) throw new Error("Spotify unavailable");
+    out.push(...res.artists.filter((a): a is SpotifyArtist => !!a));
+  }
+  return out;
+};
+
+export const searchSpotifyArtists = async (name: string) => {
+  const res = await spotifyGet<{ artists: { items: SpotifyArtist[] } }>(
+    `search?type=artist&limit=10&q=${encodeURIComponent(name)}`
+  );
+  if (!res) throw new Error("Spotify unavailable");
+  return res.artists.items;
+};

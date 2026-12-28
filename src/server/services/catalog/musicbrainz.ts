@@ -62,6 +62,7 @@ export type MbReleaseGroup = {
   tags?: MbTag[];
   genres?: MbTag[];
   score?: number;
+  relations?: { type: string; url?: { resource: string } }[];
 };
 
 export type CatalogAlbum = {
@@ -127,7 +128,6 @@ export const normalizeName = (s: string) =>
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
-    // Discogs titles sometimes embed zero-width spaces.
     .replace(/[\u200B-\u200D\uFEFF]/g, "")
     .replace(/[’'`]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
@@ -199,10 +199,10 @@ export const releaseGroupsForTag = (tag: string, limit: number) =>
     limit
   );
 
-// Search results lack genres; the full lookup has them.
+// Search results lack genres. url-rels saves a second fetch for links.
 export const lookupReleaseGroup = (mbid: string) =>
   mbGet<MbReleaseGroup>(`release-group/${mbid}`, {
-    inc: "artist-credits+genres+tags",
+    inc: "artist-credits+genres+tags+url-rels",
   });
 
 export const coverArtUrl = (mbid: string, size: 250 | 500 | 1200 = 500) =>
@@ -368,11 +368,15 @@ export type MbMediaRelease = {
   media?: { format?: string | null }[];
 };
 
+// Enough to rank by pressings without eating a job's time budget (1.2s a page).
+export const MAX_RELEASE_PAGES = 10;
+
 export const officialReleasesWithMedia = async (
-  by: { artist: string } | { releaseGroup: string }
+  by: { artist: string } | { releaseGroup: string },
+  maxPages = MAX_RELEASE_PAGES
 ) => {
   const out: MbMediaRelease[] = [];
-  for (let offset = 0; ;) {
+  for (let offset = 0, page = 0; page < maxPages; page++) {
     const res = await mbGet<{
       "release-count": number;
       releases: MbMediaRelease[];
@@ -387,8 +391,9 @@ export const officialReleasesWithMedia = async (
     });
     out.push(...res.releases);
     offset += res.releases.length;
-    if (offset >= res["release-count"] || res.releases.length === 0) return out;
+    if (offset >= res["release-count"] || res.releases.length === 0) break;
   }
+  return out;
 };
 
 export const artistNameById = async (artistMbid: string) =>
@@ -407,7 +412,7 @@ export const releaseIdForUrl = async (url: string): Promise<string | null> => {
       inc: "release-rels",
     }
   ).catch((err: Error) => {
-    if (/MusicBrainz 404/.test(err.message)) return null;
+    if (err.message.includes("MusicBrainz 404")) return null;
     throw err;
   });
   return res?.relations?.find((r) => r.release)?.release?.id ?? null;
@@ -449,17 +454,30 @@ const wikidataOf = (
     ?.find((r) => r.type === "wikidata")
     ?.url?.resource.match(/(Q\d+)$/)?.[1] ?? null;
 
-export const releaseGroupLinks = async (releaseGroupMbid: string) => {
-  const res = await mbGet<{
-    relations?: { type: string; url?: { resource: string } }[];
-  }>(`release-group/${releaseGroupMbid}`, { inc: "url-rels" });
-  return {
-    wikidata: wikidataOf(res.relations),
-    reviews: (res.relations ?? [])
-      .filter((r) => r.type === "review" && r.url)
-      .map((r) => r.url!.resource),
-  };
-};
+export const linksOf = (
+  relations?: { type: string; url?: { resource: string } }[]
+) => ({
+  wikidata: wikidataOf(relations),
+  reviews: (relations ?? []).flatMap((r) =>
+    r.type === "review" && r.url ? [r.url.resource] : []
+  ),
+});
+
+export const releaseGroupLinks = async (releaseGroupMbid: string) =>
+  linksOf(
+    (
+      await mbGet<{
+        relations?: { type: string; url?: { resource: string } }[];
+      }>(`release-group/${releaseGroupMbid}`, { inc: "url-rels" })
+    ).relations
+  );
+
+export const artistUrlRelations = async (artistMbid: string) =>
+  (
+    await mbGet<{
+      relations?: { type: string; url?: { resource: string } }[];
+    }>(`artist/${artistMbid}`, { inc: "url-rels" })
+  ).relations ?? [];
 
 export const artistWikidata = async (artistMbid: string) =>
   wikidataOf(
@@ -491,3 +509,66 @@ export const releasesWithTracks = async (releaseGroupMbid: string) =>
       limit: "25",
     })
   ).releases;
+
+type MbNamed = { id: string; name: string; disambiguation?: string };
+
+export type MbRelation = {
+  type: string;
+  "target-type": string;
+  direction?: "forward" | "backward";
+  attributes?: string[];
+  artist?: MbNamed;
+  place?: MbNamed;
+  label?: MbNamed;
+  work?: { id: string; title: string; relations?: MbRelation[] };
+  recording?: { id: string; title: string };
+  url?: { resource: string };
+  release?: {
+    id: string;
+    title: string;
+    date?: string;
+    disambiguation?: string;
+  };
+  release_group?: {
+    id: string;
+    title: string;
+    "first-release-date"?: string;
+    "primary-type"?: string | null;
+  };
+};
+
+export type MbCreditRelease = {
+  id: string;
+  title: string;
+  "label-info"?: { label?: MbNamed | null }[];
+  relations?: MbRelation[];
+  media?: {
+    tracks?: {
+      title: string;
+      recording: { id: string; title: string; relations?: MbRelation[] };
+    }[];
+  }[];
+};
+
+export const releaseWithCredits = (releaseId: string) =>
+  mbGet<MbCreditRelease>(`release/${releaseId}`, {
+    inc: "artist-rels+place-rels+label-rels+labels+recordings+recording-level-rels+work-rels+work-level-rels",
+  });
+
+export type MbArtistCredits = MbNamed & {
+  type?: string;
+  country?: string;
+  relations?: MbRelation[];
+};
+
+export const artistWithCredits = (artistMbid: string) =>
+  mbGet<MbArtistCredits>(`artist/${artistMbid}`, {
+    inc: "release-rels+release-group-rels+url-rels",
+  });
+
+export const releaseGroupOfRelease = async (releaseId: string) =>
+  (
+    await mbGet<{ "release-group"?: { id: string } }>(`release/${releaseId}`, {
+      inc: "release-groups",
+    })
+  )["release-group"]?.id ?? null;

@@ -14,7 +14,6 @@ const hit = (
 
 describe("suggestArtists", () => {
   it("offers distinct artists, best first (measured DAMN. scan)", () => {
-    // Real nearest albums for the DAMN. cover: Kendrick is 2nd, not 1st.
     const s = suggestArtists([
       hit(0.708, "Frank Ocean"),
       hit(0.699, "Kendrick Lamar"),
@@ -22,18 +21,24 @@ describe("suggestArtists", () => {
       hit(0.671, "Tyler, the Creator"),
       hit(0.654, "Kendrick Lamar"),
     ]);
-    expect(s.map((a) => a.name)).toEqual([
-      "Frank Ocean",
-      "Kendrick Lamar",
-      "Childish Gambino",
+    expect(s.map((a) => a.name)).toEqual(["Frank Ocean", "Kendrick Lamar"]);
+  });
+
+  it("offers nothing for a cover that is only loosely near everything", () => {
+    const s = suggestArtists([
+      hit(0.672, "Sade"),
+      hit(0.664, "Daft Punk"),
+      hit(0.651, "Radiohead"),
+      hit(0.62, "Sade"),
     ]);
+    expect(s).toEqual([]);
   });
 
   it("does not repeat an artist with several near albums", () => {
     const s = suggestArtists([
-      hit(0.7, "Kendrick Lamar"),
-      hit(0.69, "Kendrick Lamar"),
-      hit(0.65, "SZA"),
+      hit(0.72, "Kendrick Lamar"),
+      hit(0.71, "Kendrick Lamar"),
+      hit(0.69, "SZA"),
     ]);
     expect(s.map((a) => a.name)).toEqual(["Kendrick Lamar", "SZA"]);
   });

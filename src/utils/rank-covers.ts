@@ -11,7 +11,7 @@ export const rankCoversByScan = async <T extends { thumbUrl: string }>(
   const canvas = document.createElement("canvas");
   const pool = items.slice(0, opts.limit ?? 12);
 
-  const bitmaps: Promise<ImageBitmap | null>[] = new Array(pool.length);
+  const bitmaps = new Array<Promise<ImageBitmap | null>>(pool.length);
   let next = 0;
   const loadOne = async (i: number) => {
     try {

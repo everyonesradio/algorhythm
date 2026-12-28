@@ -3,8 +3,7 @@ import { ACTIVE_EMBEDDING_MODEL } from "@/lib/embeddings/config";
 import { loadEmbedder } from "@/lib/embeddings/embedder";
 
 export type EmbedWorkerRequest =
-  | { type: "load" }
-  | { type: "embed"; id: number; image: ImageData };
+  { type: "load" } | { type: "embed"; id: number; image: ImageData };
 
 export type EmbedWorkerResponse =
   | { type: "progress"; file?: string; progress?: number; status: string }

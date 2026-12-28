@@ -1,11 +1,10 @@
-// ** React/Next.js Imports
 import { useRouter } from "next/router";
 import React from "react";
 
-// ** Third-Party Imports
 import Marquee from "react-fast-marquee";
 
-// ** Icon Imports
+import { useWaitlistJoined } from "@/hooks/use-waitlist-joined";
+
 import { PiStarFourFill } from "react-icons/pi";
 
 const Banner = () => {
@@ -20,6 +19,9 @@ const Banner = () => {
   };
 
   const bannerMessage = getBannerMessage(currentRoute);
+  const joined = useWaitlistJoined();
+
+  if (joined && currentRoute !== "/scan-vinyl") return null;
 
   return (
     <Marquee className='bg-black py-2' speed={75} autoFill={true}>

@@ -13,6 +13,9 @@ the Claude Code entry point.
 - Engineering: vendored under `.agents/skills/` (also linked from
   `.claude/skills/`). Router: **`/ask-matt`**
 - First-time config: **`/setup-matt-pocock-skills`**
+- Security: any review touching user input, the shared catalog/index, secrets,
+  CI, headers, or an LLM/agent/MCP tool follows
+  **`.claude/skills/security-harness/`** and the local threat model in `.security/` (gitignored)
 
 Non-trivial work → **`deepen-task`**, then the product flow. Skip only for
 continuations, meta, or explicit **skip deepen** / **just do it**.
@@ -23,7 +26,10 @@ Every branch starts from a ticket in the Notion Project Plan: `TS-<id>/<slug>`.
 
 - `TS-<id>` is the ticket's Task ID; the slug is 2–3 lowercase words, kebab-case
 - No ticket yet? Create one first
-- Never commit to `main`; no username prefixes
+- Branch from the latest `develop` and open the PR into `develop` (staging);
+  `main` is production. Never commit to `main` or `develop`; no username prefixes
+- Deploy: a PR from `develop` into `main` titled `Deploy to prod (M/D)`, then a
+  PR from `main` into `develop` titled `Sync w/ main (M/D)`
 
 ```
 ❌ feature/soundcloud-official-artist-links-only
@@ -71,7 +77,8 @@ PR titles are **not** commit messages. They are a short Title Case headline for 
 
 - Next.js **pages** router (not App Router)
 - API surface is **tRPC** (`src/server/api/`)
-- Data: **Prisma + MongoDB** (`Waitlist`, `Album`, `CoverEmbedding`,
+- Data: **Prisma + MongoDB** (`Waitlist`, `Album`, `CoverEmbedding`, `LibraryEntry`,
+  `User`, `Crate`, `Follow`,
   `ScanEvent`)
 - Recognition: **image retrieval**, not classification. CLIP embeds the cover
   in the browser (transformers.js Web Worker); MongoDB Atlas `$vectorSearch`

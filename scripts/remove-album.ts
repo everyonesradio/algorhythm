@@ -9,9 +9,8 @@
  */
 import "./lib/load-env";
 
-import { parseArgs } from "node:util";
-
 import { PrismaClient } from "@prisma/client";
+import { parseArgs } from "node:util";
 
 const { values } = parseArgs({
   options: {

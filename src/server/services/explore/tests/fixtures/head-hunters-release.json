@@ -1,0 +1,1216 @@
+{
+  "id": "2015c6da-dc0c-3b97-be8e-bc9c85ddf327",
+  "title": "Head Hunters",
+  "label-info": [
+    {
+      "label": {
+        "id": "011d1192-6f65-45bd-85c4-0400dd45693e",
+        "name": "Columbia"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "type": "instrument",
+      "target-type": "artist",
+      "direction": "backward",
+      "attributes": [
+        "clavinet",
+        "electric piano",
+        "other instruments",
+        "synthesizer"
+      ],
+      "artist": {
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "name": "Herbie Hancock"
+      }
+    },
+    {
+      "type": "instrument",
+      "target-type": "artist",
+      "direction": "backward",
+      "attributes": ["electric upright bass", "other instruments"],
+      "artist": {
+        "id": "43eea62e-6972-46d0-b750-ade06ea4b06f",
+        "name": "Paul Jackson"
+      }
+    },
+    {
+      "type": "instrument",
+      "target-type": "artist",
+      "direction": "backward",
+      "attributes": ["membranophone"],
+      "artist": {
+        "id": "1081d9bb-17fa-43cf-8b2e-05f7e6029f70",
+        "name": "Harvey Mason"
+      }
+    },
+    {
+      "type": "instrument",
+      "target-type": "artist",
+      "direction": "backward",
+      "attributes": [
+        "alto flute",
+        "basset clarinet",
+        "other instruments",
+        "soprano saxophone",
+        "tenor saxophone"
+      ],
+      "artist": {
+        "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+        "name": "Bennie Maupin"
+      }
+    },
+    {
+      "type": "instrument",
+      "target-type": "artist",
+      "direction": "backward",
+      "attributes": [
+        "balafon",
+        "cabasa",
+        "congas",
+        "gankogui",
+        "other instruments",
+        "shekere",
+        "surdo",
+        "tambourine"
+      ],
+      "artist": {
+        "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+        "name": "Bill Summers"
+      }
+    },
+    {
+      "type": "liner notes",
+      "target-type": "artist",
+      "direction": "backward",
+      "attributes": [],
+      "artist": {
+        "id": "894fb25a-c8a2-4967-ab90-74556ac67a4b",
+        "name": "Scott H. Thompson"
+      }
+    },
+    {
+      "type": "producer",
+      "target-type": "artist",
+      "direction": "backward",
+      "attributes": [],
+      "artist": {
+        "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+        "name": "Herbie Hancock"
+      }
+    },
+    {
+      "type": "producer",
+      "target-type": "artist",
+      "direction": "backward",
+      "attributes": [],
+      "artist": {
+        "id": "a00d67ce-ce50-4f96-9733-e62650cbcc90",
+        "name": "David Rubinson"
+      }
+    }
+  ],
+  "media": [
+    {
+      "tracks": [
+        {
+          "title": "Chameleon",
+          "recording": {
+            "id": "1df11035-0a12-4bce-ab72-41bbd0f9fde3",
+            "title": "Chameleon",
+            "relations": [
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["Rhodes piano"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["clavinet"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["synthesizer"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["mar\u00edmbula"],
+                "artist": {
+                  "id": "43eea62e-6972-46d0-b750-ade06ea4b06f",
+                  "name": "Paul Jackson"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["electric bass guitar"],
+                "artist": {
+                  "id": "43eea62e-6972-46d0-b750-ade06ea4b06f",
+                  "name": "Paul Jackson"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["bass"],
+                "artist": {
+                  "id": "43eea62e-6972-46d0-b750-ade06ea4b06f",
+                  "name": "Paul Jackson"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["drums (drum set)"],
+                "artist": {
+                  "id": "1081d9bb-17fa-43cf-8b2e-05f7e6029f70",
+                  "name": "Harvey Mason"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["soprano saxophone"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["tenor saxophone"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["bass clarinet"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["alto flute"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["congas"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["shekere"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["balafon"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["agog\u00f4"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["cabasa"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["whistle"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["tambourine"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["percussion"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["surdo"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["gankogui"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["percussion"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "producer",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": [],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "producer",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": [],
+                "artist": {
+                  "id": "a00d67ce-ce50-4f96-9733-e62650cbcc90",
+                  "name": "David Rubinson"
+                }
+              },
+              {
+                "type": "phonographic copyright",
+                "target-type": "label",
+                "direction": "backward",
+                "attributes": [],
+                "label": {
+                  "id": "bf519cd2-4e1e-46bf-948b-615f75424606",
+                  "name": "Sony Music Entertainment Inc."
+                }
+              },
+              {
+                "type": "recorded at",
+                "target-type": "place",
+                "direction": "backward",
+                "attributes": [],
+                "place": {
+                  "id": "43a838c5-cbd3-4bc1-86a7-e7d189dafd7e",
+                  "name": "Different Fur Studios"
+                }
+              },
+              {
+                "type": "recorded at",
+                "target-type": "place",
+                "direction": "backward",
+                "attributes": [],
+                "place": {
+                  "id": "48dd8d93-daf5-432a-bef8-f739f3fccb10",
+                  "name": "Wally Heider Studios"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "Watermelon Man",
+          "recording": {
+            "id": "de86fef7-3973-404c-ba44-0d38c4a510c1",
+            "title": "Watermelon Man",
+            "relations": [
+              {
+                "type": "arranger",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": [],
+                "artist": {
+                  "id": "1081d9bb-17fa-43cf-8b2e-05f7e6029f70",
+                  "name": "Harvey Mason"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["Rhodes piano"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["clavinet"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["synthesizer"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["mar\u00edmbula"],
+                "artist": {
+                  "id": "43eea62e-6972-46d0-b750-ade06ea4b06f",
+                  "name": "Paul Jackson"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["electric bass guitar"],
+                "artist": {
+                  "id": "43eea62e-6972-46d0-b750-ade06ea4b06f",
+                  "name": "Paul Jackson"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["drums (drum set)"],
+                "artist": {
+                  "id": "1081d9bb-17fa-43cf-8b2e-05f7e6029f70",
+                  "name": "Harvey Mason"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["soprano saxophone"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["tenor saxophone"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["bass clarinet"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["alto flute"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["congas"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["shekere"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["balafon"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["agog\u00f4"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["cabasa"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["whistle"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["tambourine"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["percussion"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["surdo"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["gankogui"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["percussion"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "producer",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": [],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "producer",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": [],
+                "artist": {
+                  "id": "a00d67ce-ce50-4f96-9733-e62650cbcc90",
+                  "name": "David Rubinson"
+                }
+              },
+              {
+                "type": "phonographic copyright",
+                "target-type": "label",
+                "direction": "backward",
+                "attributes": [],
+                "label": {
+                  "id": "bf519cd2-4e1e-46bf-948b-615f75424606",
+                  "name": "Sony Music Entertainment Inc."
+                }
+              },
+              {
+                "type": "recorded at",
+                "target-type": "place",
+                "direction": "backward",
+                "attributes": [],
+                "place": {
+                  "id": "43a838c5-cbd3-4bc1-86a7-e7d189dafd7e",
+                  "name": "Different Fur Studios"
+                }
+              },
+              {
+                "type": "recorded at",
+                "target-type": "place",
+                "direction": "backward",
+                "attributes": [],
+                "place": {
+                  "id": "48dd8d93-daf5-432a-bef8-f739f3fccb10",
+                  "name": "Wally Heider Studios"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "Sly",
+          "recording": {
+            "id": "aba0c047-a912-4fa9-8744-8e6fc175b3ba",
+            "title": "Sly",
+            "relations": [
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["Rhodes piano"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["clavinet"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["synthesizer"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["mar\u00edmbula"],
+                "artist": {
+                  "id": "43eea62e-6972-46d0-b750-ade06ea4b06f",
+                  "name": "Paul Jackson"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["electric bass guitar"],
+                "artist": {
+                  "id": "43eea62e-6972-46d0-b750-ade06ea4b06f",
+                  "name": "Paul Jackson"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["drums (drum set)"],
+                "artist": {
+                  "id": "1081d9bb-17fa-43cf-8b2e-05f7e6029f70",
+                  "name": "Harvey Mason"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["soprano saxophone"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["tenor saxophone"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["bass clarinet"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["alto flute"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["congas"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["shekere"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["balafon"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["agog\u00f4"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["cabasa"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["whistle"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["tambourine"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["percussion"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["surdo"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["gankogui"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["percussion"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "producer",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": [],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "producer",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": [],
+                "artist": {
+                  "id": "a00d67ce-ce50-4f96-9733-e62650cbcc90",
+                  "name": "David Rubinson"
+                }
+              },
+              {
+                "type": "phonographic copyright",
+                "target-type": "label",
+                "direction": "backward",
+                "attributes": [],
+                "label": {
+                  "id": "bf519cd2-4e1e-46bf-948b-615f75424606",
+                  "name": "Sony Music Entertainment Inc."
+                }
+              },
+              {
+                "type": "recorded at",
+                "target-type": "place",
+                "direction": "backward",
+                "attributes": [],
+                "place": {
+                  "id": "43a838c5-cbd3-4bc1-86a7-e7d189dafd7e",
+                  "name": "Different Fur Studios"
+                }
+              },
+              {
+                "type": "recorded at",
+                "target-type": "place",
+                "direction": "backward",
+                "attributes": [],
+                "place": {
+                  "id": "48dd8d93-daf5-432a-bef8-f739f3fccb10",
+                  "name": "Wally Heider Studios"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "Vein Melter",
+          "recording": {
+            "id": "a5dcc78c-7f10-45ee-b33e-56e69d023be9",
+            "title": "Vein Melter",
+            "relations": [
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["Rhodes piano"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["clavinet"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["synthesizer"],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["mar\u00edmbula"],
+                "artist": {
+                  "id": "43eea62e-6972-46d0-b750-ade06ea4b06f",
+                  "name": "Paul Jackson"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["electric bass guitar"],
+                "artist": {
+                  "id": "43eea62e-6972-46d0-b750-ade06ea4b06f",
+                  "name": "Paul Jackson"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["drums (drum set)"],
+                "artist": {
+                  "id": "1081d9bb-17fa-43cf-8b2e-05f7e6029f70",
+                  "name": "Harvey Mason"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["soprano saxophone"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["tenor saxophone"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["bass clarinet"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["alto flute"],
+                "artist": {
+                  "id": "c0050289-6969-437d-be83-0fcb608ead5c",
+                  "name": "Bennie Maupin"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["congas"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["shekere"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["balafon"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["agog\u00f4"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["cabasa"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["whistle"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["tambourine"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["percussion"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["surdo"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["gankogui"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "instrument",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": ["percussion"],
+                "artist": {
+                  "id": "85c62467-5f87-4f81-aeae-f02f7a67ee71",
+                  "name": "Bill Summers"
+                }
+              },
+              {
+                "type": "producer",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": [],
+                "artist": {
+                  "id": "27613b78-1b9d-4ec3-9db5-fa0743465fdd",
+                  "name": "Herbie Hancock"
+                }
+              },
+              {
+                "type": "producer",
+                "target-type": "artist",
+                "direction": "backward",
+                "attributes": [],
+                "artist": {
+                  "id": "a00d67ce-ce50-4f96-9733-e62650cbcc90",
+                  "name": "David Rubinson"
+                }
+              },
+              {
+                "type": "phonographic copyright",
+                "target-type": "label",
+                "direction": "backward",
+                "attributes": [],
+                "label": {
+                  "id": "bf519cd2-4e1e-46bf-948b-615f75424606",
+                  "name": "Sony Music Entertainment Inc."
+                }
+              },
+              {
+                "type": "recorded at",
+                "target-type": "place",
+                "direction": "backward",
+                "attributes": [],
+                "place": {
+                  "id": "43a838c5-cbd3-4bc1-86a7-e7d189dafd7e",
+                  "name": "Different Fur Studios"
+                }
+              },
+              {
+                "type": "recorded at",
+                "target-type": "place",
+                "direction": "backward",
+                "attributes": [],
+                "place": {
+                  "id": "48dd8d93-daf5-432a-bef8-f739f3fccb10",
+                  "name": "Wally Heider Studios"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

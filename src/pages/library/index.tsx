@@ -1,20 +1,22 @@
-// ** React/Next.js Imports
+import dynamic from "next/dynamic";
 import Head from "next/head";
 import Link from "next/link";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 
-// ** Third-Party Imports
 import { Loader2 } from "lucide-react";
 
-// ** Custom Components, Hooks, Utils, etc.
-import DigitalAlbum from "@/components/digital-album";
 import LibraryCard from "@/components/library-card";
 import type { VinylAlbum } from "@/types/api";
 import { albumPath } from "@/utils/album-path";
 import { api } from "@/utils/trpc";
 
-// ** Icon Imports
 import { IoCameraOutline } from "react-icons/io5";
+
+// three.js is ~900KB: load it when an album opens, not with the page.
+const DigitalAlbum = dynamic(() => import("@/components/digital-album"), {
+  ssr: false,
+});
 
 type Sort = "recent" | "most";
 
@@ -50,6 +52,7 @@ const LibraryPage = () => {
   const [selected, setSelected] = useState<VinylAlbum | null>(null);
   const [open, setOpen] = useState(false);
 
+  const me = api.crate.me.useQuery(undefined, { staleTime: 60_000 });
   const stats = api.library.stats.useQuery(undefined, { staleTime: 60_000 });
   const facets = api.library.facets.useQuery(undefined, { staleTime: 300_000 });
   const list = api.library.list.useInfiniteQuery(
@@ -59,7 +62,6 @@ const LibraryPage = () => {
       staleTime: 30_000,
     }
   );
-  // Offset paging can repeat a record if a new find lands meanwhile.
   const items = (list.data?.pages.flatMap((p) => p.items) ?? []).filter(
     (item, i, all) => all.findIndex((x) => x.album.id === item.album.id) === i
   );
@@ -94,13 +96,34 @@ const LibraryPage = () => {
                 </p>
               )}
             </div>
-            <Link
-              href='/'
-              className='flex items-center gap-2 rounded-full bg-black px-4 py-2.5 text-sm font-medium text-white transition-transform duration-[120ms] active:scale-[0.97]'
-            >
-              <IoCameraOutline className='text-lg' />
-              Scan a record
-            </Link>
+            <div className='flex items-center gap-4'>
+              {me.data?.user ? (
+                <Link
+                  href={
+                    me.data.user.handle
+                      ? `/@${me.data.user.handle}`
+                      : "/account"
+                  }
+                  className='text-sm underline underline-offset-2'
+                >
+                  Your crate
+                </Link>
+              ) : me.data?.enabled ? (
+                <Link
+                  href='/sign-in'
+                  className='text-sm underline underline-offset-2'
+                >
+                  Sign in
+                </Link>
+              ) : null}
+              <Link
+                href='/'
+                className='flex items-center gap-2 rounded-full bg-black px-4 py-2.5 text-sm font-medium text-white transition-transform duration-120 active:scale-[0.97]'
+              >
+                <IoCameraOutline className='text-lg' />
+                Scan a record
+              </Link>
+            </div>
           </header>
 
           <div className='flex flex-col gap-3'>
@@ -121,7 +144,7 @@ const LibraryPage = () => {
                 role='group'
                 aria-label='Genre'
               >
-                {facets.data!.genres.map((g) => (
+                {facets.data?.genres.map((g) => (
                   <Chip
                     key={g}
                     capitalize
@@ -139,7 +162,7 @@ const LibraryPage = () => {
                 role='group'
                 aria-label='Decade'
               >
-                {facets.data!.decades.map((d) => (
+                {facets.data?.decades.map((d) => (
                   <Chip
                     key={d}
                     active={decade === d}
