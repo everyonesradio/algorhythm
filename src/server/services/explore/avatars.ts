@@ -38,15 +38,20 @@ const norm = (s: string) =>
     .replace(/[^a-z0-9]+/g, "");
 
 /**
- * A name match counts only when exactly one result has exactly that name.
- * Two Bill Evanses means we don't know which, so: no photo.
+ * A name match counts only when Spotify's top-ranked exact-name result is the
+ * only exact-name result with photos. Empty duplicate profiles (there's a
+ * photo-less second "Miles Davis") don't count against it; three Bill Evanses
+ * with photos do, so: no photo.
  */
 export const matchByName = (
   name: string,
   candidates: SpotifyArtist[]
 ): SpotifyArtist | null => {
   const exact = candidates.filter((c) => norm(c.name) === norm(name));
-  return exact.length === 1 ? exact[0] : null;
+  const withPhotos = exact.filter((c) => c.images.length > 0);
+  return withPhotos.length === 1 && exact[0] === withPhotos[0]
+    ? withPhotos[0]
+    : null;
 };
 
 /** The smallest image that's still sharp at our size, else the largest. */
@@ -118,6 +123,8 @@ export type AvatarDeps = {
   search: (name: string) => Promise<SpotifyArtist[]>;
   /** The artist's Spotify link on MusicBrainz (one call each, 1/s). */
   spotifyIdFor: (mbid: string) => Promise<string | null>;
+  /** Spotify IDs from Wikidata, many artists in one call. */
+  wikidataIds?: (mbids: string[]) => Promise<Map<string, string>>;
 };
 
 export type AvatarPerson = {
@@ -128,8 +135,8 @@ export type AvatarPerson = {
 
 /**
  * - `cached`: only what's already known (instant; for lists).
- * - `name`: unique exact-name match on Spotify (fast; for well-known artists).
- * - `lookup`: the MusicBrainz link (exact; slow, so background only).
+ * - `name`: Wikidata (exact, batched), then an exact-name match on Spotify.
+ * - `lookup`: Wikidata, then the MusicBrainz link (exact; slow, background).
  * People with a known Spotify ID are always resolved by ID.
  */
 export type AvatarMode = "cached" | "name" | "lookup";
@@ -163,6 +170,16 @@ export const getAvatars = async (
   const failed = new Set<string>();
   for (const p of missing) {
     if (p.spotifyId) ids.set(p.mbid, p.spotifyId);
+  }
+  // Exact and batched: Wikidata knows most well-known artists' Spotify IDs.
+  if (mode !== "cached" && deps.wikidataIds) {
+    const ask = missing.filter((p) => !ids.has(p.mbid)).map((p) => p.mbid);
+    if (ask.length) {
+      const found = await deps
+        .wikidataIds(ask)
+        .catch(() => new Map<string, string>());
+      for (const [mbid, id] of found) ids.set(mbid, id);
+    }
   }
   if (mode === "lookup") {
     for (const p of missing) {

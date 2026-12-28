@@ -49,8 +49,9 @@ const headerAvatar = async (
   prisma: PrismaClient,
   person: { mbid: string; name: string; spotifyId?: string | null }
 ) => {
-  if (!person.spotifyId) return null;
-  const { avatars } = await getAvatars(prisma, [person], "cached", avatarDeps);
+  // No Spotify link on MusicBrainz: Wikidata, then a safe name match.
+  const mode = person.spotifyId ? "cached" : "name";
+  const { avatars } = await getAvatars(prisma, [person], mode, avatarDeps);
   return avatars[person.mbid] ?? null;
 };
 
