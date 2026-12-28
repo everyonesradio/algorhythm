@@ -190,3 +190,40 @@ export const wikidataInfo = async (qid: string) => {
     scores,
   };
 };
+
+const MBID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const SPOTIFY_ARTIST_ID = /^[A-Za-z0-9]{22}$/;
+
+/**
+ * Spotify artist IDs for MusicBrainz artists, from Wikidata (P434 → P1902):
+ * an exact match for most known artists, many at once, without MusicBrainz's
+ * 1 request a second. Only validated MBIDs go into the query.
+ */
+export const spotifyIdsFromWikidata = async (
+  mbids: string[]
+): Promise<Map<string, string>> => {
+  const ids = [...new Set(mbids.map((m) => m.toLowerCase()))]
+    .filter((m) => MBID.test(m))
+    .slice(0, 50);
+  if (!ids.length) return new Map();
+  const query = `SELECT ?mb ?sp WHERE { VALUES ?mb { ${ids
+    .map((m) => `"${m}"`)
+    .join(" ")} } ?item wdt:P434 ?mb ; wdt:P1902 ?sp . }`;
+  const { data, transient } = await fetchJson<{
+    results: { bindings: { mb: { value: string }; sp: { value: string } }[] };
+  }>(
+    `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(query)}`
+  );
+  if (!data) {
+    if (transient) throw new Error("Wikidata unavailable");
+    return new Map();
+  }
+  const out = new Map<string, string>();
+  for (const b of data.results.bindings) {
+    // Some items list several: keep the first valid one.
+    if (!out.has(b.mb.value) && SPOTIFY_ARTIST_ID.test(b.sp.value)) {
+      out.set(b.mb.value, b.sp.value);
+    }
+  }
+  return out;
+};

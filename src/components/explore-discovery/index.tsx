@@ -58,25 +58,10 @@ export const useExplorePrefetch = () => {
 
 type ArtistAvatar = { image: string; spotifyUrl: string } | null;
 
-/** Spotify's full logo: required next to anything shown from Spotify. */
-export const PhotosFromSpotify = () => (
-  <span className='flex items-center gap-1.5 text-[11px] text-black/45'>
-    Photos from
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img
-      src='/images/spotify/full-logo-black.svg'
-      alt='Spotify'
-      width={70}
-      height={19}
-      className='h-auto w-[70px]'
-    />
-  </span>
-);
-
 /**
  * The artist's photo, uncropped with a small radius (Spotify's terms),
- * or their initial when we aren't sure who they are. A photo opens the
- * artist on Spotify: the link back Spotify's terms ask for.
+ * or their initial when we aren't sure who they are. A photo carries
+ * Spotify's icon and opens the artist on Spotify.
  */
 export const ArtistPhoto = ({
   name,
@@ -95,16 +80,26 @@ export const ArtistPhoto = ({
       aria-label={`${name} on Spotify`}
       className='shrink-0 transition-transform duration-120 active:scale-[0.97]'
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={avatar.image}
-        alt=''
-        width={size}
-        height={size}
-        loading='lazy'
-        style={{ width: size, height: size }}
-        className='rounded-[4px] bg-black/5 object-contain'
-      />
+      <span className='relative block' style={{ width: size, height: size }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={avatar.image}
+          alt=''
+          width={size}
+          height={size}
+          loading='lazy'
+          className='h-full w-full rounded-[4px] bg-black/5 object-contain'
+        />
+        {/* Spotify's icon: where the photo comes from. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src='/images/spotify/icon-green.svg'
+          alt='Spotify'
+          width={21}
+          height={21}
+          className='absolute bottom-1 right-1 h-[21px] w-[21px]'
+        />
+      </span>
     </a>
   ) : (
     <span
@@ -135,7 +130,6 @@ const PeopleGrid = ({
     <section className='flex flex-col gap-3'>
       <div className='flex items-center justify-between gap-3'>
         <Label>{title}</Label>
-        {people.some((p) => p.avatar) && <PhotosFromSpotify />}
       </div>
       <ul className='grid grid-cols-3 gap-3'>
         {people.map((p) => (

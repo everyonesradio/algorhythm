@@ -6,7 +6,6 @@ import React, { useState } from "react";
 // ** Custom Components, Hooks, Utils, etc.
 import {
   ArtistPhoto,
-  PhotosFromSpotify,
   SimilarArtists,
   useExplorePrefetch,
   WorkedWith,
@@ -137,11 +136,6 @@ const ExploreArtistPage = ({ mbid }: Props) => {
               </h1>
               {data.detail && (
                 <p className='text-sm text-black/55'>{data.detail}</p>
-              )}
-              {data.avatar && (
-                <span className='pt-1'>
-                  <PhotosFromSpotify />
-                </span>
               )}
             </div>
           </header>

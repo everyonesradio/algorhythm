@@ -28,6 +28,7 @@ import type { DetailsDeps } from "@/server/services/library/album-details";
 import {
   enwikiTitle,
   songExploderSearch,
+  spotifyIdsFromWikidata,
   wikipediaHtml,
 } from "@/server/services/library/wikidata";
 
@@ -64,4 +65,5 @@ export const avatarDeps: AvatarDeps = {
   byIds: spotifyArtists,
   search: searchSpotifyArtists,
   spotifyIdFor: async (mbid) => spotifyIdOf(await artistUrlRelations(mbid)),
+  wikidataIds: spotifyIdsFromWikidata,
 };

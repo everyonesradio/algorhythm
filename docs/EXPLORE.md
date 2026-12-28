@@ -121,17 +121,20 @@ Artist photos come from Spotify, only when we're sure who it is:
    with" use only this. Collaborators we don't know yet are looked up after
    the response (at most 10 a request, background lane), and catalog jobs
    fill the artist and their collaborators.
-2. **Name:** for "Listeners also play" (well-known artists), a Spotify search
-   counts only when exactly one result has exactly that name. Anyone
-   ambiguous (there are several Bill Evanses) gets the exact lookup instead.
-3. Otherwise: initials. A wrong face is worse than a letter.
+2. **Wikidata:** the artist's Spotify ID (P1902) by MusicBrainz ID (P434),
+   many artists in one SPARQL call. Exact, and covers most well-known
+   artists whose MusicBrainz page has no Spotify link (Miles Davis).
+3. **Name:** a Spotify search counts only when its top exact-name result is
+   the only exact-name result with photos. Empty duplicate profiles don't
+   block it; several Bill Evanses with photos do, and get the exact lookup.
+4. Otherwise: initials. A wrong face is worse than a letter.
 
 Spotify's terms shape the UI and the cache:
 
 - Photos are uncropped, with a 4px radius (8px on the large header).
 - Tapping a photo opens the artist on Spotify (the required link back); the
   name opens their Explore page.
-- Spotify's full logo ("Photos from Spotify") sits on any section with photos.
+- Spotify's icon sits in the bottom-right corner of every photo.
 - Only the image URL is cached (`avatar:<mbid>` in `ExploreCache`), for 7
   days; a Spotify failure retries within the hour.
 

@@ -98,6 +98,24 @@ describe("matchByName", () => {
     expect(matchByName("The Meters", [artist("m", "Meters")])?.id).toBe("m");
   });
 
+  it("ignores a photo-less duplicate profile (the real Miles Davis case)", () => {
+    expect(
+      matchByName("Miles Davis", [
+        artist("0kbYTNQb4Pb1rPbbaF0pT4", "Miles Davis"),
+        artist("dupe", "Miles Davis", false),
+      ])?.id
+    ).toBe("0kbYTNQb4Pb1rPbbaF0pT4");
+  });
+
+  it("refuses when Spotify's top exact match has no photo", () => {
+    expect(
+      matchByName("Miles Davis", [
+        artist("dupe", "Miles Davis", false),
+        artist("0kbYTNQb4Pb1rPbbaF0pT4", "Miles Davis"),
+      ])
+    ).toBeNull();
+  });
+
   it("refuses when two artists share the name: a wrong face is worse than a letter", () => {
     expect(
       matchByName("Bill Evans", [
@@ -189,6 +207,39 @@ describe("getAvatars", () => {
       NOW
     );
     expect(exact.avatars["bill-piano"]?.spotifyUrl).toContain(BILL_PIANO);
+  });
+
+  it("finds the exact Spotify ID on Wikidata before trying names", async () => {
+    const prisma = fakePrisma();
+    const d = deps({
+      wikidataIds: vi.fn(async () => new Map([["bill-piano", BILL_PIANO]])),
+    });
+    const res = await getAvatars(
+      prisma as never,
+      [{ mbid: "bill-piano", name: "Bill Evans" }],
+      "name",
+      d,
+      NOW
+    );
+    expect(res.avatars["bill-piano"]?.spotifyUrl).toContain(BILL_PIANO);
+    expect(d.search).not.toHaveBeenCalled();
+  });
+
+  it("falls back to names when Wikidata is down", async () => {
+    const prisma = fakePrisma();
+    const d = deps({
+      wikidataIds: vi.fn(async () => {
+        throw new Error("Wikidata unavailable");
+      }),
+    });
+    const res = await getAvatars(
+      prisma as never,
+      [{ mbid: "miles", name: "Miles Davis" }],
+      "name",
+      d,
+      NOW
+    );
+    expect(res.avatars.miles?.image).toContain("0kbYTNQb4Pb1rPbbaF0pT4");
   });
 
   it("caches 'no Spotify link' as settled after the exact lookup", async () => {
