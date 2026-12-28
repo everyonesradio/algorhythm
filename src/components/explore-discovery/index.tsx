@@ -88,16 +88,16 @@ export const ArtistPhoto = ({
           width={size}
           height={size}
           loading='lazy'
-          className='h-full w-full rounded-[4px] bg-black/5 object-contain'
+          className='h-full w-full rounded-[4px] bg-black/5 object-cover'
         />
-        {/* Spotify's icon: where the photo comes from. */}
+        {/* Spotify's icon, centred on the photo's bottom-right corner. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src='/images/spotify/icon-green.svg'
           alt='Spotify'
           width={21}
           height={21}
-          className='absolute bottom-1 right-1 h-[21px] w-[21px]'
+          className='absolute bottom-0 right-0 h-[21px] w-[21px] translate-x-1/2 translate-y-1/2'
         />
       </span>
     </a>
