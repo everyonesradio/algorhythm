@@ -19,7 +19,7 @@
 .DS_Store
 *.pem
 *.txt
-/.vscode/
+/.vscode/*
 
 # debug
 npm-debug.log*
