@@ -94,6 +94,33 @@ are validated before they become links.
 Deploying needs `prisma db push` for the `CreditLink` collection. Records
 cached before this change rebuild once (cache version 3) and join the map.
 
+## Avatars
+
+Artist photos come from Spotify, only when we're sure who it is:
+
+1. **Exact:** the Spotify link on the artist's MusicBrainz page, then one
+   batched `GET /v1/artists?ids=` call. Person headers and "Often worked
+   with" use only this. Collaborators we don't know yet are looked up after
+   the response (at most 10 a request, background lane), and catalog jobs
+   fill the artist and their collaborators.
+2. **Wikidata:** the artist's Spotify ID (P1902) by MusicBrainz ID (P434),
+   many artists in one SPARQL call. Exact, and covers most well-known
+   artists whose MusicBrainz page has no Spotify link (Miles Davis).
+3. **Name:** a Spotify search counts only when its top exact-name result is
+   the only exact-name result with photos. Empty duplicate profiles don't
+   block it; several Bill Evanses with photos do, and get the exact lookup.
+4. Otherwise: initials. A wrong face is worse than a letter.
+
+Spotify's terms shape the UI and the cache:
+
+- Photos fill their square (cropped to fit), with a 4px radius.
+- Tapping a photo opens the artist on Spotify (the required link back); the
+  name opens their Explore page.
+- Spotify's icon sits on the bottom-right corner of every photo, half
+  outside it.
+- Only the image URL is cached (`avatar:<mbid>` in `ExploreCache`), for 7
+  days; a Spotify failure retries within the hour.
+
 ## Coverage
 
 Older jazz, soul and funk records are well credited; many recent releases

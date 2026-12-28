@@ -469,6 +469,14 @@ export const releaseGroupLinks = async (releaseGroupMbid: string) =>
     ).relations
   );
 
+/** An artist's URL links (Spotify, Wikidata, ...). */
+export const artistUrlRelations = async (artistMbid: string) =>
+  (
+    await mbGet<{
+      relations?: { type: string; url?: { resource: string } }[];
+    }>(`artist/${artistMbid}`, { inc: "url-rels" })
+  ).relations ?? [];
+
 export const artistWikidata = async (artistMbid: string) =>
   wikidataOf(
     (
@@ -514,6 +522,7 @@ export type MbRelation = {
   label?: MbNamed;
   work?: { id: string; title: string; relations?: MbRelation[] };
   recording?: { id: string; title: string };
+  url?: { resource: string };
   release?: {
     id: string;
     title: string;
@@ -554,7 +563,8 @@ export type MbArtistCredits = MbNamed & {
 
 export const artistWithCredits = (artistMbid: string) =>
   mbGet<MbArtistCredits>(`artist/${artistMbid}`, {
-    inc: "release-rels+release-group-rels",
+    // url-rels: the Spotify link for their avatar, in the same call.
+    inc: "release-rels+release-group-rels+url-rels",
   });
 
 export const releaseGroupOfRelease = async (releaseId: string) =>

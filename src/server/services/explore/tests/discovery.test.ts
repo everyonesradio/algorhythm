@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   creditLinksFor,
   digNext,
+  getSimilarArtists,
   workedWith,
 } from "@/server/services/explore/explore";
 import { similarFromRows } from "@/server/services/explore/similar";
@@ -155,5 +156,38 @@ describe("similarFromRows", () => {
       )
     ).toEqual([{ mbid: miles, name: "Miles Davis" }]);
     expect(similarFromRows({ error: "nope" }, self)).toEqual([]);
+  });
+});
+
+describe("getSimilarArtists", () => {
+  it("doesn't cache a failed ListenBrainz call, so the next visit tries again", async () => {
+    const rows = new Map<string, unknown>();
+    const prisma = {
+      exploreCache: {
+        findUnique: async ({ where }: { where: { key: string } }) =>
+          rows.has(where.key) ? { data: rows.get(where.key) } : null,
+        upsert: async ({
+          where,
+          create,
+        }: {
+          where: { key: string };
+          create: { data: unknown };
+        }) => {
+          rows.set(where.key, create.data);
+        },
+      },
+    } as never;
+    const down = { similar: async () => ({ artists: [], transient: true }) };
+    expect(await getSimilarArtists(prisma, "h", down)).toEqual([]);
+    expect(rows.size).toBe(0);
+    const up = {
+      similar: async () => ({
+        artists: [{ mbid: "m", name: "Miles Davis" }],
+        transient: false,
+      }),
+    };
+    expect(await getSimilarArtists(prisma, "h", up)).toEqual([
+      { mbid: "m", name: "Miles Davis" },
+    ]);
   });
 });

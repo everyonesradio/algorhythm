@@ -56,14 +56,117 @@ export const useExplorePrefetch = () => {
   return { person, record };
 };
 
-const Avatar = ({ name }: { name: string }) => (
-  <span
-    aria-hidden
-    className='flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-black font-eightbitdragon text-lg text-white'
-  >
-    {name.trim().charAt(0).toUpperCase()}
-  </span>
-);
+type ArtistAvatar = { image: string; spotifyUrl: string } | null;
+
+/**
+ * The artist's photo, uncropped with a small radius (Spotify's terms),
+ * or their initial when we aren't sure who they are. A photo carries
+ * Spotify's icon and opens the artist on Spotify.
+ */
+export const ArtistPhoto = ({
+  name,
+  avatar,
+  size,
+}: {
+  name: string;
+  avatar: ArtistAvatar;
+  size: number;
+}) =>
+  avatar ? (
+    <a
+      href={avatar.spotifyUrl}
+      target='_blank'
+      rel='noreferrer'
+      aria-label={`${name} on Spotify`}
+      className='shrink-0 transition-transform duration-120 active:scale-[0.97]'
+    >
+      <span className='relative block' style={{ width: size, height: size }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={avatar.image}
+          alt=''
+          width={size}
+          height={size}
+          loading='lazy'
+          className='h-full w-full rounded-[4px] bg-black/5 object-cover'
+        />
+        {/* Spotify's icon, centred on the photo's bottom-right corner. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src='/images/spotify/icon-green.svg'
+          alt='Spotify'
+          width={21}
+          height={21}
+          className='absolute bottom-0 right-0 h-[21px] w-[21px] translate-x-[30%] translate-y-[30%]'
+        />
+      </span>
+    </a>
+  ) : (
+    <span
+      aria-hidden
+      style={{ width: size, height: size, fontSize: size * 0.38 }}
+      className='flex shrink-0 items-center justify-center rounded-[4px] bg-black font-eightbitdragon text-white'
+    >
+      {name.trim().charAt(0).toUpperCase()}
+    </span>
+  );
+
+type TilePerson = {
+  mbid: string;
+  name: string;
+  avatar: ArtistAvatar;
+  detail?: string;
+};
+
+const PeopleGrid = ({
+  title,
+  people,
+}: {
+  title: string;
+  people: TilePerson[];
+}) => {
+  const prefetch = useExplorePrefetch();
+  return (
+    <section className='flex flex-col gap-3'>
+      <div className='flex items-center justify-between gap-3'>
+        <Label>{title}</Label>
+      </div>
+      <ul className='grid grid-cols-3 gap-3'>
+        {people.map((p) => (
+          <li
+            key={p.mbid}
+            className='flex flex-col items-center gap-1.5 rounded-xl bg-white/70 p-3 text-center ring-1 ring-black/5'
+          >
+            {p.avatar ? (
+              <ArtistPhoto name={p.name} avatar={p.avatar} size={64} />
+            ) : (
+              <Link
+                href={`/explore/artist/${p.mbid}`}
+                {...prefetch.person(p.mbid)}
+                tabIndex={-1}
+                aria-hidden
+              >
+                <ArtistPhoto name={p.name} avatar={null} size={64} />
+              </Link>
+            )}
+            <Link
+              href={`/explore/artist/${p.mbid}`}
+              {...prefetch.person(p.mbid)}
+              className='flex flex-col items-center gap-0.5 transition-transform duration-120 active:scale-[0.97]'
+            >
+              <span className='line-clamp-2 text-sm font-medium leading-tight'>
+                {p.name}
+              </span>
+              {p.detail && (
+                <span className='text-xs text-black/45'>{p.detail}</span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
 
 /** Listeners also play: from ListenBrainz listening data. */
 export const SimilarArtists = ({ artistMbid }: { artistMbid: string }) => {
@@ -71,30 +174,9 @@ export const SimilarArtists = ({ artistMbid }: { artistMbid: string }) => {
     { mbid: artistMbid },
     { staleTime: STALE, retry: false }
   );
-  const prefetch = useExplorePrefetch();
-  const artists = similar.data?.slice(0, 6) ?? [];
+  const artists = similar.data ?? [];
   if (!artists.length) return null;
-  return (
-    <section className='flex flex-col gap-3'>
-      <Label>Listeners also play</Label>
-      <ul className='grid grid-cols-3 gap-3'>
-        {artists.map((a) => (
-          <li key={a.mbid}>
-            <Link
-              href={`/explore/artist/${a.mbid}`}
-              {...prefetch.person(a.mbid)}
-              className='flex h-full flex-col items-center gap-2 rounded-xl bg-white/70 p-3 text-center ring-1 ring-black/5 transition-transform duration-120 active:scale-[0.97]'
-            >
-              <Avatar name={a.name} />
-              <span className='line-clamp-2 text-sm font-medium leading-tight'>
-                {a.name}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+  return <PeopleGrid title='Listeners also play' people={artists} />;
 };
 
 /** Records that share the most players with this one. */
@@ -148,26 +230,15 @@ export const WorkedWith = ({ mbid }: { mbid: string }) => {
     { mbid },
     { staleTime: STALE, retry: false }
   );
-  const prefetch = useExplorePrefetch();
-  const list = people.data ?? [];
+  const list = (people.data ?? []).slice(0, 9);
   if (!list.length) return null;
   return (
-    <section className='flex flex-col gap-3'>
-      <Label>Often worked with</Label>
-      <ul className='flex flex-wrap gap-2'>
-        {list.map((p) => (
-          <li key={p.mbid}>
-            <Link
-              href={`/explore/artist/${p.mbid}`}
-              {...prefetch.person(p.mbid)}
-              className='flex items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 py-1.5 text-sm transition-transform duration-120 active:scale-[0.97]'
-            >
-              {p.name}
-              <span className='text-black/40'>{p.records}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <PeopleGrid
+      title='Often worked with'
+      people={list.map((p) => ({
+        ...p,
+        detail: `${p.records} record${p.records === 1 ? "" : "s"}`,
+      }))}
+    />
   );
 };
