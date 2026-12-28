@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "NODE_ENV=test vitest",
-    "postinstall": "prisma generate",
+    "postinstall": "prisma generate --no-hints",
     "prebuild": "prisma generate && ([ -n \"$SKIP_ENV_VALIDATION\" ] || prisma db push)",
     "type-check": "tsc --noEmit",
     "vinyl:seed": "tsx scripts/seed-covers.ts",
@@ -96,5 +96,14 @@
       "deepmerge-ts": "^8.0.2"
     }
   },
-  "prettier": "@everyonesradio/config/prettier"
+  "prettier": "@everyonesradio/config/prettier",
+  "allowScripts": {
+    "@prisma/client": true,
+    "@prisma/engines": true,
+    "esbuild": true,
+    "fsevents": true,
+    "onnxruntime-node": false,
+    "prisma": true,
+    "protobufjs": false
+  }
 }
