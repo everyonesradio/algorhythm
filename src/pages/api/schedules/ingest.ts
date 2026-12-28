@@ -9,13 +9,8 @@ import {
 import { runDueJobs } from "@/server/services/catalog/queue";
 import { logger } from "@/utils/logger";
 
-/**
- * Vercel Schedule (every 15 minutes): finish catalog jobs that were paused
- * at their time budget, cut off, or are due a retry. Scans first.
- *
- * Public route, so it requires `Authorization: Bearer $CRON_SECRET`, which
- * Vercel sends. No secret configured means nobody can run it.
- */
+// Public route: Vercel sends `Authorization: Bearer $CRON_SECRET`. With no
+// secret configured, nobody can run it.
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse

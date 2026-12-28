@@ -1,4 +1,3 @@
-// ** React/Next.js Imports
 import type React from "react";
 
 export const scannedTimes = (count: number) =>
@@ -11,7 +10,6 @@ interface Props {
   coverUrl: string | null;
   count: number;
   onOpen: () => void;
-  /** Replaces the scan count, e.g. when a find was added to a crate. */
   note?: string;
 }
 

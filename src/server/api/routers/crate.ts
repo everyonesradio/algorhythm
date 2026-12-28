@@ -1,8 +1,6 @@
-// ** Third-Party Imports
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { albumSelect } from "@/server/api/album-select";
 import {
   createTRPCRouter,
@@ -43,7 +41,6 @@ const run = async <T>(fn: () => Promise<T>) => {
 };
 
 export const crateRouter = createTRPCRouter({
-  /** Who's signed in, and their crate handle if they've picked one. */
   me: publicProcedure.query(async ({ ctx }) => {
     const user = ctx.session?.user;
     if (!user) return { enabled: accountsEnabled(), user: null };
@@ -63,7 +60,6 @@ export const crateRouter = createTRPCRouter({
       run(() => setHandle(ctx.prisma, ctx.user.id, input.handle))
     ),
 
-  /** First sign-in on a device: move its anonymous finds into the crate. */
   claim: protectedProcedure
     .input(z.object({ deviceKey }))
     .mutation(({ ctx, input }) =>

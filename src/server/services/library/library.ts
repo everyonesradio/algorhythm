@@ -57,7 +57,6 @@ export const addFind = async (
     scanId: string;
     albumId: string;
     deviceKey: string;
-    /** Signed in: the find goes into this account's crate. */
     userId?: string | null;
   },
   now = Date.now()

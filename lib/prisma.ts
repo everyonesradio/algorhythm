@@ -1,9 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 
-// PrismaClient is attached to the `global` object in development to prevent
-// exhausting your database connection limit.
-
-// Learn more: https://pris.ly/d/help/next-js-best-practices
+// Reuse one client in development, or hot reloads exhaust the connection limit.
 
 declare global {
   var prisma: PrismaClient | undefined;

@@ -1,8 +1,6 @@
-// ** React/Next.js Imports
 import type React from "react";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 
-// ** Third-Party Imports
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -34,7 +32,6 @@ const Sleeve: React.FC<{ url: string }> = ({ url }) => {
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
   });
-  // BoxGeometry material order: +x, -x, +y, -y, +z (front), -z (back)
   const materials = useMemo(() => {
     const edge = new THREE.MeshStandardMaterial({ color: "#1a1a1a" });
     const front = new THREE.MeshBasicMaterial({ map: texture });

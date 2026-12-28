@@ -14,7 +14,6 @@ const hit = (
 
 describe("suggestArtists", () => {
   it("offers distinct artists, best first (measured DAMN. scan)", () => {
-    // Real nearest albums for the DAMN. cover: Kendrick is 2nd, not 1st.
     const s = suggestArtists([
       hit(0.708, "Frank Ocean"),
       hit(0.699, "Kendrick Lamar"),
@@ -26,7 +25,6 @@ describe("suggestArtists", () => {
   });
 
   it("offers nothing for a cover that is only loosely near everything", () => {
-    // Hub-like profile: many artists around 0.6-0.67, none standing out.
     const s = suggestArtists([
       hit(0.672, "Sade"),
       hit(0.664, "Daft Punk"),

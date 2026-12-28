@@ -1,13 +1,10 @@
-// ** React/Next.js Imports
 import Link from "next/link";
 import type React from "react";
 import { useState } from "react";
 
-// ** Third-Party Imports
 import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { markWaitlistJoined } from "@/hooks/use-waitlist-joined";
 import { api } from "@/utils/trpc";
 
@@ -23,7 +20,6 @@ const swap = {
 const Waitlist = () => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-  // Honeypot: hidden from people, filled in by bots.
   const [hp, setHp] = useState("");
   const join = api.waitlist.add.useMutation();
 
@@ -101,7 +97,6 @@ const Waitlist = () => {
                 aria-invalid={!!error}
                 aria-describedby='waitlist-msg waitlist-consent'
                 disabled={join.isPending}
-                // 16px text on mobile stops iOS zooming in on focus.
                 className='h-12 w-full rounded-full border-2 border-black bg-white px-5 text-base placeholder:text-black/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-black/15 disabled:opacity-60 aria-[invalid=true]:border-red-600'
               />
               <button

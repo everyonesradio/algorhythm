@@ -1,15 +1,11 @@
-// ** React/Next.js Imports
 import type React from "react";
 
-// ** Third-Party Imports
 import { Loader2 } from "lucide-react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import SearchCard from "@/components/search-card";
 import type { VinylAlbum } from "@/types/api";
 import { api } from "@/utils/trpc";
 
-// ** Icon Imports
 import { FaSpotify } from "react-icons/fa6";
 
 const StreamingLinks: React.FC<{

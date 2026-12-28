@@ -3,12 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { l2Normalize } from "@/lib/embeddings/vector";
 import { findSpotifyAlbum } from "@/server/services/catalog/spotify";
 
-/**
- * Exercises identify -> confirm / pick against an in-memory stand-in for the
- * Prisma calls the router makes, using the brute-force ("local") search mode.
- * The background catalog ingest and MusicBrainz are mocked: we assert that
- * ingest is *requested*, not that it runs.
- */
+// In-memory Prisma w/ brute-force search; ingest and MusicBrainz are mocked.
 process.env.VECTOR_SEARCH_MODE = "local";
 
 vi.mock("@/server/services/catalog/background", () => ({
@@ -229,7 +224,7 @@ describe("vinyl router", () => {
     });
     expect(res.status).toBe("matched");
     expect(res.matches[0].album.title).toBe("Voodoo");
-    expect(res.matches).toHaveLength(1); // Baduizm is far below the candidate bar
+    expect(res.matches).toHaveLength(1);
     expect(res.artistSuggestions).toEqual([]);
     expect(res.scanId).toBeTruthy();
     expect(prisma.scans).toHaveLength(1);
@@ -322,7 +317,6 @@ describe("vinyl router", () => {
   });
 
   describe("unknown album by a known artist (the GNX case)", () => {
-    // A new Kendrick cover: shares the Kendrick "style" but is neither album.
     const gnxScan = () => vec(12);
 
     it("suggests the artists of the nearest covers", async () => {
@@ -353,7 +347,6 @@ describe("vinyl router", () => {
         artistMbid: KDOT,
       });
       const added = prisma.albums.find((a) => a.sourceKey === `mb:${GNX}`)!;
-      // No Spotify match here, so the MusicBrainz cover.
       expect(added.coverUrl).toBe(
         `https://coverartarchive.org/release-group/${GNX}/front-500`
       );
@@ -367,7 +360,6 @@ describe("vinyl router", () => {
         "scan_pick"
       );
 
-      // Next time the same cover is scanned, it matches the new album.
       const again = await caller.identify({
         model: "clip-vit-b32",
         vectors: [gnxScan()],

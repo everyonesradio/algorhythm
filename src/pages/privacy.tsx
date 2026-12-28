@@ -1,12 +1,9 @@
-// ** React/Next.js Imports
 import Head from "next/head";
 import Link from "next/link";
 import type React from "react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { LEGAL } from "@/config/legal";
 
-// ** Icon Imports
 import { IoArrowBack } from "react-icons/io5";
 
 const Section = ({
@@ -22,7 +19,6 @@ const Section = ({
   </section>
 );
 
-/** What we collect, why, who handles it and how to get it removed. */
 const Privacy = () => (
   <>
     <Head>

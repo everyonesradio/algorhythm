@@ -1,12 +1,9 @@
-// ** React/Next.js Imports
 import type React from "react";
 import { useEffect, useState } from "react";
 
-// ** Third-Party Imports
 import { ArrowLeft, Loader2, Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import Sheet from "@/components/sheet";
 import type { VinylMatch } from "@/types/api";
 import { rankCoversByScan } from "@/utils/rank-covers";
@@ -374,8 +371,6 @@ const CandidateSheet: React.FC<Props> = ({
                 <span className='sr-only'>Search for the artist</span>
                 <Search className='pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400' />
                 <input
-                  // Search is the only way forward when there's nothing to
-                  // guess, so go straight to it.
                   autoFocus={!matches.length && !artistSuggestions.length}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -384,7 +379,6 @@ const CandidateSheet: React.FC<Props> = ({
                       ? "Someone else? Search artist"
                       : "Search artist"
                   }
-                  // 16px stops iOS zooming in on focus.
                   className='h-12 w-full rounded-full border-2 border-gray-200 bg-white pl-10 pr-4 text-base focus:border-black focus:outline-none'
                 />
               </label>

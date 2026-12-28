@@ -1,4 +1,3 @@
-// ** Custom Components, Hooks, Utils, etc.
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 
 import { crateRouter } from "./routers/crate";

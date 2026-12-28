@@ -180,7 +180,7 @@ describe("getAlbumDetails", () => {
       "Pitchfork",
       "BBC Music",
     ]);
-    expect(album.extra.keep).toBe(1); // other extra fields survive
+    expect(album.extra.keep).toBe(1);
 
     await getAlbumDetails(prisma, "a", d, NOW + 1000);
     expect(d.releasesWithTracks).toHaveBeenCalledTimes(1);

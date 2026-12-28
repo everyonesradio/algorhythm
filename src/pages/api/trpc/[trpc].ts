@@ -1,7 +1,5 @@
-// ** Third-Party Imports
 import * as trpcNext from "@trpc/server/adapters/next";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { env } from "@/env";
 import { appRouter } from "@/server/api/context";
 import { createTRPCContext } from "@/server/api/trpc";

@@ -1,14 +1,11 @@
-// ** React/Next.js Imports
 import { type ReactNode, useState } from "react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import type {
   Reading,
   SongExploderEpisode,
   WikipediaStory,
 } from "@/server/services/explore/story";
 
-// ** Third-Party Imports
 import { IoArrowForward, IoInformationCircleOutline } from "react-icons/io5";
 
 const Label = ({ children }: { children: ReactNode }) => (
@@ -26,7 +23,6 @@ export const StorySection = ({ story }: { story: WikipediaStory }) => {
   const [open, setOpen] = useState(false);
   const [showSource, setShowSource] = useState(false);
   const total = story.sections.reduce((n, s) => n + s.blocks.length, 0);
-  // Only the first couple of paragraphs until asked: a wall of text on a phone.
   const sections = open
     ? story.sections
     : story.sections.reduce<{ shown: number; out: WikipediaStory["sections"] }>(
@@ -45,7 +41,6 @@ export const StorySection = ({ story }: { story: WikipediaStory }) => {
     <section className='flex flex-col gap-3'>
       <div className='flex items-center justify-between'>
         <Label>The story</Label>
-        {/* The licence needs a credit; it lives here, out of the way. */}
         <button
           type='button'
           aria-label='Where this text comes from'

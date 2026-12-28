@@ -127,9 +127,9 @@ describe("addFind", () => {
 
   it("refuses a record the scan didn't identify", async () => {
     for (const scan of [
-      scanRow({ topAlbumIds: [OTHER, ALBUM] }), // only the runner-up
-      scanRow({ status: "ambiguous" }), // nothing chosen yet
-      scanRow({ confirmedAlbumId: OTHER }), // the person said it's another one
+      scanRow({ topAlbumIds: [OTHER, ALBUM] }),
+      scanRow({ status: "ambiguous" }),
+      scanRow({ confirmedAlbumId: OTHER }),
     ]) {
       const { prisma } = fakePrisma([scan]);
       await expect(add(prisma)).rejects.toMatchObject({

@@ -1,8 +1,6 @@
-// ** Third-Party Imports
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import { UnsupportedLinkError } from "@/server/services/links/resolve-link";
 import { resolveLinkOnServer } from "@/server/services/links/server";

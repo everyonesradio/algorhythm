@@ -31,7 +31,6 @@ const GROUPS = [
 ] as const;
 type GroupLabel = (typeof GROUPS)[number];
 
-// MusicBrainz relationship type → where it goes and how it reads.
 const ROLE: Record<string, { group: GroupLabel; role: string }> = {
   producer: { group: "Produced by", role: "Producer" },
   composer: { group: "Written by", role: "Composer" },
@@ -82,7 +81,6 @@ const roleNames = (rel: MbRelation, base: string) => {
   const attrs = rel.attributes ?? [];
   const mods = attrs.filter((a) => MODIFIERS.has(a));
   const rest = attrs.filter((a) => !MODIFIERS.has(a) && a !== "task");
-  // Instruments and vocals name the instrument itself ("Rhodes piano").
   if (rel.type === "instrument" || rel.type === "vocal") {
     const named = rest.filter((a) => a !== "other instruments");
     if (named.length) return named;
@@ -139,7 +137,6 @@ export const creditsFromRelease = (release: MbCreditRelease): RecordCredits => {
     for (const track of medium.tracks ?? []) {
       for (const rel of track.recording.relations ?? []) {
         add(rel);
-        // Writers sit on the work the recording performs.
         if (rel.type === "performance" && rel.work) {
           for (const w of rel.work.relations ?? []) add(w);
         }
@@ -168,7 +165,6 @@ export const creditsFromRelease = (release: MbCreditRelease): RecordCredits => {
 const creditCount = (c: RecordCredits) =>
   c.groups.reduce((n, g) => n + g.people.length, 0);
 
-// Prefer the release with the most tracks listed; vinyl first, then oldest.
 export const creditCandidates = (releases: MbTrackRelease[], max = 2) =>
   [...releases]
     .filter((r) => r.media?.some((m) => m.tracks?.length))
@@ -182,8 +178,6 @@ export const creditCandidates = (releases: MbTrackRelease[], max = 2) =>
     })
     .slice(0, max)
     .map((r) => r.id);
-
-// ── A person's other records ─────────────────────────────────────────────────
 
 export type PersonRecord = {
   kind: "release-group" | "release";
@@ -199,7 +193,6 @@ export type Person = {
   detail: string | null;
   credited: PersonRecord[];
   own: PersonRecord[];
-  /** Their Spotify artist, from MusicBrainz: the exact avatar match. */
   spotifyId?: string | null;
 };
 
@@ -225,7 +218,6 @@ export const personFromArtist = (
   }));
   const ownTitles = new Set(own.map((r) => normalizeName(r.title)));
 
-  // Releases repeat per pressing: one row per title, oldest year, all roles.
   const credited = new Map<string, PersonRecord>();
   for (const rel of artist.relations ?? []) {
     if (rel.direction === "backward") continue;

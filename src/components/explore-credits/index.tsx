@@ -1,14 +1,11 @@
-// ** React/Next.js Imports
 import Link from "next/link";
 import React from "react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { useExplorePrefetch } from "@/components/explore-discovery";
 import type { RecordCredits } from "@/server/services/explore/credits";
 
 type Props = {
   credits: RecordCredits;
-  // MusicBrainz release group, for the "add credits" link.
   mbid: string;
 };
 

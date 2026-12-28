@@ -1,13 +1,10 @@
-// ** React/Next.js Imports
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
-// ** Third-Party Imports
 import { Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import CandidateSheet from "@/components/candidate-sheet";
 import Sheet from "@/components/sheet";
 import { useCamera } from "@/hooks/use-camera";
@@ -24,7 +21,6 @@ import {
 } from "@/utils/frame-crop";
 import { api } from "@/utils/trpc";
 
-// ** Icon Imports
 import { IoImageOutline, IoSearchOutline } from "react-icons/io5";
 
 // three.js is ~900KB: load it when an album opens, not with the page.
@@ -39,8 +35,7 @@ const UPLOAD_FRACTIONS = [0.95, 0.7, 0.5];
 const SCAN_INTERVAL_MS = 150;
 const AMBIGUOUS_FRAMES = 6;
 const UNKNOWN_FRAMES = 10;
-// With no artist to suggest, wait a little longer so a camera pointed at the
-// desk doesn't pop the search open straight away.
+// Longer, so a camera pointed at the desk doesn't open search straight away.
 const UNKNOWN_SEARCH_FRAMES = 20;
 const UNKNOWN_COOLDOWN_MS = 20_000;
 
@@ -70,8 +65,6 @@ const VinylScan = () => {
   const unknownStreak = useRef(0);
   const pickerDismissedAt = useRef(0);
   const justClosed = useRef<string | null>(null);
-  // Artists we offered that weren't picked. Hub artists sit near lots of
-  // covers, so don't offer them again this session.
   const passedArtists = useRef(new Set<string>());
   const fileInput = useRef<HTMLInputElement | null>(null);
 
@@ -158,8 +151,7 @@ const VinylScan = () => {
       });
       return { ...res, vector: vectors[0], vectors };
     },
-    // identify.mutateAsync is stable across renders
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mutateAsync is stable
     [embedder.embed, embedder.model]
   );
 
@@ -190,8 +182,6 @@ const VinylScan = () => {
           const extra = cropAt(
             EXTRA_FRACTIONS[extraIndex.current++ % EXTRA_FRACTIONS.length]
           );
-          // Log (and so get a scanId for) only the frames that can open the
-          // picker: one with artist guesses, then the search-only one.
           const mustAsk =
             unknownStreak.current === UNKNOWN_FRAMES - 1 ||
             unknownStreak.current === UNKNOWN_SEARCH_FRAMES - 1;
@@ -272,8 +262,6 @@ const VinylScan = () => {
           (a) => !passedArtists.current.has(a.mbid)
         );
         if (unknownStreak.current >= UNKNOWN_FRAMES && res.scanId) {
-          // Logged scans only; without a guess, open search after a longer
-          // streak (the frame before it is logged via mustAsk too).
           const ready =
             fresh.length > 0 || unknownStreak.current >= UNKNOWN_SEARCH_FRAMES;
           if (ready) {
@@ -284,7 +272,6 @@ const VinylScan = () => {
           }
         }
         if (unknownStreak.current >= UNKNOWN_SEARCH_FRAMES) {
-          // Reset either way, or every later frame gets searched and logged.
           unknownStreak.current = 0;
         }
       }
@@ -357,7 +344,6 @@ const VinylScan = () => {
     }
   };
 
-  // Skip the wait: log what's in the square now and open the picker on it.
   const searchNow = async () => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
@@ -423,7 +409,6 @@ const VinylScan = () => {
     );
   };
 
-  // Clear sheet data only after the close animation (unless it reopened).
   const onResultExit = () => {
     if (resultOpen) return;
     justClosed.current = result?.match.album.id ?? null;

@@ -1,7 +1,5 @@
-// ** React/Next.js Imports
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import type { EmbeddingModelKey } from "@/lib/embeddings/config";
 import type {
   EmbedWorkerRequest,

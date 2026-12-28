@@ -1,13 +1,10 @@
-// ** React/Next.js Imports
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import React from "react";
 
-// ** Third-Party Imports
 import { Loader2 } from "lucide-react";
 
-// ** Icon Imports
 import { IoArrowBack } from "react-icons/io5";
 
 export const MBID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -17,7 +14,6 @@ type Props = {
   children: React.ReactNode;
 };
 
-// Cream page frame shared by the Explore pages.
 const ExploreShell = ({ title, children }: Props) => {
   const router = useRouter();
   return (

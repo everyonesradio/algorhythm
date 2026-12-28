@@ -4,7 +4,7 @@ import type { Embedder } from "@/lib/embeddings/embedder";
 
 export const toRawImage = async (embedder: Embedder, input: Buffer) => {
   const { data, info } = await sharp(input)
-    .rotate() // respect EXIF orientation from phone photos
+    .rotate()
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });

@@ -77,7 +77,6 @@ export const recordVinylStatus = async (
 
   const results: { album: AlbumRow; vinyl: VinylStatus }[] = [];
   for (const album of albums) {
-    // Full credit, not artistName: Discogs may list a collab under the other name.
     const vinyl = await decideVinyl(await mbVinylFor(album), () =>
       deps.discogsVinyl(album.artist, album.title)
     );

@@ -1,18 +1,14 @@
-// ** React/Next.js Imports
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 
-// ** Third-Party Imports
 import { Camera, Headphones, ScanSearch } from "lucide-react";
 import { motion } from "motion/react";
 import { TypeAnimation } from "react-type-animation";
 
-// ** Custom Components, Hooks, Utils, etc.
 import LibraryStrip from "@/components/library-strip";
 import Waitlist from "@/components/waitlist";
 
-// ** Icon Imports
 import { FaDeezer, FaSoundcloud, FaSpotify } from "react-icons/fa6";
 import { SiApplemusic, SiTidal, SiYoutubemusic } from "react-icons/si";
 
@@ -47,12 +43,12 @@ const PLATFORMS = [
 
 const RecordInSleeve = () => (
   <div
-    className='relative h-[200px] w-[300px] sm:h-[260px] sm:w-[390px]'
+    className='relative h-50 w-75 sm:h-65 sm:w-97.5'
     role='img'
     aria-label='algoRhythm record spinning out of its sleeve'
   >
     <motion.div
-      className='absolute right-0 top-[5px] h-[190px] w-[190px] sm:top-[6px] sm:h-[248px] sm:w-[248px]'
+      className='absolute right-0 top-1.25 h-47.5 w-47.5 sm:top-1.5 sm:h-62 sm:w-62'
       initial={{ x: "-45%" }}
       animate={{ x: 0 }}
       transition={{ ...spring, duration: 0.9, delay: 0.25 }}
@@ -66,8 +62,7 @@ const RecordInSleeve = () => (
         className='animate-[spin_1.8s_linear_infinite] drop-shadow-xl motion-reduce:animate-none'
       />
     </motion.div>
-    {/* Sleeve renders after the record so it sits on top. */}
-    <div className='absolute left-0 top-0 flex h-[200px] w-[200px] flex-col justify-end rounded-md bg-black p-4 shadow-2xl sm:h-[260px] sm:w-[260px] sm:p-5'>
+    <div className='absolute left-0 top-0 flex h-50 w-50 flex-col justify-end rounded-md bg-black p-4 shadow-2xl sm:h-65 sm:w-65 sm:p-5'>
       <div className='absolute inset-3 rounded-sm border border-white/10' />
       <div className='absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.07]' />
       <TypeAnimation
@@ -75,7 +70,7 @@ const RecordInSleeve = () => (
         speed={{ type: "keyStrokeDelayInMs", value: 120 }}
         wrapper='span'
         cursor={false}
-        className='relative min-h-[1.75rem] font-eightbitdragon text-lg text-white sm:min-h-8 sm:text-2xl'
+        className='relative min-h-7 font-eightbitdragon text-lg text-white sm:min-h-8 sm:text-2xl'
       />
       <span className='relative text-[10px] uppercase tracking-[0.2em] text-white/50 sm:text-xs'>
         Side A · 33⅓ rpm
@@ -85,7 +80,7 @@ const RecordInSleeve = () => (
 );
 
 const Home = () => (
-  <main className='min-h-dvh bg-[#f4f0e8] text-[#111] [background-image:radial-gradient(circle_at_70%_20%,rgba(255,255,255,0.9),transparent_55%)]'>
+  <main className='min-h-dvh bg-[#f4f0e8] text-[#111] bg-[radial-gradient(circle_at_70%_20%,rgba(255,255,255,0.9),transparent_55%)]'>
     <nav className='mx-auto flex max-w-5xl justify-end px-4 pt-14 sm:px-8'>
       <Link
         href='/library'

@@ -2,22 +2,15 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 
 import type { SpotifyArtist } from "@/server/services/catalog/spotify";
 
-/**
- * Artist photos from Spotify, only when we're sure it's the right person.
- *
- * Spotify's terms allow temporary caching of artwork, not keeping it: we store
- * the image URL (never the image) and look again after a week. Images are
- * shown uncropped with Spotify's logo and a link back to the artist.
- */
+// Spotify's terms: store the image URL, never the image, and only temporarily.
+// Show it uncropped with their logo and a link back.
 export type Avatar = { image: string; spotifyUrl: string };
 
 export const AVATAR_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-// Spotify down or rate-limited: try again soon.
 export const AVATAR_RETRY_MS = 60 * 60 * 1000;
 
 const SPOTIFY_ARTIST = /open\.spotify\.com\/artist\/([A-Za-z0-9]{22})/;
 
-/** The Spotify artist MusicBrainz links to: an exact match, no guessing. */
 export const spotifyIdOf = (
   relations?: { url?: { resource: string } }[]
 ): string | null => {
@@ -37,12 +30,8 @@ const norm = (s: string) =>
     .replace(/&/g, "and")
     .replace(/[^a-z0-9]+/g, "");
 
-/**
- * A name match counts only when Spotify's top-ranked exact-name result is the
- * only exact-name result with photos. Empty duplicate profiles (there's a
- * photo-less second "Miles Davis") don't count against it; three Bill Evanses
- * with photos do, so: no photo.
- */
+// Safe only when the top exact-name result is the only one with photos. Three
+// Bill Evanses have them, so: no photo.
 export const matchByName = (
   name: string,
   candidates: SpotifyArtist[]
@@ -54,7 +43,6 @@ export const matchByName = (
     : null;
 };
 
-/** The smallest image that's still sharp at our size, else the largest. */
 export const avatarOf = (artist: SpotifyArtist | null): Avatar | null => {
   if (!artist?.images.length || !artist.external_urls.spotify) return null;
   const bySize = [...artist.images].sort(
@@ -66,8 +54,6 @@ export const avatarOf = (artist: SpotifyArtist | null): Avatar | null => {
   if (!link.startsWith("https://open.spotify.com/")) return null;
   return { image: image.url, spotifyUrl: link };
 };
-
-// ---- Cache ------------------------------------------------------------------
 
 type Stored = { fetchedAt: string; transient: boolean; value: Avatar | null };
 
@@ -114,16 +100,10 @@ const writeAvatar = async (
   });
 };
 
-// ---- Resolve ----------------------------------------------------------------
-
 export type AvatarDeps = {
-  /** Spotify artists by ID, batched. */
   byIds: (ids: string[]) => Promise<SpotifyArtist[]>;
-  /** Spotify artist search by name. */
   search: (name: string) => Promise<SpotifyArtist[]>;
-  /** The artist's Spotify link on MusicBrainz (one call each, 1/s). */
   spotifyIdFor: (mbid: string) => Promise<string | null>;
-  /** Spotify IDs from Wikidata, many artists in one call. */
   wikidataIds?: (mbids: string[]) => Promise<Map<string, string>>;
 };
 
@@ -143,7 +123,6 @@ export type AvatarMode = "cached" | "name" | "lookup";
 
 export type AvatarResult = {
   avatars: Record<string, Avatar | null>;
-  /** Not settled yet: worth an exact MusicBrainz lookup in the background. */
   unresolved: AvatarPerson[];
 };
 
@@ -165,13 +144,11 @@ export const getAvatars = async (
   const unresolved: AvatarPerson[] = [];
   if (!missing.length) return { avatars, unresolved };
 
-  // 1. A Spotify ID per person: given, or from their MusicBrainz link.
   const ids = new Map<string, string>();
   const failed = new Set<string>();
   for (const p of missing) {
     if (p.spotifyId) ids.set(p.mbid, p.spotifyId);
   }
-  // Exact and batched: Wikidata knows most well-known artists' Spotify IDs.
   if (mode !== "cached" && deps.wikidataIds) {
     const ask = missing.filter((p) => !ids.has(p.mbid)).map((p) => p.mbid);
     if (ask.length) {
@@ -192,7 +169,6 @@ export const getAvatars = async (
     }
   }
 
-  // 2. Or a unique exact-name match.
   const byName = new Map<string, SpotifyArtist | null>();
   if (mode === "name") {
     await Promise.all(
@@ -211,7 +187,6 @@ export const getAvatars = async (
     );
   }
 
-  // 3. One batched call for everyone with an ID.
   let artists = new Map<string, SpotifyArtist>();
   if (ids.size) {
     try {
@@ -226,7 +201,6 @@ export const getAvatars = async (
   for (const p of missing) {
     const id = ids.get(p.mbid);
     if (failed.has(p.mbid)) {
-      // Spotify or MusicBrainz hiccup: initials for now, retry within the hour.
       avatars[p.mbid] = null;
       await writeAvatar(prisma, p.mbid, null, true, now);
     } else if (id) {
@@ -236,12 +210,9 @@ export const getAvatars = async (
       avatars[p.mbid] = avatarOf(byName.get(p.mbid) ?? null);
       await writeAvatar(prisma, p.mbid, avatars[p.mbid], false, now);
     } else if (mode === "lookup") {
-      // No Spotify link on MusicBrainz: settled, initials.
       avatars[p.mbid] = null;
       await writeAvatar(prisma, p.mbid, null, false, now);
     } else {
-      // Not looked up, or no unique name match: the exact link may still
-      // turn one up, so nothing is cached as "none" yet.
       if (mode === "name") avatars[p.mbid] = null;
       unresolved.push(p);
     }

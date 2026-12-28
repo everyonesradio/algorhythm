@@ -1,8 +1,6 @@
-// ** React/Next.js Imports
 import type React from "react";
 import { useState } from "react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { api } from "@/utils/trpc";
 
 const TRACKS_SHOWN = 6;

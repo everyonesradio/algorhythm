@@ -14,9 +14,7 @@ const fetchJson = async <T>(
       if (res.ok) return { data: (await res.json()) as T, transient: false };
       if (res.status !== 429 && res.status < 500)
         return { data: null, transient: false };
-    } catch {
-      // network error or timeout: retry once
-    }
+    } catch {}
     if (attempt === 0) await new Promise((r) => setTimeout(r, 1500));
   }
   return { data: null, transient: true };
@@ -39,7 +37,6 @@ const fetchText = async (
   }
 };
 
-/** The English Wikipedia article for a Wikidata item, if there is one. */
 export const enwikiTitle = async (
   qid: string
 ): Promise<{ title: string | null; transient: boolean }> => {
@@ -53,7 +50,6 @@ export const enwikiTitle = async (
   return { title: entity?.sitelinks?.enwiki?.title ?? null, transient };
 };
 
-/** Parsoid HTML for an article: MediaWiki's REST API, then RESTBase. */
 export const wikipediaHtml = async (title: string) => {
   const path = encodeURIComponent(title.replace(/ /g, "_"));
   const core = await fetchText(
@@ -68,7 +64,6 @@ export const wikipediaHtml = async (title: string) => {
     : { text: null, transient: core.transient || legacy.transient };
 };
 
-/** Song Exploder's WordPress search, for an artist name. */
 export const songExploderSearch = async (artist: string) => {
   const q = encodeURIComponent(artist.slice(0, 100));
   return fetchJson<
@@ -160,7 +155,6 @@ export const wikidataInfo = async (qid: string) => {
     return id ? [{ name, url: url(id) }] : [];
   });
 
-  // Only scores with a scale ("4/5"): a bare "3.5" is ambiguous.
   const raw = (claims.P444 ?? []).flatMap((c) => {
     const score = stringValue(c.mainsnak);
     const by = c.qualifiers?.P447?.[0]?.datavalue?.value as
@@ -194,11 +188,7 @@ export const wikidataInfo = async (qid: string) => {
 const MBID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const SPOTIFY_ARTIST_ID = /^[A-Za-z0-9]{22}$/;
 
-/**
- * Spotify artist IDs for MusicBrainz artists, from Wikidata (P434 → P1902):
- * an exact match for most known artists, many at once, without MusicBrainz's
- * 1 request a second. Only validated MBIDs go into the query.
- */
+// P434 → P1902. Only validated MBIDs go into the query.
 export const spotifyIdsFromWikidata = async (
   mbids: string[]
 ): Promise<Map<string, string>> => {
@@ -220,7 +210,6 @@ export const spotifyIdsFromWikidata = async (
   }
   const out = new Map<string, string>();
   for (const b of data.results.bindings) {
-    // Some items list several: keep the first valid one.
     if (!out.has(b.mb.value) && SPOTIFY_ARTIST_ID.test(b.sp.value)) {
       out.set(b.mb.value, b.sp.value);
     }

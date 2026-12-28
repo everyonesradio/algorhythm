@@ -255,7 +255,6 @@ describe("getExploreStory", () => {
     expect(out.reading.map((r) => r.publication)).toContain("The Guardian");
     expect(out.songExploder).toBeNull();
     expect(d.songExploderSearch).toHaveBeenCalledWith("Herbie Hancock");
-    // The record's own MusicBrainz call carried the links.
     expect(d.releaseGroupLinks).not.toHaveBeenCalled();
 
     await getExploreStory(prisma, "rg", d, NOW + 1000);

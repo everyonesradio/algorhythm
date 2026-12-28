@@ -38,7 +38,6 @@ describe("rate lanes", () => {
       go("bg3", "background"),
       go("user", "interactive"),
     ]);
-    // bg1 had already been granted; the user goes next, ahead of bg2/bg3.
     expect(order).toEqual(["bg1@0", "user@1000", "bg2@2000", "bg3@3000"]);
   });
 

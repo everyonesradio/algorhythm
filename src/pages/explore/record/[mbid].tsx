@@ -1,9 +1,7 @@
-// ** React/Next.js Imports
 import type { GetServerSideProps } from "next";
 import Link from "next/link";
 import React, { useState } from "react";
 
-// ** Custom Components, Hooks, Utils, etc.
 import ExploreCredits from "@/components/explore-credits";
 import { DigNext, SimilarArtists } from "@/components/explore-discovery";
 import ExploreShell, {

@@ -98,7 +98,6 @@ describe("isDue", () => {
         NOW
       )
     ).toBe(false);
-    // ...but not forever: retried a day after the last failure.
     expect(
       isDue(
         job("failed", {
@@ -194,7 +193,6 @@ describe("claimJob", () => {
 });
 
 describe("runArtistJob", () => {
-  /** outcomes: ingest result per release; vinyl: MB vinyl releases per release. */
   const deps = (
     outcomes: Record<string, string | Error>,
     mbVinyl: Record<string, number> = Object.fromEntries(
@@ -233,7 +231,6 @@ describe("runArtistJob", () => {
 
     expect(d.discography).toHaveBeenCalledWith("kdot", expect.any(Number));
     expect(d.ingest).toHaveBeenCalledTimes(4);
-    // Every release is vectorised with the full augment set.
     expect(d.ingest.mock.calls[0][2]).toEqual({ augment: true });
     expect(stats).toEqual({
       releases: 4,
@@ -277,7 +274,6 @@ describe("runArtistJob", () => {
       "gkmc",
       "lostAndFound",
     ]);
-    // MusicBrainz already said yes for gkmc: no Discogs request.
     expect(d.discogsVinyl.mock.calls.map((c) => c[1])).toEqual([
       "lostAndFound",
       "mixtape",
@@ -289,8 +285,6 @@ describe("runArtistJob", () => {
       unknown: 1,
       added: 2,
     });
-    // Not on vinyl is remembered on the job (there's no album row to write
-    // to); vinyl status is written once the album exists.
     expect(stats.notVinylIds).toEqual(["mixtape"]);
     expect(d.saveVinyl).not.toHaveBeenCalledWith("mixtape", expect.anything());
     expect(d.saveVinyl).toHaveBeenCalledWith("lostAndFound", {
@@ -437,14 +431,11 @@ describe("smarter catalog jobs", () => {
       "headhunters",
       "own1",
     ]);
-    // Own releases come from the artist-wide vinyl lookup; only credits cost a call each.
     expect(vinylInGroup.mock.calls.map((c) => c[0]).sort()).toEqual([
       "cd-only",
       "headhunters",
     ]);
-    // Discogs searches by artist name, which doesn't fit someone else's record.
     expect(d.discogsVinyl).not.toHaveBeenCalled();
-    // No vinyl on MusicBrainz and no Discogs to ask: unknown, not "no".
     expect(stats).toMatchObject({ known: 1, unknown: 1, notVinylIds: [] });
     expect(d.warmExplore).toHaveBeenCalledWith(
       expect.arrayContaining(["headhunters", "own1"])
@@ -522,7 +513,6 @@ describe("resumable jobs", () => {
       { id: "classic", title: "Classic" },
       { id: "mid", title: "Mid" },
     ]),
-    // Pressings: the classic is in everyone's crate.
     vinylReleases: vi.fn(
       async () =>
         new Map([
@@ -557,7 +547,6 @@ describe("resumable jobs", () => {
     const id = (await requestCatalog(prisma, "artist", kdot, "cli", NOW))!;
     await claimJob(prisma, id);
     let t = NOW;
-    // Each ingest takes a minute; the run has two.
     const d = base({
       now: () => t,
       deadline: NOW + 2 * 60_000 - 1,
@@ -573,7 +562,6 @@ describe("resumable jobs", () => {
       "deep-cut",
     ]);
 
-    // Next run: no re-planning, picks up the deep cut, finishes.
     await claimJob(prisma, id);
     const next = base({ now: () => t });
     const done = await runArtistJob(prisma, id, next);

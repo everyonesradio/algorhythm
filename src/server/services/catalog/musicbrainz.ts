@@ -128,7 +128,6 @@ export const normalizeName = (s: string) =>
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
-    // Discogs titles sometimes embed zero-width spaces.
     .replace(/[\u200B-\u200D\uFEFF]/g, "")
     .replace(/[’'`]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
@@ -200,8 +199,7 @@ export const releaseGroupsForTag = (tag: string, limit: number) =>
     limit
   );
 
-// Search results lack genres; the full lookup has them.
-// url-rels rides along so callers don't fetch the same group again for links.
+// Search results lack genres. url-rels saves a second fetch for links.
 export const lookupReleaseGroup = (mbid: string) =>
   mbGet<MbReleaseGroup>(`release-group/${mbid}`, {
     inc: "artist-credits+genres+tags+url-rels",
@@ -370,8 +368,7 @@ export type MbMediaRelease = {
   media?: { format?: string | null }[];
 };
 
-// A prolific artist can have thousands of releases (1.2s a page): enough to
-// rank their records by pressings without eating a job's time budget.
+// Enough to rank by pressings without eating a job's time budget (1.2s a page).
 export const MAX_RELEASE_PAGES = 10;
 
 export const officialReleasesWithMedia = async (
@@ -475,7 +472,6 @@ export const releaseGroupLinks = async (releaseGroupMbid: string) =>
     ).relations
   );
 
-/** An artist's URL links (Spotify, Wikidata, ...). */
 export const artistUrlRelations = async (artistMbid: string) =>
   (
     await mbGet<{
@@ -513,8 +509,6 @@ export const releasesWithTracks = async (releaseGroupMbid: string) =>
       limit: "25",
     })
   ).releases;
-
-// ── Credits (Explore) ────────────────────────────────────────────────────────
 
 type MbNamed = { id: string; name: string; disambiguation?: string };
 
@@ -569,7 +563,6 @@ export type MbArtistCredits = MbNamed & {
 
 export const artistWithCredits = (artistMbid: string) =>
   mbGet<MbArtistCredits>(`artist/${artistMbid}`, {
-    // url-rels: the Spotify link for their avatar, in the same call.
     inc: "release-rels+release-group-rels+url-rels",
   });
 

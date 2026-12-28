@@ -86,7 +86,7 @@ const entry = (over: Row): Row => ({
 
 describe("claimDeviceFinds", () => {
   it("moves this phone's anonymous finds into the crate", async () => {
-    const mine = entry({}); // older rows have no userId field at all
+    const mine = entry({});
     const nulled = entry({ albumId: "b".repeat(24), userId: null });
     const otherPhone = entry({
       albumId: "c".repeat(24),

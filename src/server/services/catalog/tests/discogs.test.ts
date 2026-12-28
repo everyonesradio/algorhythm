@@ -14,9 +14,9 @@ const v = (...xs: number[]) =>
 describe("pickDiverse", () => {
   it("keeps the original, then the most different cover before near-copies", () => {
     const original = { id: "2004", vector: v(1, 0) };
-    const photoOfOriginal = { id: "2007", vector: v(1, 0.3) }; // same art, ~0.96
-    const sticker = { id: "2018", vector: v(1, 0.6) }; // same art w/ hype sticker, ~0.86
-    const reissueArt = { id: "2024", vector: v(0.2, 0, 1) }; // different artwork
+    const photoOfOriginal = { id: "2007", vector: v(1, 0.3) };
+    const sticker = { id: "2018", vector: v(1, 0.6) };
+    const reissueArt = { id: "2024", vector: v(0.2, 0, 1) };
     const picked = pickDiverse(
       [original, photoOfOriginal, sticker, reissueArt],
       3

@@ -103,7 +103,6 @@ describe("digNext", () => {
     const next = await digNext(fakePrisma(map), "headhunters");
     expect(next.map((r) => r.mbid)).toEqual(["thrust", "flood"]);
     expect(next[0].shared).toEqual(["Bennie Maupin", "Paul Jackson"]);
-    // Sextant shares only the band leader, so it isn't a lead.
     expect(next.some((r) => r.mbid === "sextant")).toBe(false);
   });
 

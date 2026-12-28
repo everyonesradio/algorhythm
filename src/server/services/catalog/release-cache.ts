@@ -2,8 +2,7 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 
 import { type MbTrackRelease, releasesWithTracks } from "./musicbrainz";
 
-// A record's releases with their tracklists: Explore (track titles) and album
-// details (sides, lengths) both read them, so they're fetched once.
+// Shared by Explore and album details.
 export const RELEASES_CACHE_MS = 30 * 24 * 60 * 60 * 1000;
 
 type Stored = { fetchedAt: string; releases: MbTrackRelease[] };

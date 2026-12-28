@@ -1,9 +1,7 @@
-// ** Third-Party Imports
 import { TRPCError } from "@trpc/server";
 import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 
-// ** Custom Components, Hooks, Utils, etc.
 import {
   EMBEDDING_MODELS,
   type EmbeddingModelKey,

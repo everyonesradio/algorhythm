@@ -2,8 +2,7 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 
 import { discographyForArtist, type MbReleaseGroup } from "./musicbrainz";
 
-// One copy of an artist's discography for the scan picker, Explore and
-// catalog jobs (they used to fetch it separately). Albums don't appear often.
+// Shared by the scan picker, Explore and catalog jobs.
 export const DISCOGRAPHY_CACHE_MS = 24 * 60 * 60 * 1000;
 // What we keep: every caller asks for this many or fewer.
 export const DISCOGRAPHY_KEEP = 100;

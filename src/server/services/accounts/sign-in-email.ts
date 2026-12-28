@@ -1,19 +1,16 @@
-// ** Custom Components, Hooks, Utils, etc.
 import { env } from "@/env";
 
 export const CODE_TTL_MINUTES = 10;
 
 const isCode = (s: string) => /^\d{4,10}$/.test(s);
 
-/** A transactional email: no unsubscribe group, no tracking. */
+// The code goes into HTML: never add anything a user typed.
 export const signInCodeMessage = (to: string, code: string) => {
-  // The code is ours (digits only), but never put anything else in HTML.
   if (!isCode(code)) throw new Error("Sign-in codes are digits only.");
   const spaced = `${code.slice(0, 3)} ${code.slice(3)}`;
   return {
     from: { email: env.SENDGRID_FROM_EMAIL, name: "algoRhythm" },
     personalizations: [{ to: [{ email: to }] }],
-    // In the subject so it shows in the notification without opening the email.
     subject: `${code} is your algoRhythm code`,
     content: [
       {

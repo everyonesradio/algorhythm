@@ -1,8 +1,6 @@
-// ** Third-Party Imports
 import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { env } from "@/env";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
 import {
@@ -18,17 +16,12 @@ export const waitlistRouter = createTRPCRouter({
   add: publicProcedure
     .input(
       z.object({
-        // Normalise before validating so "You@Mail.com " and "you@mail.com"
-        // are the same person.
         email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
-        // Hidden field people never see; bots fill it in.
         hp: z.string().max(200).optional(),
       })
     )
     .mutation(({ ctx, input }) => {
       if (input.hp) return ANSWER;
-      // In the background, so the answer takes the same time whether or not
-      // an email goes out.
       waitUntil(
         signup(
           ctx.prisma,

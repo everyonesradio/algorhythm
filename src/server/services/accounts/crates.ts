@@ -1,7 +1,5 @@
-// ** Third-Party Imports
 import { Prisma, type PrismaClient } from "@prisma/client";
 
-// ** Custom Components, Hooks, Utils, etc.
 import { hashDeviceKey } from "@/server/services/library/library";
 
 import { handleProblem, HANDLE_RULES, normalizeHandle } from "./handle";
@@ -20,11 +18,7 @@ const unowned: Prisma.LibraryEntryWhereInput = {
   OR: [{ userId: null }, { userId: { isSet: false } }],
 };
 
-/**
- * Moves this device's anonymous finds onto the account. A record already in
- * the crate (found on another phone) stays anonymous, so each record shows
- * once per crate. Public library counts don't change: the finds stay.
- */
+// A record already in the crate stays anonymous, so it shows once per crate.
 export const claimDeviceFinds = async (
   prisma: PrismaClient,
   userId: string,
@@ -161,7 +155,6 @@ export const unfollow = async (
   return { following: false };
 };
 
-/** Latest finds from the crates this account follows. */
 export const followingFeed = async <S extends Prisma.AlbumSelect>(
   prisma: PrismaClient,
   userId: string,
@@ -191,9 +184,9 @@ export const followingFeed = async <S extends Prisma.AlbumSelect>(
   };
 };
 
+// Spreadsheet apps run cells starting with = + - @ as formulas, so escape them.
 const csvCell = (value: string | number | null) => {
   let s = value == null ? "" : String(value);
-  // Spreadsheet apps run cells that start with these as formulas.
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
@@ -208,7 +201,6 @@ export const CSV_COLUMNS = [
   "url",
 ] as const;
 
-/** The whole crate as CSV, newest first. */
 export const crateCsv = async (
   prisma: PrismaClient,
   handle: string,
